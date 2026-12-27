@@ -52,4 +52,4 @@ The Lean code is licensed under [Apache 2.0](LICENSE). The author retains copyri
 
 Levent Alpöge, his anonymous collaborator and Claude formalized the quantitative Siegel theorem. We use [Andrew V. Sutherland's edition](https://github.com/AndrewVSutherland/alpoge-anon-claude/tree/91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14/projects/06-vojta) with the original [license](Vendor/Alpoge/LICENSE) and [notices](Vendor/Alpoge/NOTICE).
 
-The machine model reuses code from Li's [matching-mimicking-networks](https://github.com/jsli-xili/matching-mimicking-networks/tree/d6d7514911dbf94a8eeeba724b34e750668fd8b4/MMN). ChatGPT assisted with developing and checking the Lean proofs.
+ChatGPT assisted with developing and checking the Lean proofs.
