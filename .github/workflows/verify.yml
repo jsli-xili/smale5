@@ -1,0 +1,57 @@
+name: Lean verification
+run-name: Lean verification · ${{ github.ref_name }}
+
+on:
+  push:
+    paths-ignore: ['**.md', 'CITATION.cff']
+  pull_request:
+    paths-ignore: ['**.md', 'CITATION.cff']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - name: Check out proof sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up Lean and Mathlib
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Verify Smale5
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Source commit: $(git rev-parse HEAD)"
+          echo "Source tree: $(git rev-parse 'HEAD^{tree}')"
+          python3 Verification/verify.py --fresh
+          git diff --exit-code
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
+          {
+            echo "[Smale’s fifth problem]($url/Smale5/MainTheorems.lean#L58) · [NP formulation]($url/Smale5/MainTheorems.lean#L68) · [Axiom audit]($url/CoreAudit.lean)"
+            echo
+            echo '```text'
+            grep -E "^'(Smale5\.(main|smale_fifth|feasibility_np|machines)|EffectiveMordellSharpProofB\.theoremProved)' " Verification/LocalLogs/*/axioms.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save verification logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lean-verification-logs
+          path: Verification/LocalLogs/
+          if-no-files-found: error

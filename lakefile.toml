@@ -1,0 +1,31 @@
+name = "Smale5"
+version = "2.0.0"
+defaultTargets = ["Smale5"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "Smale5"
+globs = ["Smale5"]
+
+# The bundled Siegel proof uses the upstream library names and options.
+[[lean_lib]]
+name = "Statements"
+srcDir = "Vendor/Alpoge/projects/06-vojta/src"
+globs = ["Statements.+"]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }
+
+[[lean_lib]]
+name = "P"
+srcDir = "Vendor/Alpoge/projects/06-vojta/src"
+globs = ["P.+"]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }
+
+[[lean_lib]]
+name = "Q"
+srcDir = "Vendor/Alpoge/projects/06-vojta/src"
+globs = ["Q.+"]
+leanOptions = { autoImplicit = true, relaxedAutoImplicit = true }

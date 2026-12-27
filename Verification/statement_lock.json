@@ -1,0 +1,19 @@
+{
+  "Smale5/Definitions.lean:IntBivPoly": "abbrev IntBivPoly : Type := MvPolynomial (Fin 2) ℤ",
+  "Smale5/Definitions.lean:evalInt": "noncomputable def evalInt (f : IntBivPoly) (x y : ℤ) : ℤ :=\n  MvPolynomial.eval ![x, y] f",
+  "Smale5/Definitions.lean:IntZeros": "def IntZeros (f : IntBivPoly) : Set (ℤ × ℤ) :=\n  { p | evalInt f p.1 p.2 = 0 }",
+  "Smale5/Definitions.lean:HasIntZero": "def HasIntZero (f : IntBivPoly) : Prop :=\n  (IntZeros f).Nonempty",
+  "Smale5/Definitions.lean:HasInfinitelyManyIntZeros": "def HasInfinitelyManyIntZeros (f : IntBivPoly) : Prop :=\n  (IntZeros f).Infinite",
+  "Smale5/Definitions.lean:HasFinitelyManyIntZeros": "def HasFinitelyManyIntZeros (f : IntBivPoly) : Prop :=\n  (IntZeros f).Finite",
+  "Smale5/Definitions.lean:IsNonhyperbolic": "def IsNonhyperbolic (f : IntBivPoly) : Prop :=\n  ∃ g r : ℕ, HasCurveType f g r ∧ 2 * g + r ≤ 2",
+  "Smale5/Definitions.lean:IsHyperbolic": "def IsHyperbolic (f : IntBivPoly) : Prop :=\n  ∃ g r : ℕ, HasCurveType f g r ∧ 2 < 2 * g + r",
+  "Smale5/Definitions.lean:InNP": "def InNP (L : List Bool → Prop) : Prop :=\n  ∃ (M : FiniteAlphabetMachine) (Cw Dw Ct Dt : ℕ) (acc : List Bool → List Bool → Bool),\n    (∀ x w : List Bool,\n      MachineDecidesInTime M (pairBits x w) (acc x w) (Ct * (x.length + w.length + 1) ^ Dt)) ∧\n    (∀ x : List Bool,\n      L x ↔ ∃ w : List Bool, w.length ≤ Cw * (x.length + 1) ^ Dw ∧ acc x w = true)",
+  "Smale5/Definitions.lean:InPromiseNP": "def InPromiseNP (P L : List Bool → Prop) : Prop :=\n  ∃ (M : FiniteAlphabetMachine) (Cw Dw Ct Dt : ℕ) (acc : List Bool → List Bool → Bool),\n    (∀ x w : List Bool,\n      MachineDecidesInTime M (pairBits x w) (acc x w) (Ct * (x.length + w.length + 1) ^ Dt)) ∧\n    (∀ x w : List Bool, acc x w = true → L x) ∧\n    (∀ x : List Bool, P x → L x →\n      ∃ w : List Bool, w.length ≤ Cw * (x.length + 1) ^ Dw ∧ acc x w = true)",
+  "Smale5/Definitions.lean:InExpTime": "def InExpTime (L : List Bool → Prop) : Prop :=\n  ∃ (M : FiniteAlphabetMachine) (C D : ℕ) (dec : List Bool → Bool),\n    (∀ x : List Bool,\n      MachineDecidesInTime M x (dec x) (2 ^ (C * (x.length + 1) ^ D))) ∧\n    (∀ x : List Bool, L x ↔ dec x = true)",
+  "Smale5/Statements.lean:Theorem1Statement": "def Theorem1Statement : Prop :=\n  InNP InfinitudeLang ∧\n  InCoNP (fun x => ∀ f : IntBivPoly, decodeDense x = some f → HasFinitelyManyIntZeros f)",
+  "Smale5/Statements.lean:Theorem2Statement": "def Theorem2Statement : Prop :=\n  InPromiseNP NonhyperbolicPromise FeasibilityLang",
+  "Smale5/Statements.lean:Corollary3Statement": "def Corollary3Statement : Prop :=\n  InNP FeasibilityLang ∧ InExpTime FeasibilityLang",
+  "Smale5/Statements.lean:dense_encoding_faithful": "theorem dense_encoding_faithful (f : IntBivPoly) :\n    decodeDense (encodeDense f) = some f ∧\n    denseSize f ≤ (encodeDense f).length ∧\n    (encodeDense f).length ≤ 5 * denseSize f + 2",
+  "Smale5/Statements.lean:section3_bezout_divisibility": "theorem section3_bezout_divisibility\n    (A L S₁ T₁ S₂ T₂ : IntBivPoly) (K lam u v : ℤ) (m : ℕ)\n    (hcop : IsCoprime u v)\n    (h1 : S₁ * A + T₁ * L = MvPolynomial.C K * varX ^ (m + 1))\n    (h2 : S₂ * A + T₂ * L = MvPolynomial.C K * varY ^ (m + 1))\n    (hL : evalInt L u v = lam)\n    (hdivA : lam ∣ evalInt A u v) :\n    lam ∣ K",
+  "Smale5/Statements.lean:section3_affine_line_sound": "theorem section3_affine_line_sound (f : IntBivPoly) (P Q : Polynomial ℤ)\n    (hnonconst : 1 ≤ P.natDegree ∨ 1 ≤ Q.natDegree)\n    (hzero : ∀ t : ℤ, evalInt f (P.eval t) (Q.eval t) = 0) :\n    HasInfinitelyManyIntZeros f"
+}

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.pdf binary
+*.tex text eol=lf
+*.lean text eol=lf
+Vendor/Alpoge/** -text linguist-vendored

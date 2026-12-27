@@ -1,0 +1,184 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\NP}{\mathrm{NP}}
+\title{Binary Diophantine Equations and Smale's Fifth Problem}
+\author{Jiashuo Li}
+\thanks{Version 2.0 (19 December 2026).}
+\newcommand{\proofrepo}{https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14}
+\newcommand{\proofsrc}{\proofrepo/projects/06-vojta/src}
+\setlength{\emergencystretch}{1em}
+\address{Zhengzhou University of Light Industry}
+\subjclass[2020]{Primary 11Y16; Secondary 11D41, 11G30, 68Q15}
+\keywords{Binary Diophantine equations, integral points, NP certificates, Smale's fifth problem}
+\hypersetup{pdftitle={Binary Diophantine Equations and Smale's Fifth Problem},pdfauthor={Jiashuo Li},pdfsubject={Number Theory and Computational Complexity},pdfkeywords={Binary Diophantine equations, integral points, NP certificates, Smale's fifth problem}}
+\begin{document}
+\begin{abstract}
+We prove that deciding whether a densely encoded bivariate integer polynomial has an integer zero belongs to $\NP$, thereby unconditionally resolving Smale's fifth problem, including its stronger $\NP$ formulation. Using polynomial maps from the affine line and Pell conics, we construct polynomial-size certificates for infinitude of integer zeros. For general feasibility, we combine our analysis of nonhyperbolic curves with the quantitative Siegel bound of Alp\"oge and his collaborator.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Stephen Smale's fifth problem \cite{smale} asks whether the solvability of
+\[
+ f(x,y)=0,\qquad (x,y)\in\Z^2,
+\]
+for $f\in\Z[X,Y]$ can be decided in time $2^{s(f)^{O(1)}}$, where $s(f)$ is the dense binary encoding length. Smale also asks whether this problem lies in $\NP$. The quantitative Siegel theorem of Alp\"oge and his collaborator \cite{proofs} supplies short integer witnesses on geometrically integral hyperbolic curves. In the nonhyperbolic case even the smallest integer solution can require exponentially many bits.
+
+Version 1.2 of this paper was deposited on Zenodo on 9 December 2026 (DOI: \href{https://doi.org/10.5281/zenodo.24999873}{10.5281/zenodo.24999873}) \cite{v12}. It had already established Theorems 1 and 2 and combined their results with the quantitative Siegel bound announced by Alp\"oge on 7 December 2026 \cite{announcement}, thereby obtaining a complete conditional resolution of Smale's fifth problem, including its stronger $\NP$ formulation (Corollary~3).
+
+The Lean proof of this bound by Alp\"oge and collaborators was received for independent verification on 12 December 2026 and was subsequently independently verified by Andrew Sutherland \cite{proofs}. This discharged the sole remaining hypothesis in Corollary~3 of Version 1.2, thereby yielding an unconditional resolution of Smale's fifth problem and its stronger $\NP$ formulation.
+
+The negative Pell equation $x^2-Dy^2=-1$ already exhibits this difficulty. Lagarias \cite{lagarias} showed that solvability of a binary quadratic equation has a short certificate even when its solutions are large. For rational curves of higher degree, Poulakis \cite[pp.~266--267]{poulakis} encounters generalized Pell equations in bounding the smallest integer point. We use these equations to certify that there are infinitely many integer points, a property known to be decidable \cite[p.~261]{bilu}.
+
+For $f=\sum_{i+j\le d}a_{ij}X^iY^j$, the dense size $s(f)$ is, up to constant factors, $\sum_{i+j\le d}(1+\log(1+|a_{ij}|))$. All polynomial bounds are uniform in $s(f)$.
+
+For a geometrically integral affine plane curve, let $g$ be the genus of its smooth projective model and $r$ the number of geometric points at infinity on that model. The curve is hyperbolic if $2g-2+r>0$. We write $h(x,y)=\log(2+\max(|x|,|y|))$ for the logarithmic height of an integer point.
+
+\begin{theorem}\label{inf}
+For arbitrary $f\in\Z[X,Y]$, deciding whether $f$ has infinitely many integer zeros belongs to $\NP$. Equivalently, finiteness of the integer zero set belongs to $\mathrm{coNP}$.
+\end{theorem}
+\begin{theorem}\label{feas}
+Under the promise that $f\in\Z[X,Y]$ is absolutely irreducible and $f=0$ is nonhyperbolic, integer feasibility belongs to \mbox{promise-$\NP$}.
+\end{theorem}
+\begin{corollary}[Smale's fifth problem]\label{sm}
+For densely encoded $f\in\Z[X,Y]$, deciding whether $f$ has an integer zero belongs to $\NP$. In particular, there is a deterministic decision algorithm running in time $2^{s(f)^{O(1)}}$.
+\end{corollary}
+
+\section{Quantitative parametrizations}
+Suppose a primitive pair $(u,v)$ gives an integer point. How much of the pair must we record? In the Pell case, fixing $u^2-Dv^2$ fixes the denominator. Fixing both residues modulo this denominator preserves integrality. 
+
+\begin{lemma}\label{param}
+Let $F\in\Z[X,Y]$ be absolutely irreducible of genus zero with $1\le r\le2$ and a nonsingular rational point. There are integral forms $A,B,C$ of the same positive degree without a common geometric zero on $\mathbb P^1$ such that $(U:V)\mapsto(A/C,B/C)$ parametrizes $F=0$ birationally. Their degrees and coefficient bit lengths are polynomial in $s(F)$. According as there is one point at infinity, two rational points or a conjugate pair, we may take
+\[
+ C=cV^e,\qquad C=cU^aV^b,\qquad C=c(U^2-DV^2)^e,
+\]
+respectively. Here $c$ is a nonzero integer, all exponents are positive and $D$ is a nonsquare integer of polynomial bit length, positive for a real pair and negative for an imaginary pair.
+\end{lemma}
+\begin{proof}
+The given point lifts to a rational point of the smooth projective model. At any point over infinity at most one integer $k$ makes the pole order of $X+kY$ less than the larger of the two pole orders. One of the $r+1$ pairs $(2j,2j+1)$, $0\le j\le r$, avoids all exceptions. The corresponding unimodular change to $x=X+kY$, $y=X+(k+1)Y$ preserves polynomial size. Both coordinates now have poles precisely at the points of the reduced divisor $E$ over infinity. Neither coordinate direction meets the curve at infinity, so the transformed equation $F_0$ has both partial degrees equal to its total degree.
+
+Lines are immediate. In degree at least two, \cite[Proposition 2.1]{poulakis} gives a basis of $L(E)$ represented by $g_i(x,y)/q(x)$. Taking primitive integer representatives of each numerator and of the common denominator only rescales the basis elements by rational constants. Thus the projective height estimates give polynomial bit lengths. Extend $1$ to a basis by choosing $r$ of these functions $z_i$. For each choose a primitive irreducible factor $I_i(X,Z)$ of
+\[
+ \operatorname{Res}_Y(F_0(X,Y),q(X)Z-g_i(X,Y))
+\]
+vanishing at $(x,z_i)$. The resultant is nonzero since at every root of $F_0$ over $\overline{\Q(X)}$ the second polynomial has nonzero $Z$-coefficient. The determinant expansion and \cite[Lemma 3.2]{poulakis} give polynomial size. Both variables occur in $I_i$ since $x,z_i$ are nonconstant.
+
+If $r=1$, $t=z_1$ generates the function field since its only pole is simple. If $r=2$, the complete linear system of $E$ embeds the model as a smooth conic with affine coordinates $z_1,z_2$. Its primitive equation divides $\operatorname{Res}_X(I_1(X,Z),I_2(X,W))$. This resultant is nonzero since a common factor of positive $X$-degree would lie in $\Q[X]$ by Gauss's lemma, contradicting irreducibility. Thus the conic also has polynomial size.
+
+Write $G$ for the homogeneous conic equation. Since the model has a rational point, \cite[Lemma 3.5]{poulakis} gives a projective point with primitive integer coordinates $P$ of polynomial bit length. Permute coordinates so that $P_0\ne0$. For $W=(0,S,T)$ the second intersection on the line through $P,W$ is represented by
+\[
+ G(W)P-\bigl(G(P+W)-G(P)-G(W)\bigr)W .
+\]
+This follows by expanding $G(\mu P+\nu W)$. These quadratic forms have polynomial size and projection from $P$ supplies the inverse.
+
+In both cases write $z_1=p(t)/q_1(t)$ in the resulting parameter $t$. Clearing denominators in $I_1(X,p(t)/q_1(t))$ gives a nonzero polynomial of polynomial size since $z_1$ is nonconstant and the degrees and coefficient bit lengths are polynomially bounded. As $x\in\Q(t)$, its primitive defining relation, linear in $X$, divides this polynomial. The factor bound gives polynomial size for $x$. Substituting this expression into $F_0$ gives the same conclusion for $y$ since $x$ is nonconstant.
+
+ Homogenizing to a common denominator and cancelling common factors yields the normalization map with no geometric base points. The zeros of $C$ are exactly the points over infinity, with equal multiplicities for a conjugate pair by Galois conjugacy. Multiplication, homogenization and the factor height bound keep the three forms of polynomial size. For a single primitive linear factor $\alpha U+\beta V$, the substitution $(U,V)\mapsto(\beta U+\alpha V,-\alpha U+\beta V)$ sends it to $(\alpha^2+\beta^2)V$. For two distinct rational factors, substitute the adjugate of the matrix of their primitive coefficient rows. This sends them to the same nonzero multiple of $U$ and $V$, respectively. For an irreducible quadratic factor $\alpha U^2+\beta UV+\gamma V^2$, the substitution $(U,V)\mapsto(U-\beta V,2\alpha V)$ sends it to $\alpha(U^2-DV^2)$ with $D=\beta^2-4\alpha\gamma$. The coefficients of these substitutions have polynomial bit length by the factor height bound. The binomial theorem bounds the sizes after substitution and recovery of the original affine coordinates.
+\end{proof}
+
+\section{Certificates for infinitude}\label{cert}
+\begin{proof}[Proof of Theorem~\ref{inf}]
+The case of a constant polynomial is immediate. We use two types of certificates. All certificate polynomials are densely encoded. We impose a polynomial length bound large enough for the constructions below. The first consists of $P,Q\in\Z[T]$, not both constant, satisfying
+\[
+ f(P(T),Q(T))=0.
+\]
+The second consists of $P,Q\in\Z[Z,W]$ and integers $D,\lambda,M,a,b$, with $D>0$ nonsquare, $\lambda\ne0$ and $M>0$. Put
+\[
+ R(Z,W)=(MZ+a)^2-D(MW+b)^2-\lambda.
+\]
+Require that $R$ divide $f(P,Q)$ over $\Q$, that $P,Q$ are not both constant modulo $R$, and that $R=0$ have an integer solution (certified by Lagarias \cite[Theorem 1.2(iii)]{lagarias}).
+
+Let $d=\deg f$ and $k=\max(1,\deg P,\deg Q)$. The composition satisfies
+\[
+ \deg f(P,Q)\le dk,\qquad
+ \|f(P,Q)\|_1\le\|f\|_1\max(1,\|P\|_1,\|Q\|_1)^d,
+\]
+where $\|\cdot\|_1$ denotes the sum of the absolute values of the coefficients. Pseudo-division in $\Z[W][Z]$ by $R$ requires at most $dk+1$ steps (or $k+1$ for $P,Q$); each step multiplies the coefficient norm by at most $M^2+\|R\|_1$. The degree in $W$ increases by at most two per step. Since pseudo-division scales the rational remainder by a nonzero constant, it also detects constant residues. All intermediate dense sizes are polynomial in the input and certificate lengths. Thus the checks take polynomial time.
+
+The first certificate plainly yields infinitely many integer zeros. For the second, take an integer solution $(u,v)$ of $u^2-Dv^2=\lambda$ in the residue class $(a,b)$ modulo $M$. Choose a unit $\varepsilon>1$ of norm one in $\Z[\sqrt D]$. A positive power of $\varepsilon$ is congruent to $1$ modulo $M$ by finiteness of the unit group modulo $M$ (for $M=1$ this is automatic). Its successive powers times $u+v\sqrt D$ give infinitely many distinct solutions in that residue class, as $\lambda\ne0$. The conic $R=0$ is geometrically integral, and the nonconstant map $(P,Q)$ on it has finite fibers. Thus $f$ has infinitely many integer zeros.
+
+\smallskip\noindent\emph{Constructing the certificate.} Conversely, if $f$ has infinitely many integer zeros, some primitive integer factor $F$ irreducible over $\Q$ does also. It is absolutely irreducible, since otherwise its rational points lie in intersections of distinct conjugate components. Its dense encoding has polynomial length in $s(f)$ by \cite[Lemma 3.2]{poulakis}. By \cite[Theorem 1.2]{abp} (see also \cite{affine,pv}), $F=0$ has genus zero, a nonsingular integer point, and either one point at infinity or two real quadratic conjugates. Thus Lemma~\ref{param} gives the first or third denominator, with $D>0$ in the latter case.
+
+From now on we use only the indicated type at infinity and one nonsingular integer point on this genus-zero component. Lift it to a primitive pair $(u,v)$. Then $C(u,v)\ne0$ divides both $A(u,v)$ and $B(u,v)$.
+
+If $C=cV^e$, one numerator, say $A$, has $A(1,0)\ne0$. Since $v\mid A(u,v)$ and $A(u,v)\equiv u^{\deg A}A(1,0)\pmod v$, primitivity gives $v\mid A(1,0)$. 
+
+
+For the conjugate pair put $L=U^2-DV^2$ and $\lambda=L(u,v)\ne0$. As $L$ is irreducible and there are no base points, one numerator, say $A$, is coprime to $L$. We claim that $\lambda$ divides $\operatorname{Res}(A,L)$. Put $m=\deg A$. The Sylvester map $(S,T)\mapsto SA+TL$ from pairs of forms of degrees $1,m-1$ to forms of degree $m+1$ has determinant $K=\operatorname{Res}(A,L)\ne0$, up to sign. Hadamard's inequality bounds $\log|K|$ polynomially, and its adjugate gives
+\[
+ KU^{m+1},\ KV^{m+1}\in (A,L)\subseteq\Z[U,V].
+\]
+Evaluating at $(u,v)$ shows that $\lambda$ divides both $Ku^{m+1}$ and $Kv^{m+1}$, hence $\lambda\mid K$. This divisibility holds for either sign of $D$. Thus $M=|C(u,v)|$ has polynomial bit length, since
+\[
+ M=|c|\,|v|^e\le |c|\,|A(1,0)|^e
+ \quad\text{or}\quad
+ M=|c|\,|\lambda|^e\le |c|\,|K|^e .
+\]
+
+Let $a,b$ be the least nonnegative residues of $u,v$ modulo $M$. In the quadratic case we retain only $a,b$ and $\lambda$ from the chosen parameter pair, since $C(u,v)=c\lambda^e$. The polynomials
+\[
+ P(Z,W)=\frac{A(MZ+a,MW+b)}{C(u,v)},\qquad
+ Q(Z,W)=\frac{B(MZ+a,MW+b)}{C(u,v)}
+\]
+have integer coefficients: their constant terms are integral by the residue conditions, and every nonconstant numerator coefficient is divisible by $M$. On $R=0$ the denominator $C(MZ+a,MW+b)=c\lambda^e$ is constant, so $(P,Q)$ agrees with the parametrization. 
+
+The map $(Z,W)\mapsto(MZ+a:MW+b)$ to $\mathbb P^1$ has fibers of size at most two. Hence $(P,Q)$ is nonconstant and $R$ divides $f(P,Q)$. The point $((u-a)/M,(v-b)/M)$ is an integer zero of $R$, for which Lagarias supplies a short certificate. 
+
+In the linear case, $A(MT+a,v)/C(u,v)$ and $B(MT+a,v)/C(u,v)$ give the first certificate, since $v\ne0$ and varying $T$ gives infinitely many projective parameters. The degrees and coefficient bit lengths in both constructions are polynomial in $s(f)$, by the binomial theorem. 
+\end{proof}
+
+\section{Integer feasibility}\label{application}
+\begin{proof}[Proof of Theorem~\ref{feas}]
+Allow a short integer zero in addition to the certificates of Section~\ref{cert}. Every accepted certificate proves feasibility. We give the reduction for arbitrary nonconstant $f$ for use in Corollary~\ref{sm}.
+
+Suppose $f$ has an integer zero. Choose a primitive integer factor $F$ irreducible over $\Q$ and vanishing there. Its size is polynomial by \cite[Lemma 3.2]{poulakis}. If both variables occur, irreducibility in characteristic zero gives nonzero resultants $\operatorname{Res}_X(F,F_X)$ and $\operatorname{Res}_Y(F,F_Y)$. They have polynomial size and vanish at the $Y$- and $X$-coordinates, respectively, of any singular point. Hence singular integer points are short by Cauchy's bound. Univariate irreducible factors are smooth. Rational points on a geometrically reducible factor lie on distinct conjugate components and are singular. We may thus assume $F$ absolutely irreducible and the point nonsingular.
+
+If $F=0$ is nonhyperbolic, then $g=0$ and $1\le r\le2$. Apply Lemma~\ref{param} and lift the point to a primitive pair $(u,v)$. For one point at infinity or two real quadratic conjugates, the construction in Section~\ref{cert} gives an infinitude certificate from this point alone.
+
+In the two remaining cases $C(u,v)\ne0$ divides both numerator values. If $C=cU^aV^b$, choose numerators $N,N'$ among $A,B$ with $N(0,1)N'(1,0)\ne0$. Reduction modulo $u$ and $v$, respectively, gives $u\mid N(0,1)$ and $v\mid N'(1,0)$ by primitivity. For an imaginary pair the resultant bound of Section~\ref{cert} gives $u^2+|D|v^2\le |K|$. In both cases $u,v$ have polynomial bit length, so evaluating the parametrization gives a short integer point. This exhausts the promised inputs.
+\end{proof}
+
+
+\subsection*{The hyperbolic case}
+We apply the Siegel bound of Alp\"oge and his collaborator \cite{proofs}, the second conjunct of \texttt{EffectiveMordellSharp.AllDegrees}. Let $F=0$ be a geometrically integral hyperbolic plane curve over $\Q$ of degree $d$, and let $H$ be the maximum absolute logarithmic height of its coefficients. Every integer point satisfies
+\[
+ \max\{h_{\mathrm{abs}}(x),h_{\mathrm{abs}}(y)\}\le d^{2^{420}}(H+1).
+\]
+Here $h_{\rm abs}(a)=\log\max(1,|a|)$ for $a\in\Z$. We verify the hypotheses on the smooth model, allowing singularities in the plane.
+
+Over $k=\overline{\Q}$ take the function field of the curve with coordinate functions $X,Y$. They generate the field, and $X$ is transcendental over $k$ since a vertical line is nonhyperbolic. The places in the definition of \texttt{Type'} correspond to points $P$ of the smooth projective model, with multiplicative valuation $\exp(-\operatorname{ord}_P)$ in the multiplicative copy of $\Z$. Thus the space in the definition of \texttt{Genus} is $L(D)$ for a divisor $D$. Its dimension is $\deg D+1-g$ for $\deg D>2g-2$ by Riemann--Roch. The places where either coordinate has a pole are precisely the $r$ points over infinity. This gives the required type $(g,r)$ with $2g+r>2$.
+
+Take $K=\Q$, $S=\varnothing$ and $\delta=d$. Integer coordinates are integral at every finite place. The field degree and absolute discriminant are both one, so the field term equals one and the sum over $S$ vanishes. This gives the displayed bound.
+
+\begin{proof}[Proof of Corollary~\ref{sm}]
+Constant inputs are immediate. Apply the reduction in the proof of Theorem~\ref{feas}. For a remaining hyperbolic factor $F$, the bound above gives
+\[
+ h(x,y)\le \log 3+(\deg F)^{2^{420}}(H+1).
+\]
+Here $H$ is computed for $F$. The exponent is absolute, and $s(F)$ is polynomial in $s(f)$. Thus an integer point on this factor has polynomial bit length. The same verifier now works for all inputs. Enumerating certificates up to the polynomial length bound gives the stated deterministic running time.
+\end{proof}
+
+\noindent\textbf{Acknowledgment.} Motivated by the announcement concerning the $abc$ conjecture, the author initiated and directed this investigation. ChatGPT assisted in connecting existing mathematical results, developing the proofs and complexity analysis, and preparing the manuscript. The author also used ChatGPT and Gemini to review the manuscript.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{announcement} L.~Alp\"oge, \emph{Announcement and Lean statements}, 7 December 2026. \href{https://alpo.ge/statements_only.tar.gz}{Original statement archive}; \href{\proofrepo/statements/EffectiveMordellSharp.lean}{EffectiveMordellSharp.lean}, Siegel (second conjunct of AllDegrees).
+\bibitem{proofs} L.~Alp\"oge, an anonymous collaborator, and Claude, \href{\proofrepo/README.md}{\emph{Lean proofs in arithmetic geometry and number theory}}, release received 12 December 2026. Project~06 (Vojta and related results), \href{\proofsrc/Statements/EffectiveMordellSharpProvedB.lean}{EffectiveMordellSharpProvedB.lean} and \href{\proofsrc/P/NumberFieldHouses/IntegralPointsAllDegrees/Siegel2.lean}{Siegel2.lean}. Lean 4.34.1, Mathlib \href{https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612}{d13f23b723b8a846827a245b89c10fc7d3f11612}. A.~V.~Sutherland's \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/tree/91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14/original}{original archives} and verification reports for the \href{https://math.mit.edu/~drew/alpoge-anon-claude/release/project-06/index.html}{original release (14 December 2026)} and \href{https://math.mit.edu/~drew/alpoge-anon-claude/projects/06-vojta/index.html}{readable edition (16 December 2026)}. Repository commit: \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/commit/91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14}{91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14}.
+\bibitem{v12} J.~Li, \href{https://doi.org/10.5281/zenodo.24999873}{\emph{Binary Diophantine Equations and Smale's Fifth Problem}}, version 1.2, Zenodo, 9 December 2026, doi:10.5281/zenodo.24999873.
+\bibitem{abp} P. Alvanos, Y. Bilu, and D. Poulakis, \href{https://doi.org/10.1142/S1793042109002274}{\emph{Characterizing algebraic curves with infinitely many integral points}}, Int. J. Number Theory \textbf{5} (2009), 585--590.
+\bibitem{bilu} Y. Bilu and R. F. Tichy, \href{https://doi.org/10.4064/aa-95-3-261-288}{\emph{The Diophantine equation $f(x)=g(y)$}}, Acta Arith. \textbf{95} (2000), 261--288.
+\bibitem{lagarias} J.~C. Lagarias, \emph{Succinct certificates for solutions to binary quadratic Diophantine equations}, \href{https://arxiv.org/abs/math/0611209v2}{arXiv:math/0611209v2} (2011).
+\bibitem{poulakis} D. Poulakis, \href{https://doi.org/10.4064/aa107-3-4}{\emph{Bounds for the smallest integer point of a rational curve}}, Acta Arith. \textbf{107} (2003), 251--268.
+\bibitem{affine} D. Poulakis, \href{https://doi.org/10.2307/1194100}{\emph{Affine curves with infinitely many integral points}}, Proc. Amer. Math. Soc. \textbf{131} (2003), 1357--1359.
+\bibitem{pv} D. Poulakis and E. Voskos, \href{https://doi.org/10.1006/jsco.2001.0515}{\emph{Solving genus zero Diophantine equations with at most two infinite valuations}}, J. Symbolic Comput. \textbf{33} (2002), 479--491.
+\bibitem{smale} S. Smale, \href{https://doi.org/10.1007/BF03025291}{\emph{Mathematical problems for the next century}}, Math. Intelligencer \textbf{20} (1998), 7--15.
+\end{thebibliography}
+\end{document}

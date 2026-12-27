@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the paper when using this formalization."
+title: "Binary Diophantine Equations and Smale's Fifth Problem"
+type: software
+authors:
+  - given-names: Jiashuo
+    family-names: Li
+    affiliation: "Zhengzhou University of Light Industry"
+    orcid: "https://orcid.org/0009-0003-9197-4790"
+preferred-citation:
+  type: unpublished
+  title: "Binary Diophantine Equations and Smale's Fifth Problem"
+  authors:
+    - given-names: Jiashuo
+      family-names: Li
+      orcid: "https://orcid.org/0009-0003-9197-4790"
+  year: 2026
+  doi: "10.5281/zenodo.24992662"
