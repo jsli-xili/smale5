@@ -19,6 +19,8 @@ We prove that deciding whether a densely encoded polynomial $f\in\mathbb Z[X,Y]$
 
 ## Lean formalization
 
+All four numbered results are formalized in Lean 4, including unconditional machine-level proofs of Smale’s fifth problem and its stronger NP formulation.
+
 ```lean
 import Smale5
 
