@@ -42,7 +42,7 @@ python3 Verification/verify.py --fresh --mathlib-cache
 
 [Version 1.2](https://doi.org/10.5281/zenodo.24999873) (9 December 2026) proved Theorems 1 and 2 and derived Corollary 3 from the quantitative Siegel bound (p. 4). By 13 December 2026, [Andrew V. Sutherland's verification of the bound](https://math.mit.edu/~drew/alpoge-anon-claude/release/project-06/index.html#EffectiveMordellSharpProvedB) had discharged the sole remaining hypothesis, making the solution to Smale's fifth problem and its stronger NP formulation unconditional.
 
-[Version 2.0](https://doi.org/10.5281/zenodo.25056024) (19 December 2026) recorded this result. [Version 2.1](https://doi.org/10.5281/zenodo.25682881) (27 December 2026) is accompanied by the [Lean 4 formalization](https://github.com/jsli-xili/smale5/tree/v2.1).
+[Version 2.0](https://doi.org/10.5281/zenodo.25056024) (19 December 2026) recorded this unconditional result. [Version 2.1](https://doi.org/10.5281/zenodo.25682881) (27 December 2026) is accompanied by a machine-level Lean 4 formalization.
 
 ## License
 
