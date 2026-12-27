@@ -17,8 +17,8 @@ from check_vendor import check_files, check_vendor, parse_graph, require
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 PAPER = {
-    "smale5.pdf": "607ebf713ef2165140942b278fa24ad9d7ff651424d07ded1a0f289a7dad14f5",
-    "smale5.tex": "2e06b666ddd90db08bb8743ec99f835ec98ad4109baafa675d5c9693f3a2215e",
+    "smale5.pdf": "03a75fb9b7e3ef11b0d1340c7f815903737e0c27e22fb7e59b8f1bf490624c3e",
+    "smale5.tex": "075f6f2e2360b275a4fca20ee4caf7ef06cea84f2552deb5eb2ebfd3b061049f",
 }
 RESULTS = {
     "Smale5.isAbsIrreducible_of_nonsingular_rat_point",

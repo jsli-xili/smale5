@@ -12,10 +12,10 @@ We prove that deciding whether a densely encoded polynomial $f\in\mathbb Z[X,Y]$
 
 | Paper | Result | Lean theorem |
 | --- | --- | --- |
-| [Theorem 1](paper/smale5.tex#L45-L47) | Deciding whether the integer zero set is infinite is in NP. Finiteness is in coNP. | [`theorem1`](Smale5/MainTheorems.lean#L28-L31) |
-| [Theorem 2](paper/smale5.tex#L48-L50) | Integer feasibility for absolutely irreducible nonhyperbolic curves is in promise-NP. | [`theorem2`](Smale5/MainTheorems.lean#L34-L35) |
-| [Corollary 3](paper/smale5.tex#L51-L53) | Integer feasibility is in NP and decidable in deterministic time $2^{s(f)^{O(1)}}$ for [dense input length](Smale5/MainTheorems.lean#L46-L54) $s(f)$. | [`corollary3`](Smale5/MainTheorems.lean#L38-L39) |
-| [Lemma 4](paper/smale5.tex#L58-L64) | An absolutely irreducible genus-zero curve with one or two points at infinity and a nonsingular rational point admits a [polynomial-size birational parametrization](Smale5/Paper/Lemma4.lean#L31-L68). | [`lemma4`](Smale5/MainTheorems.lean#L42-L43) |
+| [Theorem 1](paper/smale5.tex#L46-L48) | Deciding whether the integer zero set is infinite is in NP. Finiteness is in coNP. | [`theorem1`](Smale5/MainTheorems.lean#L28-L31) |
+| [Theorem 2](paper/smale5.tex#L49-L51) | Integer feasibility for absolutely irreducible nonhyperbolic curves is in promise-NP. | [`theorem2`](Smale5/MainTheorems.lean#L34-L35) |
+| [Corollary 3](paper/smale5.tex#L52-L54) | Integer feasibility is in NP and decidable in deterministic time $2^{s(f)^{O(1)}}$ for [dense input length](Smale5/MainTheorems.lean#L46-L54) $s(f)$. | [`corollary3`](Smale5/MainTheorems.lean#L38-L39) |
+| [Lemma 4](paper/smale5.tex#L62-L68) | An absolutely irreducible genus-zero curve with one or two points at infinity and a nonsingular rational point admits a [polynomial-size birational parametrization](Smale5/Paper/Lemma4.lean#L31-L68). | [`lemma4`](Smale5/MainTheorems.lean#L42-L43) |
 
 ## Lean formalization
 

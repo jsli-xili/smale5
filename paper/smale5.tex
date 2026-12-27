@@ -1,7 +1,8 @@
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,amssymb}
-\usepackage[margin=0.95in]{geometry}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -11,17 +12,17 @@
 \newcommand{\NP}{\mathrm{NP}}
 \title{Binary Diophantine Equations and Smale's Fifth Problem}
 \author{Jiashuo Li}
-\thanks{Version 2.0 (19 December 2026).}
+\thanks{Version 2.1.}
 \newcommand{\proofrepo}{https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14}
 \newcommand{\proofsrc}{\proofrepo/projects/06-vojta/src}
 \setlength{\emergencystretch}{1em}
 \address{Zhengzhou University of Light Industry}
 \subjclass[2020]{Primary 11Y16; Secondary 11D41, 11G30, 68Q15}
 \keywords{Binary Diophantine equations, integral points, NP certificates, Smale's fifth problem}
-\hypersetup{pdftitle={Binary Diophantine Equations and Smale's Fifth Problem},pdfauthor={Jiashuo Li},pdfsubject={Number Theory and Computational Complexity},pdfkeywords={Binary Diophantine equations, integral points, NP certificates, Smale's fifth problem}}
+\hypersetup{pdftitle={Binary Diophantine Equations and Smale's Fifth Problem},pdfauthor={Jiashuo Li},pdfsubject={Number Theory and Computational Complexity},pdfkeywords={Binary Diophantine equations, integral points, NP certificates, Smale's fifth problem, Lean 4, formal verification}}
 \begin{document}
 \begin{abstract}
-We prove that deciding whether a densely encoded bivariate integer polynomial has an integer zero belongs to $\NP$, thereby unconditionally resolving Smale's fifth problem, including its stronger $\NP$ formulation. Using polynomial maps from the affine line and Pell conics, we construct polynomial-size certificates for infinitude of integer zeros. For general feasibility, we combine our analysis of nonhyperbolic curves with the quantitative Siegel bound of Alp\"oge and his collaborator.
+We prove that deciding whether a densely encoded bivariate integer polynomial has an integer zero belongs to $\NP$, thereby unconditionally resolving Smale's fifth problem, including its stronger $\NP$ formulation. Using polynomial maps from the affine line and Pell conics, we construct polynomial-size certificates for infinitude of integer zeros. For general feasibility, we combine our analysis of nonhyperbolic curves with the quantitative Siegel bound of Alp\"oge and his collaborator. The Lean 4 formalization covers all four results, including the machine-level complexity bounds.
 \end{abstract}
 \maketitle
 
@@ -32,11 +33,11 @@ Stephen Smale's fifth problem \cite{smale} asks whether the solvability of
 \]
 for $f\in\Z[X,Y]$ can be decided in time $2^{s(f)^{O(1)}}$, where $s(f)$ is the dense binary encoding length. Smale also asks whether this problem lies in $\NP$. The quantitative Siegel theorem of Alp\"oge and his collaborator \cite{proofs} supplies short integer witnesses on geometrically integral hyperbolic curves. In the nonhyperbolic case even the smallest integer solution can require exponentially many bits.
 
-Version 1.2 of this paper was deposited on Zenodo on 9 December 2026 (DOI: \href{https://doi.org/10.5281/zenodo.24999873}{10.5281/zenodo.24999873}) \cite{v12}. It had already established Theorems 1 and 2 and combined their results with the quantitative Siegel bound announced by Alp\"oge on 7 December 2026 \cite{announcement}, thereby obtaining a complete conditional resolution of Smale's fifth problem, including its stronger $\NP$ formulation (Corollary~3).
-
-The Lean proof of this bound by Alp\"oge and collaborators was received for independent verification on 12 December 2026 and was subsequently independently verified by Andrew Sutherland \cite{proofs}. This discharged the sole remaining hypothesis in Corollary~3 of Version 1.2, thereby yielding an unconditional resolution of Smale's fifth problem and its stronger $\NP$ formulation.
-
 The negative Pell equation $x^2-Dy^2=-1$ already exhibits this difficulty. Lagarias \cite{lagarias} showed that solvability of a binary quadratic equation has a short certificate even when its solutions are large. For rational curves of higher degree, Poulakis \cite[pp.~266--267]{poulakis} encounters generalized Pell equations in bounding the smallest integer point. We use these equations to certify that there are infinitely many integer points, a property known to be decidable \cite[p.~261]{bilu}.
+
+\href{https://doi.org/10.5281/zenodo.24999873}{Version~1.2} of this paper, deposited on Zenodo on 9~December 2026 \cite{v12}, already established Theorems~\ref{inf} and~\ref{feas} and gave a complete conditional resolution of Smale's fifth problem and its stronger $\NP$ formulation under the quantitative Siegel bound announced by Alp\"oge on 7~December \cite{announcement}. The required deterministic time bound follows by enumerating certificates of polynomial length.
+
+Andrew V.~Sutherland received the Lean proof of the Siegel bound on 12~December and completed its verification on 13~December \cite{proofs}, thereby discharging the sole remaining hypothesis in Corollary~\ref{sm}. (\href{https://doi.org/10.5281/zenodo.25056024}{Version~2.0} of this paper recorded this unconditional result.) Following this verification, Zhang and Xuan \cite{zx} and Chandler \cite{chandler} released separate preprints presenting alternative deterministic algorithms meeting Smale's time bound.
 
 For $f=\sum_{i+j\le d}a_{ij}X^iY^j$, the dense size $s(f)$ is, up to constant factors, $\sum_{i+j\le d}(1+\log(1+|a_{ij}|))$. All polynomial bounds are uniform in $s(f)$.
 
@@ -49,9 +50,12 @@ For arbitrary $f\in\Z[X,Y]$, deciding whether $f$ has infinitely many integer ze
 Under the promise that $f\in\Z[X,Y]$ is absolutely irreducible and $f=0$ is nonhyperbolic, integer feasibility belongs to \mbox{promise-$\NP$}.
 \end{theorem}
 \begin{corollary}[Smale's fifth problem]\label{sm}
-For densely encoded $f\in\Z[X,Y]$, deciding whether $f$ has an integer zero belongs to $\NP$. In particular, there is a deterministic decision algorithm running in time $2^{s(f)^{O(1)}}$.
+For densely encoded $f\in\Z[X,Y]$, deciding whether $f$ has an integer zero belongs to $\NP$. In particular, there is a deterministic decision algorithm \mbox{running in time $2^{s(f)^{O(1)}}$}.
 \end{corollary}
 
+\noindent\textbf{Lean formalization.} Version~2.1 is accompanied by a Lean~4 formalization of Theorems~\ref{inf} and~\ref{feas}, Corollary~\ref{sm}, and Lemma~\ref{param}, including the machine-level complexity bounds. The source code is available at \href{https://github.com/jsli-xili/smale5}{\texttt{github.com/jsli-xili/smale5}}.
+
+\setlength{\parskip}{2.8pt plus 0.5pt}
 \section{Quantitative parametrizations}
 Suppose a primitive pair $(u,v)$ gives an integer point. How much of the pair must we record? In the Pell case, fixing $u^2-Dv^2$ fixes the denominator. Fixing both residues modulo this denominator preserves integrality. 
 
@@ -107,7 +111,8 @@ The first certificate plainly yields infinitely many integer zeros. For the seco
 
 \smallskip\noindent\emph{Constructing the certificate.} Conversely, if $f$ has infinitely many integer zeros, some primitive integer factor $F$ irreducible over $\Q$ does also. It is absolutely irreducible, since otherwise its rational points lie in intersections of distinct conjugate components. Its dense encoding has polynomial length in $s(f)$ by \cite[Lemma 3.2]{poulakis}. By \cite[Theorem 1.2]{abp} (see also \cite{affine,pv}), $F=0$ has genus zero, a nonsingular integer point, and either one point at infinity or two real quadratic conjugates. Thus Lemma~\ref{param} gives the first or third denominator, with $D>0$ in the latter case.
 
-From now on we use only the indicated type at infinity and one nonsingular integer point on this genus-zero component. Lift it to a primitive pair $(u,v)$. Then $C(u,v)\ne0$ divides both $A(u,v)$ and $B(u,v)$.
+\pagebreak[3]
+From now on we use only the indicated type at infinity and one nonsingular integer point on this genus-zero component. Lift it to a primitive pair $(u,v)$. Then $C(u,v)\ne0$ divides both~$A(u,v)$~and~$B(u,v)$.
 
 If $C=cV^e$, one numerator, say $A$, has $A(1,0)\ne0$. Since $v\mid A(u,v)$ and $A(u,v)\equiv u^{\deg A}A(1,0)\pmod v$, primitivity gives $v\mid A(1,0)$. 
 
@@ -147,6 +152,8 @@ In the two remaining cases $C(u,v)\ne0$ divides both numerator values. If $C=cU^
 \end{proof}
 
 
+\newpage
+\setlength{\parskip}{0pt plus 1pt}
 \subsection*{The hyperbolic case}
 We apply the Siegel bound of Alp\"oge and his collaborator \cite{proofs}, the second conjunct of \texttt{EffectiveMordellSharp.AllDegrees}. Let $F=0$ be a geometrically integral hyperbolic plane curve over $\Q$ of degree $d$, and let $H$ be the maximum absolute logarithmic height of its coefficients. Every integer point satisfies
 \[
@@ -166,19 +173,22 @@ Constant inputs are immediate. Apply the reduction in the proof of Theorem~\ref{
 Here $H$ is computed for $F$. The exponent is absolute, and $s(F)$ is polynomial in $s(f)$. Thus an integer point on this factor has polynomial bit length. The same verifier now works for all inputs. Enumerating certificates up to the polynomial length bound gives the stated deterministic running time.
 \end{proof}
 
-\noindent\textbf{Acknowledgment.} Motivated by the announcement concerning the $abc$ conjecture, the author initiated and directed this investigation. ChatGPT assisted in connecting existing mathematical results, developing the proofs and complexity analysis, and preparing the manuscript. The author also used ChatGPT and Gemini to review the manuscript.
+\noindent\textbf{Acknowledgment.} Motivated by the announcement concerning the $abc$ conjecture, the author initiated and directed this investigation. ChatGPT assisted in connecting existing mathematical results, developing the proofs and complexity analysis, preparing the manuscript, and developing and checking the Lean proofs. The author also used ChatGPT and Gemini to review the manuscript.
 
+\renewcommand{\bibliofont}{\fontsize{9}{10.6}\selectfont}
 \begin{thebibliography}{99}
 \raggedright
-\bibitem{announcement} L.~Alp\"oge, \emph{Announcement and Lean statements}, 7 December 2026. \href{https://alpo.ge/statements_only.tar.gz}{Original statement archive}; \href{\proofrepo/statements/EffectiveMordellSharp.lean}{EffectiveMordellSharp.lean}, Siegel (second conjunct of AllDegrees).
-\bibitem{proofs} L.~Alp\"oge, an anonymous collaborator, and Claude, \href{\proofrepo/README.md}{\emph{Lean proofs in arithmetic geometry and number theory}}, release received 12 December 2026. Project~06 (Vojta and related results), \href{\proofsrc/Statements/EffectiveMordellSharpProvedB.lean}{EffectiveMordellSharpProvedB.lean} and \href{\proofsrc/P/NumberFieldHouses/IntegralPointsAllDegrees/Siegel2.lean}{Siegel2.lean}. Lean 4.34.1, Mathlib \href{https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612}{d13f23b723b8a846827a245b89c10fc7d3f11612}. A.~V.~Sutherland's \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/tree/91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14/original}{original archives} and verification reports for the \href{https://math.mit.edu/~drew/alpoge-anon-claude/release/project-06/index.html}{original release (14 December 2026)} and \href{https://math.mit.edu/~drew/alpoge-anon-claude/projects/06-vojta/index.html}{readable edition (16 December 2026)}. Repository commit: \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/commit/91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14}{91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14}.
+\bibitem{announcement} L.~Alp\"oge, \emph{Announcement and Lean statements}, 7 December 2026. \href{https://alpo.ge/statements_only.tar.gz}{Original statement archive}. See \href{\proofrepo/statements/EffectiveMordellSharp.lean}{EffectiveMordellSharp.lean}, Siegel (second conjunct of AllDegrees).
+\bibitem{proofs} L.~Alp\"oge, an anonymous collaborator, and Claude, \href{\proofrepo/README.md}{\emph{Lean proofs in arithmetic geometry and number theory}}, release received 12 December 2026. Project~06 (Vojta and related results), \href{\proofsrc/Statements/EffectiveMordellSharpProvedB.lean}{EffectiveMordellSharpProvedB.lean} and \href{\proofsrc/P/NumberFieldHouses/IntegralPointsAllDegrees/Siegel2.lean}{Siegel2.lean}. Lean~4.34.1, Mathlib \href{https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612}{d13f23b723b8a846827a245b89c10fc7d3f11612}. A.~V.~Sutherland's \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/tree/91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14/original}{original archives}, \href{https://math.mit.edu/~drew/alpoge-anon-claude/release/project-06/index.html}{verification report for Project~06}, \href{https://math.mit.edu/~drew/alpoge-anon-claude/release/project-06/logs/fresh-lean4lean.Statements.EffectiveMordellSharpProvedB.log}{final replay log for proof~B (13 December 2026, UTC)}, and \href{https://math.mit.edu/~drew/alpoge-anon-claude/projects/06-vojta/index.html}{verification of the readable edition (16 December 2026)}. Repository commit \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/commit/91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14}{91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14}.
 \bibitem{v12} J.~Li, \href{https://doi.org/10.5281/zenodo.24999873}{\emph{Binary Diophantine Equations and Smale's Fifth Problem}}, version 1.2, Zenodo, 9 December 2026, doi:10.5281/zenodo.24999873.
 \bibitem{abp} P. Alvanos, Y. Bilu, and D. Poulakis, \href{https://doi.org/10.1142/S1793042109002274}{\emph{Characterizing algebraic curves with infinitely many integral points}}, Int. J. Number Theory \textbf{5} (2009), 585--590.
 \bibitem{bilu} Y. Bilu and R. F. Tichy, \href{https://doi.org/10.4064/aa-95-3-261-288}{\emph{The Diophantine equation $f(x)=g(y)$}}, Acta Arith. \textbf{95} (2000), 261--288.
-\bibitem{lagarias} J.~C. Lagarias, \emph{Succinct certificates for solutions to binary quadratic Diophantine equations}, \href{https://arxiv.org/abs/math/0611209v2}{arXiv:math/0611209v2} (2011).
+\bibitem{lagarias} J.~C. Lagarias, \emph{Succinct certificates for solutions to binary quadratic Diophantine equations}, \href{https://arxiv.org/abs/math/0611209v2}{arXiv:math/0611209v2}~(2011).
 \bibitem{poulakis} D. Poulakis, \href{https://doi.org/10.4064/aa107-3-4}{\emph{Bounds for the smallest integer point of a rational curve}}, Acta Arith. \textbf{107} (2003), 251--268.
-\bibitem{affine} D. Poulakis, \href{https://doi.org/10.2307/1194100}{\emph{Affine curves with infinitely many integral points}}, Proc. Amer. Math. Soc. \textbf{131} (2003), 1357--1359.
+\bibitem{affine} D. Poulakis, \href{https://doi.org/10.1090/S0002-9939-02-06841-7}{\emph{Affine curves with infinitely many integral points}}, Proc. Amer. Math. Soc. \textbf{131} (2003), 1357--1359.
 \bibitem{pv} D. Poulakis and E. Voskos, \href{https://doi.org/10.1006/jsco.2001.0515}{\emph{Solving genus zero Diophantine equations with at most two infinite valuations}}, J. Symbolic Comput. \textbf{33} (2002), 479--491.
 \bibitem{smale} S. Smale, \href{https://doi.org/10.1007/BF03025291}{\emph{Mathematical problems for the next century}}, Math. Intelligencer \textbf{20} (1998), 7--15.
+\bibitem{zx} L.~Zhang and X.~Xuan, \href{https://hexagonmath.org/2612.01954v6}{\emph{Smale's Fifth Problem: A Complete Solution and an Explicit Decision Algorithm}}, Hexagon 2612.01954v6 (2026).
+\bibitem{chandler} J.~Chandler, \href{https://hexagonmath.org/2612.02811v2}{\emph{A Fully Explicit Solution to Smale's Fifth Problem}}, Hexagon 2612.02811v2 (2026).
 \end{thebibliography}
 \end{document}
