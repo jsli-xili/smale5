@@ -27,7 +27,7 @@ abbrev QbarPS := AlgebraicNumbers
 /-- Rational function field over `ℚ̄`. -/
 abbrev QbarFunPS := RatFunc QbarPS
 
-/-! ### 1. Finite Preimage Lifting for Basepoint-Free Birational `ℚ̄`-Parametrizations -/
+/-! ## Finite preimages under a base-point-free parametrization -/
 
 /-- Bivariate homogenization of a univariate polynomial `P ∈ ℚ̄[t]` of degree `≤ m` evaluated at
 `(R₁, R₂) ∈ ℚ̄[X, Y]²`: `∑ i ≤ m, P.coeff i * R₁ ^ i * R₂ ^ (m - i)`. -/
@@ -115,13 +115,8 @@ private lemma eval_sum_hom_of_u2_ne_zero (P : Polynomial QbarPS) {m : ℕ} (hP :
         rw [hbm]
         field_simp [hbi]
 
-/-- **Finite Preimage Lifting at Smooth Points**:
-Given a basepoint-free birational `ℚ̄`-parametrization `(A, B, C)` of degree `≤ m`
-(with at least one leading `m`-th coefficient nonzero) of an absolutely irreducible plane curve
-`g(X, Y) = 0`, every smooth affine point `(α, β) ∈ ℚ̄²` with `g(α, β) = 0` and `(∂_Y g)(α, β) ≠ 0`
-whose `x`-coordinate avoids the single possible affine image of `t = ∞`
-(`C.coeff m = 0 ∨ A.coeff m / C.coeff m ≠ α`) lifts to a finite parameter `r ∈ ℚ̄` with
-`C.eval r ≠ 0`, `A.eval r / C.eval r = α`, and `B.eval r / C.eval r = β`. -/
+/-- A smooth affine point away from the image of the parameter at infinity has a finite preimage
+with nonzero denominator. -/
 theorem exists_finite_preimage_of_nonsingular_dY
     {g : IntBivPoly} (hg : IsAbsIrreducible g)
     (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -154,7 +149,7 @@ theorem exists_finite_preimage_of_nonsingular_dY
       (h0.trans (map_zero _).symm))
   have htrans := transcendental_or_of_adjoin_eq_top hbirat
   have hker := ker_aeval_eq_span_of_isAbsIrreducible hg hdegX hdegY htrans hon
-  -- Step 1: Rational parameter recovery `X * R₂(x, y) = R₁(x, y)` with `g ∤ R₂`.
+  -- Rational parameter recovery `X * R₂(x, y) = R₁(x, y)` with `g ∤ R₂`.
   obtain ⟨R₁, R₂, hR₂_ne, hXt⟩ := exists_ratFunc_X_eq_div_mvPoly hbirat
   have hndvd : ¬ (toAlgClosure g ∣ R₂) := by
     intro hdvd
@@ -163,7 +158,7 @@ theorem exists_finite_preimage_of_nonsingular_dY
       Ideal.mem_span_singleton.mpr hdvd
     rw [← hker] at hmem
     exact hmem
-  -- Step 2: `Y`-elimination `U * g + V * R₂ = D(X₀)` with `D ≠ 0`.
+  -- `Y`-elimination `U * g + V * R₂ = D(X₀)` with `D ≠ 0`.
   obtain ⟨U, V, D, hD_ne, hbez⟩ := exists_elim_Y_of_not_dvd hg hdegY hndvd
   let k : ℕ := D.rootMultiplicity α
   have hD_shift_ndvd : ¬ (Polynomial.X ^ (k + 1) ∣ D.comp (Polynomial.C α + Polynomial.X)) := by
@@ -178,7 +173,7 @@ theorem exists_finite_preimage_of_nonsingular_dY
     have hle : k + 1 ≤ D.rootMultiplicity α :=
       (Polynomial.le_rootMultiplicity_iff hD_ne).mpr hpow_dvd
     omega
-  -- Step 3: Truncated Taylor polynomial `S` of order `M = m * k + k + 1` at `(α, β)`.
+  -- Truncated Taylor polynomial `S` of order `M = m * k + k + 1` at `(α, β)`.
   let M : ℕ := m * k + k + 1
   obtain ⟨S, hS0, hS_dvd⟩ := exists_taylor_poly (toAlgClosure g) α β hg0 hdY M
   let u_t : Polynomial QbarPS := Polynomial.C α + Polynomial.X
@@ -257,7 +252,7 @@ theorem exists_finite_preimage_of_nonsingular_dY
         exact (Polynomial.le_rootMultiplicity_iff hr₁0).mpr h1
       have heq : e = min (r₁.rootMultiplicity 0) m₂ := by dsimp only [e]; simp [hr₁0]
       omega
-  -- Step 4: `Q_A = evalHom1 A - X_0 * evalHom1 C` and `Q_B = evalHom1 B - X_1 * evalHom1 C`
+  -- `Q_A = evalHom1 A - X_0 * evalHom1 C` and `Q_B = evalHom1 B - X_1 * evalHom1 C`
   -- lie in `ker (aeval ![x, y]) = ⟨toAlgClosure g⟩`.
   let Q_A : MvPolynomial (Fin 2) QbarPS :=
     evalHom1 A R₁ R₂ m - MvPolynomial.X 0 * evalHom1 C R₁ R₂ m
@@ -366,7 +361,7 @@ theorem exists_finite_preimage_of_nonsingular_dY
     simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_finsetSum,
       Polynomial.eval_C, Polynomial.eval_pow, v_t, Polynomial.eval_add, hS0, add_zero] at hX_dvd
     exact sub_eq_zero.mp hX_dvd
-  -- Step 5: Split on `u₂.eval 0 = 0` vs `u₂.eval 0 ≠ 0`.
+  -- Split on `u₂.eval 0 = 0` vs `u₂.eval 0 ≠ 0`.
   by_cases hu₂0 : u₂.eval 0 = 0
   · exfalso
     have hu₁_ne : u₁.eval 0 ≠ 0 := by
@@ -410,7 +405,7 @@ theorem exists_finite_preimage_of_nonsingular_dY
     exact ⟨r, hCr, by rw [hAr, mul_div_cancel_right₀ _ hCr],
       by rw [hBr, mul_div_cancel_right₀ _ hCr]⟩
 
-/-! ### 2. Lifting Smooth Vertical-Line Sections to Distinct Preimages -/
+/-! ## Distinct preimages of a smooth vertical section -/
 
 /-- The univariate derivative of `h_c(Y) = g(c, Y)` evaluated at `β ∈ ℚ̄` equals the bivariate
 partial derivative `(∂_Y g)(c, β)`. -/
@@ -472,14 +467,8 @@ lemma deriv_section_eq_pderiv_one (g : IntBivPoly) (c : ℤ) (β : QbarPS) :
     · intro i; fin_cases i <;> simp
   exact RingHom.congr_fun hcomp (MvPolynomial.pderiv 1 (toAlgClosure g))
 
-/-- **Single Smooth Section Preimage Lifting**:
-Given a smooth vertical-line section `(c, h_c)` avoiding `x₀` and the possible affine image of
-`t = ∞`, lifts its `g.degreeOf 1` distinct roots in `ℚ̄` to a `Finset` `S_c` of `g.degreeOf 1`
-distinct preimages `r ∈ ℚ̄` such that every `r ∈ S_c` satisfies:
-- `C.eval r ≠ 0`, `A.eval r / C.eval r = c`, `Polynomial.aeval (B.eval r / C.eval r) h_c = 0`,
-- `r ≠ t₀`, `D_adj.eval r ≠ 0`,
-- and every homogeneous degree-`k` form `P` in `ker (sectionModMatrix k c h_c)` satisfies
-  `(X - C r) ∣ P(A, B, C)`. -/
+/-- A smooth vertical section avoiding the exceptional fibers gives finite preimages and linear
+constraints on the adjoint forms. -/
 theorem exists_preimages_of_smooth_section
     {g : IntBivPoly} {d m : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -584,14 +573,10 @@ theorem exists_preimages_of_smooth_section
   have hr_deg : 1 ≤ h_c.natDegree := by rw [h_c_deg]; exact hdegY
   exact sectionModMatrix_dvd_pullback hr_deg hP hker hCr hAr rfl hBr_root
 
-/-! ### 3. Iterated Multi-Section Construction and Polynomial Bit-Size Bound -/
+/-! ## Several vertical sections of bounded height -/
 
-/-- **Iterated Smooth Vertical-Line Sections**:
-Given `g` absolutely irreducible with `1 ≤ g.degreeOf 1`, `g.totalDegree = d`, `maxCoeff2 g ≤ HF`,
-and any initial forbidden set `badX₀ : Finset ℤ`, iterating `exists_smooth_vertical_line_section`
-`q` times produces `q` distinct nonnegative integers `cs : Fin q → ℤ` avoiding `badX₀`, each
-bounded by `(2 * d - 1) * d + d + badX₀.card + q + 1`, together with their smooth vertical-line
-polynomials `hs : Fin q → ℤ[X]` of common degree `g.degreeOf 1`. -/
+/-- Choose distinct vertical sections of bounded height with simple roots and the same degree in
+`Y`. -/
 theorem exists_multi_smooth_sections
     {g : IntBivPoly} {d HF : ℕ}
     (hg : IsAbsIrreducible g) (hdegY : 1 ≤ g.degreeOf 1)
@@ -703,17 +688,8 @@ theorem exists_multi_smooth_sections
       · simp only [cs, Fin.snoc_castSucc]; exact hrt_prev t'
     exact ⟨cs, hinj, hbd, hnot, hdeg, hmc, hsm, hrt⟩
 
-/-- **Multi-Section Basepoint Matrix and Preimage System**:
-Given an absolutely irreducible curve `g` (`totalDegree = d`, `maxCoeff2 g ≤ HF`), a degree-`m`
-basepoint-free birational `ℚ̄`-parametrization `(A, B, C)` with Wronskian conductor `D_adj`
-and finite lift `t₀` of `(x₀, y₀)`, and any `k, q : ℕ`, constructs:
-- an integer matrix `A_base : Matrix (Fin (q * g.degreeOf 1)) (Fin (ternMonoms k).card) ℤ`,
-- an explicit entry bound `H_base` depending only on `k, d, q, HF` (independent of `(A, B, C)`
-  and `(x₀, y₀)`),
-- a `Finset QbarPS` `S` of exact cardinality `q * g.degreeOf 1` with `t₀ ∉ S` and
-  `∀ r ∈ S, D_adj.eval r ≠ 0`,
-such that every homogeneous degree-`k` form `P` in `ker A_base` satisfies
-`∀ r ∈ S, (X - C r) ∣ P(A, B, C)`. -/
+/-- Combine the vertical sections into a base point matrix. Every form in its kernel vanishes at
+the selected preimages. -/
 theorem exists_multi_section_basepoint_system
     {g : IntBivPoly} {d HF m : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)

@@ -3,8 +3,6 @@ Copyright (c) 2026 Jiashuo Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiashuo Li
 -/
--- Based on MMN/BitPolyCore.lean from Jiashuo Li’s matching-mimicking-networks (Apache 2.0).
-
 import Mathlib.Computability.TuringMachine.Computable
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation

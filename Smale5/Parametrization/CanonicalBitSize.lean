@@ -20,7 +20,7 @@ noncomputable section
 
 namespace Smale5
 
-/-! ### 1. Auxiliary Height and Bit-Length Lemmas -/
+/-! ## Heights and bit lengths -/
 
 private lemma natAbs_finset_sum_le {ι : Type*} (s : Finset ι) (f : ι → ℤ) :
     (∑ i ∈ s, f i).natAbs ≤ ∑ i ∈ s, (f i).natAbs := by
@@ -220,9 +220,9 @@ private lemma size_maxCoeff2_linSubst_homog_le {P : IntBivPoly} {m H L : ℕ}
     _ ≤ (2 * m + 3) + H.size + (m * (L.size + 4) + 1) := by omega
     _ = H.size + m * (L.size + 4) + 2 * m + 4 := by omega
 
-/-! ### 2. Explicit `CanonicalParam.bitSize` Bounds for All Four Lemma 4 Cases -/
+/-! ## Bit-size bounds for the four denominator cases -/
 
-/-- **Lemma 4, Case (1) Bit-Size Bound**:
+/-- Lemma 4, Case (1) Bit-Size Bound:
 `canonicalParam_of_singleLinearForm` has bit-size linear in `H.size`, `Hc.size`, and `m * L.size`. -/
 theorem bitSize_canonicalParam_of_singleLinearForm {g A B C : IntBivPoly} {m H Hc L : ℕ}
     (hm : 1 ≤ m) (hA : A.IsHomogeneous m) (hB : B.IsHomogeneous m) (hC : C.IsHomogeneous m)
@@ -282,7 +282,7 @@ theorem bitSize_canonicalParam_of_singleLinearForm {g A B C : IntBivPoly} {m H H
   rw [hbit]
   linarith
 
-/-- **Lemma 4, Case (2) Bit-Size Bound**:
+/-- Lemma 4, Case (2) Bit-Size Bound:
 `canonicalParam_of_splitLinearForm` has bit-size linear in `H.size`, `Hc.size`, and `m * L.size`. -/
 theorem bitSize_canonicalParam_of_splitLinearForm {g A B C : IntBivPoly} {m a b H Hc L : ℕ}
     (hm : 1 ≤ m) (ha : 1 ≤ a) (hb : 1 ≤ b) (hab : a + b = m)
@@ -352,7 +352,7 @@ theorem bitSize_canonicalParam_of_splitLinearForm {g A B C : IntBivPoly} {m a b 
   rw [hbit, hab]
   linarith
 
-/-- **Lemma 4, Cases (3) & (4) Bit-Size Bound**:
+/-- Lemma 4, Cases (3) & (4) Bit-Size Bound:
 `canonicalParam_of_quadForm` (both imaginary and real quadratic branches) has bit-size linear
 in `H.size`, `Hc.size`, and `e * L.size`. -/
 theorem bitSize_canonicalParam_of_quadForm {g A B C : IntBivPoly} {e H Hc L : ℕ}
@@ -484,9 +484,9 @@ theorem bitSize_canonicalParam_of_quadForm {g A B C : IntBivPoly} {e H Hc L : �
   rw [hbit]
   linarith
 
-/-! ### 3. Conic Pullback Bit-Size Bridge -/
+/-! ## Bit lengths after conic pullback -/
 
-/-- **Bit lengths after the denominator reduction.**
+/-- Bit lengths after the denominator reduction.
 The bivariate forms `(A, B, C)` produced by `conicPullback_of_small_zero` have coefficient
 bit-lengths explicitly bounded by a bilinear function of `k` and the input bit-lengths
 `Hp.size, H.size, P.size, W.size`. -/

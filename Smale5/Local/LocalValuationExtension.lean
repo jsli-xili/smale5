@@ -25,7 +25,7 @@ open NumberField
 
 namespace Smale5
 
-/-! ### 1. Coprime-Denominator Representation and Prime Extension for Number Fields -/
+/-! ## Coprime denominators and extending primes -/
 
 /-- Over a number field `K`, every `x : K` with `v.valuation K x ≤ 1` can be written as
 `x = (r : K) / (s : K)` with `r, s : 𝓞 K` and `s ∉ v.asIdeal`. -/
@@ -161,8 +161,7 @@ private lemma algebraMap_ringOfIntegersMap {K L : Type*} [Field K] [Field L] [Al
     (r : 𝓞 K) :
     algebraMap (𝓞 L) L (ringOfIntegersMap r) = algebraMap K L (algebraMap (𝓞 K) K r) := rfl
 
-/-- **Prime Extension for Number Fields**:
-For any finite extension `L / K` of number fields and any finite place
+/-- For any finite extension `L / K` of number fields and any finite place
 `v : HeightOneSpectrum (𝓞 K)`, there exists `w : HeightOneSpectrum (𝓞 L)` such that for all
 `x : K`:
 1. `w.valuation L (algebraMap K L x) ≤ 1 ↔ v.valuation K x ≤ 1`,
@@ -283,7 +282,7 @@ theorem exists_prime_over_numberField
       exact not_lt_of_ge h2 ((hlt_iff x).mp hlt)
   exact ⟨w, hle_iff, hlt_iff, heq_iff⟩
 
-/-! ### 2. Linear-Factor Products and Resultant Valuation -/
+/-! ## Valuations of resultants of linear factors -/
 
 section LinearFactorProducts
 
@@ -408,8 +407,7 @@ lemma val_root_le_one_of_monic {p : Polynomial L} (hmon : p.Monic)
       _ = w (a ^ p.natDegree) := (map_pow w a p.natDegree).symm
   exact lt_irrefl _ hlt
 
-/-- **Resultant of Coprime Residue-Cluster Linear Products**:
-If `I, J : Multiset L` satisfy `∀ a ∈ I, w (a - y₀) < 1` and `∀ b ∈ J, w (b - y₀) = 1`, then
+/-- If `I, J : Multiset L` satisfy `∀ a ∈ I, w (a - y₀) < 1` and `∀ b ∈ J, w (b - y₀) = 1`, then
 `w ((linProd I).resultant (linProd J) I.card J.card) = 1`. -/
 theorem val_resultant_prod_linear_eq_one {I J : Multiset L} {y₀ : L}
     (hI : ∀ a ∈ I, w (a - y₀) < 1) (hJ : ∀ b ∈ J, w (b - y₀) = 1) :
@@ -459,19 +457,10 @@ theorem val_resultant_prod_linear_eq_one {I J : Multiset L} {y₀ : L}
 
 end LinearFactorProducts
 
-/-! ### 3. General Residue-Cluster Reduction (All `d ≥ 1`, All `ν : ℕ`) -/
+/-! ## Reduction to one residue cluster -/
 
-/-- **General Residue-Cluster Reduction (All `d ≥ 1`, All `ν : ℕ`)**:
-For any number field `K`, any finite place `v : HeightOneSpectrum (𝓞 K)`, any `d ≥ 1`, `ν : ℕ`,
-monic `v`-integral `G ∈ O_v[T][Y]` of degree `d` with exact discriminant order `ν`, and formal
-root `y : ℕ → K`, let `L := (G.map (Polynomial.evalRingHom 0)).SplittingField`.
-Then `L` is a number field and there exist:
-- a finite place `w : HeightOneSpectrum (𝓞 L)` extending `v` (`w(x) ≤ 1 ↔ v(x) ≤ 1` on `K`),
-- a degree `1 ≤ m ≤ d`, a monic `w`-integral `F ∈ O_w[T][Y]` of degree `m`, and `ν_F ≤ ν`,
-such that:
-1. `F(0, Y)` splits completely over `L` into `m` roots all congruent to `y 0` modulo `𝔪_w`,
-2. `∀ M ≤ ν + 1, X^M ∣ F.eval (seqTrunc (fun k => algebraMap K L (y k)) M)`,
-3. `F` has exact discriminant order `ν_F ≤ ν` with `w (Δ(G).coeff ν) ≤ w (Δ(F).coeff ν_F)`. -/
+/-- After extending the valuation to a splitting field, isolate the residue cluster containing
+the chosen branch. The discriminant order cannot increase. -/
 theorem local_residue_cluster_reduction
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -500,13 +489,13 @@ theorem local_residue_cluster_reduction
         w.valuation L (algebraMap K L ((G.resultant G.derivative d (d - 1)).coeff ν)) ≤
           w.valuation L ((F.resultant F.derivative m (m - 1)).coeff ν_F) := by
   intro G0 L
-  -- Step 1: `L` is a finite extension of `K`, hence a `NumberField`.
+  -- `L` is a finite extension of `K`, hence a `NumberField`.
   have : FiniteDimensional K L := inferInstance
   have : FiniteDimensional ℚ L := Module.Finite.trans K L
   let hNF_L : NumberField L := { to_finiteDimensional := inferInstance }
   obtain ⟨w, hw_le, _, _⟩ := exists_prime_over_numberField (K := K) (L := L) v
   refine ⟨hNF_L, w, hw_le, ?_⟩
-  -- Step 2: Base-change `G` and `y` to `L`.
+  -- Base-change `G` and `y` to `L`.
   let φ : K →+* L := algebraMap K L
   let G_L : Polynomial (Polynomial L) := mapBivPoly φ G
   let yL : ℕ → L := fun k => φ (y k)
@@ -536,7 +525,7 @@ theorem local_residue_cluster_reduction
     obtain ⟨q, hq⟩ := hroot M
     refine ⟨q.map φ, ?_⟩
     rw [hq, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X]
-  -- Step 3: `G_L(0, Y) = G0.map φ` splits completely over `L`.
+  -- `G_L(0, Y) = G0.map φ` splits completely over `L`.
   have hGL0_eq : G_L.map (Polynomial.evalRingHom 0) = G0.map φ := by
     ext j
     rw [Polynomial.coeff_map, Polynomial.coeff_map, Polynomial.coeff_map]
@@ -590,7 +579,7 @@ theorem local_residue_cluster_reduction
       change (seqTrunc yL 1).eval 0 = yL 0
       rw [← Polynomial.coeff_zero_eq_eval_zero, seqTrunc_coeff, ite_eq_left (by omega)]
     rwa [hs1] at h1
-  -- Step 4: Partition `R` into the residue cluster `I` of `yL 0` and complement `J`.
+  -- Partition `R` into the residue cluster `I` of `yL 0` and complement `J`.
   classical
   let I : Multiset L := R.filter (fun a => w.valuation L (a - yL 0) < 1)
   let J : Multiset L := R.filter (fun a => ¬ w.valuation L (a - yL 0) < 1)
@@ -609,9 +598,9 @@ theorem local_residue_cluster_reduction
     have hb_le : w.valuation L (b - yL 0) ≤ 1 :=
       le_trans (Valuation.map_sub _ _ _) (max_le (hR_int b hbR) (hR_int (yL 0) hy0_mem))
     exact le_antisymm hb_le (not_lt.mp hb_nlt)
-  -- Step 5: Either `J = 0` (already single-cluster) or `J ≠ 0` (apply `local_coprime_splitting_descent`).
+  -- If `J ≠ 0`, split off the factor containing the chosen root.
   by_cases hJ0 : J = 0
-  · -- All roots are already congruent to `yL 0` mod `𝔪_w`.
+  · -- All roots are congruent to `yL 0` modulo `𝔪_w`.
     have hRI : R = I := by rw [hR_eq_add, hJ0, add_zero]
     refine ⟨d, G_L, ν, hd, le_refl d, le_refl ν, hGL_mon, hGL_deg, hGL_v, hsplits, ?_,
       fun M _ => hGL_root M, hGL_Δ_lt, hGL_Δ_ne, ?_⟩

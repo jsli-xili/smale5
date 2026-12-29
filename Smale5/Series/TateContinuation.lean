@@ -15,7 +15,7 @@ open Polynomial
 
 namespace Smale5
 
-/-! ### 1. `WithZero (Multiplicative ℚ)` Continuity and Ultrametric Helpers -/
+/-! ## Continuity and the ultrametric inequality -/
 
 section RatValHelpers
 
@@ -204,7 +204,7 @@ private lemma exists_radius_gt_finset_lt {R₀ R_hi B : WithZero (Multiplicative
 
 end RatValHelpers
 
-/-! ### 2. `TendstoZeroAtRadius`, Finite Gauss-Norm Attainment and Polynomial Closure -/
+/-! ## Boundary decay, Gauss maxima and polynomial operations -/
 
 section TendstoZero
 
@@ -232,7 +232,7 @@ theorem tendstoZeroAtRadius_isDiskBounded
       (Finset.mem_range.mpr hk)) (le_max_right _ _)
   · exact le_trans (le_of_lt (hN k (by omega))) (le_max_left _ _)
 
-/-- **Finite Attainment of Disk Gauss Norm at the Boundary `R₀`**:
+/-- Finite Attainment of Disk Gauss Norm at the Boundary `R₀`:
 any nonzero series satisfying `TendstoZeroAtRadius v R₀ f` attains `IsDiskGaussMax v R₀`. -/
 theorem exists_isDiskGaussMax_of_tendstoZeroAtRadius
     (v : Valuation K (WithZero (Multiplicative ℤ)))
@@ -473,16 +473,16 @@ theorem tendstoZeroAtRadius_seriesDerivEval
 
 end TendstoZero
 
-/-! ### 3. Strict Singleton Disk Gauss Maximizer AT the Boundary `0 < R₀ < 1` -/
+/-! ## A unique maximizing term at the boundary -/
 
 section BoundaryStrictMax
 
 variable {K : Type*} [Field K]
 
-/-- **Strict Singleton Disk Gauss Maximizer AT the Boundary `R₀`**:
-if `0 < R₀ < 1`, `y` is disk-bounded on `(0, R₀)`, `IsUnitLeading v (seriesDiscCoeff c d) ν`, and
-`TendstoZeroAtRadius v R₀ y`, then `f = seriesDerivEval c y d` attains a strict singleton
-`IsDiskGaussMax v R₀ f (valToRat (v (f μ)) * R₀ ^ μ) μ μ` AT `R₀` itself. -/
+/-- Let `0 < R₀ < 1`. Suppose the root is bounded on each smaller disk and its weighted
+coefficients tend to zero at `R₀`. Under the unit-leading condition on the discriminant, the
+first nonzero coefficient of the evaluated derivative, at some index `μ ≤ ν`, uniquely
+attains its Gauss norm at `R₀`. -/
 theorem seriesDerivEval_strict_diskGaussMax_at_boundary
     (v : Valuation K (WithZero (Multiplicative ℤ)))
     {d ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
@@ -547,7 +547,7 @@ theorem seriesDerivEval_strict_diskGaussMax_at_boundary
 
 end BoundaryStrictMax
 
-/-! ### 4. Analytic Continuation Beyond `R₀ < 1` via Hasse–Taylor Recurrence -/
+/-! ## Analytic continuation by the Hasse–Taylor recurrence -/
 
 section TateContinuation
 
@@ -869,11 +869,8 @@ private lemma valRat_X_pow_mul_tail_pow_lt_tc
         rw [hzero]
         simpa using pow_pos hr₁_pos (m + 2)
 
-/-- **General-Degree Tate Analytic Continuation Beyond `TendstoZeroAtRadius` Boundaries**:
-for any `d ≥ 1`, any `ν : ℕ`, any `0 < R₀ < 1`, any monic `v`-integral single-cluster series `c`
-(`∀ j < d, v (c j 0) < 1`) with `IsUnitLeading v (seriesDiscCoeff c d) ν`, and any formal root `y`
-that is disk-bounded on `(0, R₀)` and satisfies `TendstoZeroAtRadius v R₀ y`, there exists `R₁`
-with `R₀ < R₁ < 1` such that `IsDiskBounded v R₁ y` (in fact `∀ n, valToRat (v (y n)) * R₁ ^ n ≤ 1`). -/
+/-- For a single cluster with unit-leading discriminant, a branch bounded inside `R₀` whose
+weighted coefficients tend to zero at `R₀` is bounded at some `R₁` with `R₀ < R₁ < 1`. -/
 theorem series_tate_continuation_of_tendsto_zero
     (v : Valuation K (WithZero (Multiplicative ℤ)))
     {d ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
@@ -888,7 +885,7 @@ theorem series_tate_continuation_of_tendsto_zero
     (hopen : ∀ ρ : WithZero (Multiplicative ℚ), 0 < ρ → ρ < R₀ → IsDiskBounded v ρ y)
     (ht : TendstoZeroAtRadius v R₀ y) :
     ∃ R₁ : WithZero (Multiplicative ℚ), R₀ < R₁ ∧ R₁ < 1 ∧ IsDiskBounded v R₁ y := by
-  -- Step 1: Strict uniform contraction `< 1` for `y` at `R₀`.
+  -- Strict uniform contraction `< 1` for `y` at `R₀`.
   obtain ⟨hθ_lt, hcontr⟩ :=
     single_cluster_open_disk_strict_contraction v hd hR₀_pos hR₀_lt hc_mon hc_val hlt0 hroot hopen
   have hy_lt_R₀ : ∀ k, valToRat (v (y k)) * R₀ ^ k < 1 := by
@@ -899,7 +896,7 @@ theorem series_tate_continuation_of_tendsto_zero
       simpa using pow_le_pow_left' hge d
     exact not_lt_of_ge (le_trans hpow (hcontr k)) hθ_lt
   have hy_le_R₀ : ∀ k, valToRat (v (y k)) * R₀ ^ k ≤ 1 := fun k => le_of_lt (hy_lt_R₀ k)
-  -- Step 2: Strict singleton disk Gauss maximizer of `f = seriesDerivEval c y d` AT `R₀`.
+  -- Strict singleton disk Gauss maximizer of `f = seriesDerivEval c y d` AT `R₀`.
   let f := seriesDerivEval c y d
   obtain ⟨μ, _hμ_le, hfμ, hf_lt, hmax_f⟩ :=
     seriesDerivEval_strict_diskGaussMax_at_boundary v hd hR₀_pos hR₀_lt
@@ -907,21 +904,21 @@ theorem series_tate_continuation_of_tendsto_zero
   set r₀ : WithZero (Multiplicative ℚ) := valToRat (v (f μ)) * R₀ ^ μ
   have hr₀_pos : 0 < r₀ := hmax_f.1
   have hr₀_le : r₀ ≤ 1 := diskGauss_seriesDerivEval_le_one v (le_of_lt hR₀_lt) hc_val hy_le_R₀ μ
-  -- Step 3: Choose `N > μ` with `∀ k ≥ N, valToRat (v (y k)) * R₀ ^ k < r₀ ^ 2`.
+  -- Choose `N > μ` with `∀ k ≥ N, valToRat (v (y k)) * R₀ ^ k < r₀ ^ 2`.
   obtain ⟨N₀, hN₀⟩ := ht (r₀ ^ 2) (pow_pos hr₀_pos 2)
   set N : ℕ := max N₀ (μ + 1)
   have hμ_lt_N : μ < N := lt_of_lt_of_le (Nat.lt_succ_self μ) (le_max_right _ _)
   have hy_tail : ∀ k ≥ N, valToRat (v (y k)) * R₀ ^ k < r₀ ^ 2 :=
     fun k hk => hN₀ k (le_trans (le_max_left _ _) hk)
   set P : Polynomial K := seqTrunc y N
-  -- Step 4: Define `gP n` and `gDP n` (coefficients of `G(P)` and `G_Y(P)`).
+  -- Define `gP n` and `gDP n` (coefficients of `G(P)` and `G_Y(P)`).
   let gP : ℕ → K := fun n => ((bivTrunc c (n + 1) d).eval P).coeff n
   let gDP : ℕ → K := fun n => ((bivTrunc c (n + 1) d).derivative.eval P).coeff n
   have hP_le_R₀ : ∀ m, valToRat (v (P.coeff m)) * R₀ ^ m ≤ 1 := by
     intro m; rw [seqTrunc_coeff]; split_ifs
     · exact hy_le_R₀ m
     · simp
-  -- Step 4a: At `R₀`, `∀ n, valToRat (v (gP n)) * R₀ ^ n < r₀ ^ 2`.
+  -- At `R₀`, `∀ n, valToRat (v (gP n)) * R₀ ^ n < r₀ ^ 2`.
   have hgP_R₀ : ∀ n, valToRat (v (gP n)) * R₀ ^ n < r₀ ^ 2 := by
     intro n
     have hroot_n : ((bivTrunc c (n + 1) d).eval (seqTrunc y (n + 1))).coeff n = 0 :=
@@ -961,7 +958,7 @@ theorem series_tate_continuation_of_tendsto_zero
             simpa using pow_pos hr₀_pos 2
       exact valRat_poly_eval_sub_lt_tc v (le_of_lt hR₀_lt) (pow_pos hr₀_pos 2)
         (bivTrunc_val_le_one v hc_val (n + 1) d) hP_le_R₀ hseq_le hdiff_lt n
-  -- Step 4b: At `R₀`, `∀ n > μ, valToRat (v (gDP n)) * R₀ ^ n < r₀`.
+  -- At `R₀`, `∀ n > μ, valToRat (v (gDP n)) * R₀ ^ n < r₀`.
   have hgDP_R₀ : ∀ n, μ < n → valToRat (v (gDP n)) * R₀ ^ n < r₀ := by
     intro n hn
     by_cases hnN : n < N
@@ -1011,7 +1008,7 @@ theorem series_tate_continuation_of_tendsto_zero
         exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right hadd zero_le) hf_lt_r0
       · rw [max_eq_left hle] at hadd
         exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right hadd zero_le) hsub_lt
-  -- Step 5: Choose `R_hi ∈ (R₀, 1)` so `‖P‖_{R_hi} ≤ 1` and `|f μ| R_hi ^ μ ≤ 1`.
+  -- Choose `R_hi ∈ (R₀, 1)` so `‖P‖_{R_hi} ≤ 1` and `|f μ| R_hi ^ μ ≤ 1`.
   obtain ⟨R_mid, hR₀_lt_mid, hmid_lt_one⟩ := exists_between_rat_tc hR₀_pos hR₀_lt
   obtain ⟨R_hi0, hR₀_lt_hi0, hhi0_le_mid, hP_hi0⟩ :=
     exists_radius_gt_finset_lt (Finset.range N) (fun n => valToRat (v (y n)))
@@ -1030,7 +1027,7 @@ theorem series_tate_continuation_of_tendsto_zero
   obtain ⟨R_hi, hR₀_lt_hi, hhi_le_hi0, hr_hi_le⟩ := hR_hi_exists
   have hR_hi_pos : 0 < R_hi := lt_trans hR₀_pos hR₀_lt_hi
   have hR_hi_lt_one : R_hi < 1 := lt_of_le_of_lt (le_trans hhi_le_hi0 hhi0_le_mid) hmid_lt_one
-  -- Step 6: Pick tail cutoffs `L₁, L₂` at `R_hi` for `gP` (`< r₀^2`) and `gDP` (`< r₀`), then
+  -- Pick tail cutoffs `L₁, L₂` at `R_hi` for `gP` (`< r₀^2`) and `gDP` (`< r₀`), then
   -- shrink `R₁ ∈ (R₀, R_hi]` to preserve all finitely many strict inequalities below the cutoffs.
   obtain ⟨L₁, hL₁⟩ := exists_pow_lt_of_lt_one_tc hR_hi_pos hR_hi_lt_one (pow_pos hr₀_pos 2)
   obtain ⟨L₂, hL₂⟩ := exists_pow_lt_of_lt_one_tc hR_hi_pos hR_hi_lt_one hr₀_pos
@@ -1045,7 +1042,7 @@ theorem series_tate_continuation_of_tendsto_zero
       hR₀_pos hR₀_lt_R₂ (fun n hn => hgDP_R₀ n (Finset.mem_filter.mp hn).2)
   have hR₁_le_hi : R₁ ≤ R_hi := le_trans hR₁_le_R₂ hR₂_le_hi
   have hR₁_lt_one : R₁ < 1 := lt_of_le_of_lt hR₁_le_hi hR_hi_lt_one
-  -- Step 7: Verify all bounds at `R₁`.
+  -- Verify all bounds at `R₁`.
   set r₁ : WithZero (Multiplicative ℚ) := valToRat (v (f μ)) * R₁ ^ μ
   have hr₀_le_r₁ : r₀ ≤ r₁ :=
     mul_le_mul_of_nonneg_left (pow_le_pow_left' (le_of_lt hR₀_lt_R₁) μ) zero_le
@@ -1096,7 +1093,7 @@ theorem series_tate_continuation_of_tendsto_zero
         _ ≤ R_hi ^ (n - d * N) := pow_le_pow_left' hR₁_le_hi _
         _ < r₀ := hL₂ (n - d * N) (by omega)
         _ ≤ r₁ := hr₀_le_r₁
-  -- Step 8: Strong induction on `k` via `bivTrunc_taylor_step_eq`:
+  -- Strong induction on `k` via `bivTrunc_taylor_step_eq`:
   -- `∀ k, valToRat (v (y (N + k))) * R₁ ^ (N + k) < r₁`.
   have hind : ∀ k : ℕ, valToRat (v (y (N + k))) * R₁ ^ (N + k) < r₁ := by
     intro k
@@ -1221,7 +1218,7 @@ theorem series_tate_continuation_of_tendsto_zero
         rw [← pow_add]; congr 1; omega
       rw [map_mul, map_mul, hpow_lhs, mul_mul_mul_comm, sq] at hlhs
       exact (mul_lt_mul_iff_right₀ hr₁_pos).mp hlhs
-  -- Step 9: Conclude `IsDiskBounded v R₁ y` with bound `B = 1`.
+  -- Conclude `IsDiskBounded v R₁ y` with bound `B = 1`.
   refine ⟨R₁, hR₀_lt_R₁, hR₁_lt_one, ⟨1, fun n => ?_⟩⟩
   by_cases hn : n < N
   · have := hP_le_R₁ n

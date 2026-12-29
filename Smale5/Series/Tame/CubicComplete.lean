@@ -196,7 +196,7 @@ theorem tame_cubic_disc_unit_of_q_unit_only
     · rw [map_mul, hv4, one_mul]; exact hp3 n
     · rw [map_mul, hv27, one_mul]; exact hq2.2 n hn
 
-/-- **Tame Depressed Cubic Non-Cancellation Criterion**: if `v(6) = 1`, `p` and `q` have
+/-- If `v(6) = 1`, `p` and `q` have
 minimal unit orders `k_p` and `k_q`, and `3 * k_p ≠ 2 * k_q`, then `Δ(T)` cannot cancel
 at the leading unit term: it has minimal unit order `min (3 * k_p) (2 * k_q)`. -/
 theorem tame_cubic_disc_unit_of_minUnitOrder_ne
@@ -280,11 +280,9 @@ section DepressedCubicBlowupDescent
 
 variable {K : Type*} [Field K] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
 
-/-- **Depressed Cubic Blowup Descent (`3r = 2s` peeling)**:
-Given a monic `v`-integral depressed cubic `Y^3 + p(T) Y + q(T) = 0` with
-`∀ k < 2*m, p k = 0` and `∀ k < 3*m, q k = 0`, blowing up `Y = T^m Z` produces a
-monic `v`-integral depressed cubic with discriminant order strictly reduced by `6 * m`,
-exact same maximum discriminant valuation, and `y(n) = 0` for `n < m`. -/
+/-- For the depressed cubic `Y³ + p(T) Y + q(T)`, suppose `T^(2m) ∣ p` and `T^(3m) ∣ q`.
+Substituting `Y = T^m Z` and dividing by `T^(3m)` lowers the discriminant order by `6m` and
+preserves its leading coefficient. The first `m` coefficients of the original root vanish. -/
 theorem tame_depressed_cubic_blowup_descent
     (v : Valuation K Γ₀)
     {m ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
@@ -362,9 +360,8 @@ inductive TameCubicCleanOrBlowup {K : Type} [Field K] [NumberField K]
       (hnext : TameCubicCleanOrBlowup v (seriesBlowupY m 3 c) (ν - 6 * m)) :
       TameCubicCleanOrBlowup v c ν
 
-/-- **Iterated Tame Depressed Cubic Integrality**:
-Every formal root `y` of a tame (`v(6) = 1`) monic `v`-integral depressed cubic satisfying
-`TameCubicCleanOrBlowup` is unconditionally `v`-integral. -/
+/-- Iterated blowups give integrality for a tame depressed cubic satisfying
+`TameCubicCleanOrBlowup`. -/
 theorem tame_depressed_cubic_integrality_of_scaled_clean_leading
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))

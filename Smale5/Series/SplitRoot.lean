@@ -4,13 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Smale5.Series.IntegralCorner
 
-/-!
-# Coefficientwise reduction of an integral split-corner root
+/-! # Reduction of a root at a split corner
 
-When the degree induction has supplied integrality of the chosen root, no
-extension valuation is needed for its reduction. Its image is an actual
-power series over the coefficient residue field. The constant coefficient
-selects a proper coprime cluster over that field itself.
+Integrality allows coefficientwise reduction over the residue field. The constant term of
+the resulting power series selects a proper cluster coprime to its complement.
 -/
 set_option autoImplicit false
 noncomputable section

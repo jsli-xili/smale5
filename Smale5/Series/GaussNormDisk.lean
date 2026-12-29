@@ -14,7 +14,7 @@ open scoped BigOperators
 
 namespace Smale5
 
-/-! ### 1. Embedding `WithZero (Multiplicative ℤ) →*₀ WithZero (Multiplicative ℚ)` -/
+/-! ## Embedding the value group into rational powers -/
 
 section ValToRat
 
@@ -80,7 +80,7 @@ lemma valRat_apply {K : Type*} [Field K]
 
 end ValToRat
 
-/-! ### 2. Weighted Disk Boundedness and Finite Attainment of Disk Gauss Norm -/
+/-! ## Weighted disk bounds and attainment of the Gauss norm -/
 
 section DiskGaussNorm
 
@@ -128,7 +128,7 @@ theorem isDiskGaussMax_unique
     · exact ne_of_lt (h₂.2.2.2.2.2.2 b₁ hgt) h₁.2.2.2.2.1
   exact ⟨rfl, ha, hb⟩
 
-/-- Helper: in `WithZero (Multiplicative ℚ)`, if `0 < q < 1` and `0 < ε`, then `B * q ^ k < ε`
+/-- In `WithZero (Multiplicative ℚ)`, if `0 < q < 1` and `0 < ε`, then `B * q ^ k < ε`
 for all sufficiently large `k`. -/
 private lemma exists_mul_pow_lt_of_lt_one {q B ε : WithZero (Multiplicative ℚ)}
     (hq_pos : 0 < q) (hq_lt : q < 1) (hε : 0 < ε) :
@@ -163,19 +163,19 @@ private lemma exists_mul_pow_lt_of_lt_one {q B ε : WithZero (Multiplicative ℚ
         rw [hpow, ← WithZero.coe_mul, WithZero.coe_lt_coe]
         exact hineq
 
-/-- Local helper: strict product inequality `a * b < c * d` when `a < c`, `b ≤ d`, `0 < d`. -/
+/-- Strict product inequality `a * b < c * d` when `a < c`, `b ≤ d`, `0 < d`. -/
 private lemma mul_lt_mul_of_lt_of_le_gd {a b c d : WithZero (Multiplicative ℚ)}
     (hac : a < c) (hbd : b ≤ d) (hd : 0 < d) : a * b < c * d := by
   calc a * b ≤ a * d := mul_le_mul_of_nonneg_left hbd zero_le
     _ < c * d := (mul_lt_mul_iff_left₀ hd).mpr hac
 
-/-- Local helper: strict product inequality `a * b < c * d` when `a ≤ c`, `b < d`, `0 < c`. -/
+/-- Strict product inequality `a * b < c * d` when `a ≤ c`, `b < d`, `0 < c`. -/
 private lemma mul_lt_mul_of_le_of_lt_gd {a b c d : WithZero (Multiplicative ℚ)}
     (hac : a ≤ c) (hbd : b < d) (hc : 0 < c) : a * b < c * d := by
   calc a * b ≤ c * b := mul_le_mul_of_nonneg_right hac zero_le
     _ < c * d := (mul_lt_mul_iff_right₀ hc).mpr hbd
 
-/-- **Finite Attainment of Weighted Disk Gauss Norm**: for any nonzero formal power series `f`
+/-- Finite Attainment of Weighted Disk Gauss Norm: for any nonzero formal power series `f`
 that is bounded on a strictly larger disk `ρ' > ρ > 0`, `valToRat (v (f k)) * ρ ^ k` attains
 its global maximum `M > 0` at a minimal index `k_min` and a maximal index `k_max`. -/
 theorem exists_isDiskGaussMax (v : Valuation K (WithZero (Multiplicative ℤ)))
@@ -245,13 +245,13 @@ theorem exists_isDiskGaussMax (v : Valuation K (WithZero (Multiplicative ℤ)))
 
 end DiskGaussNorm
 
-/-! ### 3. Weighted Disk Gauss's Lemma and Newton Polygon Additivity -/
+/-! ## Gauss's lemma on a disk and addition of Newton polygons -/
 
 section DiskGaussMul
 
 variable {K : Type*} [Field K]
 
-/-- Local helper: valuation of a `Finset.sum` under `valRat v` is bounded by `B`. -/
+/-- Valuation of a `Finset.sum` under `valRat v` is bounded by `B`. -/
 private lemma valRat_finset_sum_le (v : Valuation K (WithZero (Multiplicative ℤ)))
     {ι : Type*} (s : Finset ι) (f : ι → K) (B : WithZero (Multiplicative ℚ))
     (hf : ∀ i ∈ s, valToRat (v (f i)) ≤ B) :
@@ -264,7 +264,7 @@ private lemma valRat_finset_sum_le (v : Valuation K (WithZero (Multiplicative �
     exact le_trans ((valRat v).map_add _ _) (max_le (hf a (Finset.mem_insert_self _ _))
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi)))
 
-/-- Local helper: strict upper bound on a `Finset.sum` under `valRat v` when `0 < B`. -/
+/-- Strict upper bound on a `Finset.sum` under `valRat v` when `0 < B`. -/
 private lemma valRat_finset_sum_lt (v : Valuation K (WithZero (Multiplicative ℤ)))
     {ι : Type*} (s : Finset ι) (f : ι → K) {B : WithZero (Multiplicative ℚ)} (hB : 0 < B)
     (hf : ∀ i ∈ s, valToRat (v (f i)) < B) :
@@ -277,7 +277,7 @@ private lemma valRat_finset_sum_lt (v : Valuation K (WithZero (Multiplicative �
     exact lt_of_le_of_lt ((valRat v).map_add _ _) (max_lt (hf a (Finset.mem_insert_self _ _))
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi)))
 
-/-- Local helper: ultrametric strict dominance for `valRat v`. -/
+/-- Ultrametric strict dominance for `valRat v`. -/
 private lemma valRat_add_eq_left_of_lt (v : Valuation K (WithZero (Multiplicative ℤ)))
     {a b : K} (hlt : valToRat (v b) < valToRat (v a)) :
     valToRat (v (a + b)) = valToRat (v a) := by
@@ -294,7 +294,7 @@ private lemma valRat_add_eq_left_of_lt (v : Valuation K (WithZero (Multiplicativ
       exact lt_irrefl (v a) (lt_of_le_of_lt (h1 ▸ h2) h3)
   rw [heq]
 
-/-- Helper: split `valToRat (v (f i * g (k - i))) * ρ ^ k` into factors for `i ≤ k`. -/
+/-- Split `valToRat (v (f i * g (k - i))) * ρ ^ k` into factors for `i ≤ k`. -/
 private lemma valRat_mul_pow_split (v : Valuation K (WithZero (Multiplicative ℤ)))
     (ρ : WithZero (Multiplicative ℚ)) (f g : ℕ → K) {k i : ℕ} (hik : i ≤ k) :
     valToRat (v (f i * g (k - i))) * ρ ^ k =
@@ -302,7 +302,7 @@ private lemma valRat_mul_pow_split (v : Valuation K (WithZero (Multiplicative �
   have hρk : ρ ^ k = ρ ^ i * ρ ^ (k - i) := by rw [← pow_add, Nat.add_sub_cancel' hik]
   rw [map_mul, map_mul, hρk, mul_mul_mul_comm]
 
-/-- **Weighted Disk Gauss's Lemma & Newton Polygon Additivity**:
+/-- Weighted Disk Gauss's Lemma & Newton Polygon Additivity:
 for any `0 < ρ`, if `f` has disk Gauss max `(Mf, af, bf)` and `g` has disk Gauss max
 `(Mg, ag, bg)`, then `cauchyMul f g` has disk Gauss max `(Mf * Mg, af + ag, bf + bg)`. -/
 theorem isDiskGaussMax_cauchyMul (v : Valuation K (WithZero (Multiplicative ℤ)))
@@ -334,7 +334,7 @@ theorem isDiskGaussMax_cauchyMul (v : Valuation K (WithZero (Multiplicative ℤ)
     calc valToRat (v (cauchyMul f g k)) * ρ ^ k
         ≤ ((Mf * Mg) * (ρ ^ k)⁻¹) * ρ ^ k := mul_le_mul_of_nonneg_right hle zero_le
       _ = Mf * Mg := by rw [mul_assoc, inv_mul_cancel₀ hρk_ne, mul_one]
-  -- Helper for attaining `Mf * Mg` at `k = i0 + j0` when all other terms are strictly smaller
+  -- A single dominant term at `k = i0 + j0` gives equality with `Mf * Mg`.
   have hatt : ∀ (i0 j0 : ℕ),
       valToRat (v (f i0)) * ρ ^ i0 = Mf →
       valToRat (v (g j0)) * ρ ^ j0 = Mg →
@@ -419,8 +419,8 @@ theorem isDiskGaussMax_cauchyMul (v : Valuation K (WithZero (Multiplicative ℤ)
         < ((Mf * Mg) * (ρ ^ k)⁻¹) * ρ ^ k := (mul_lt_mul_iff_left₀ hρk_pos).mpr hlt
       _ = Mf * Mg := by rw [mul_assoc, inv_mul_cancel₀ hρk_ne, mul_one]
 
-/-- Power version of Weighted Disk Gauss's Lemma: `cauchyPow f m` has disk Gauss max
-`(M ^ m, m * k_min, m * k_max)`. -/
+/-- If `f` has disk Gauss maximum `M` with extreme indices `a, b`, then `cauchyPow f m` has
+maximum `M ^ m` with extreme indices `m * a, m * b`. -/
 theorem isDiskGaussMax_cauchyPow (v : Valuation K (WithZero (Multiplicative ℤ)))
     {ρ : WithZero (Multiplicative ℚ)} {f : ℕ → K}
     {M : WithZero (Multiplicative ℚ)} {a b : ℕ}
@@ -445,7 +445,7 @@ theorem isDiskGaussMax_cauchyPow (v : Valuation K (WithZero (Multiplicative ℤ)
 
 end DiskGaussMul
 
-/-! ### 4. Exact Disk Characterization of `IsUnitLeading` -/
+/-! ## A disk criterion for `IsUnitLeading` -/
 
 section UnitLeadingDiskChar
 
@@ -485,7 +485,7 @@ theorem isDiskGaussMax_of_isUnitLeading (v : Valuation K (WithZero (Multiplicati
   · intro k hk
     rw [hf.2.1 k hk, map_zero, map_zero, zero_mul]; exact hM_pos
 
-/-- Helper: in `WithZero (Multiplicative ℚ)`, if `a * ρ ^ m ≤ b` for all `0 < ρ < 1`, then `a ≤ b`. -/
+/-- In `WithZero (Multiplicative ℚ)`, if `a * ρ ^ m ≤ b` for all `0 < ρ < 1`, then `a ≤ b`. -/
 private lemma le_of_mul_pow_le_all_lt_one {a b : WithZero (Multiplicative ℚ)} {m : ℕ}
     (h : ∀ ρ : WithZero (Multiplicative ℚ), 0 < ρ → ρ < 1 → a * ρ ^ m ≤ b) : a ≤ b := by
   by_contra hlt
@@ -583,7 +583,7 @@ theorem isUnitLeading_of_diskGaussMax_const (v : Valuation K (WithZero (Multipli
 
 end UnitLeadingDiskChar
 
-/-! ### 5. Sharp Open-Disk Maximum Principle for Algebraic Power Series -/
+/-! ## The open-disk maximum principle -/
 
 section OpenDiskMaxPrinciple
 
@@ -636,7 +636,7 @@ private lemma bivTrunc_eval_coeff_eq_cauchy {c : ℕ → ℕ → K} {y : ℕ →
   · refine Finset.sum_congr rfl fun j hj => ?_
     exact hmul_coeff j (le_of_lt (Finset.mem_range.mp hj))
 
-/-- **Disk Gauss Maximum ≤ 1 for Bounded Roots**: for any monic `v`-integral series `c` of degree
+/-- Disk Gauss Maximum ≤ 1 for Bounded Roots: for any monic `v`-integral series `c` of degree
 `d ≥ 1`, any formal root `y`, and any `0 < ρ < ρ' ≤ 1` with `IsDiskBounded v ρ' y`,
 `∀ k, valToRat (v (y k)) * ρ ^ k ≤ 1`. -/
 theorem diskGauss_root_le_one (v : Valuation K (WithZero (Multiplicative ℤ)))
@@ -727,7 +727,7 @@ theorem diskGauss_root_le_one (v : Valuation K (WithZero (Multiplicative ℤ)))
     intro k
     exact le_trans (hM.2.2.1 k) hM_le_one
 
-/-- Helper: midpoint in `WithZero (Multiplicative ℚ)` between `0 < a < b`. -/
+/-- Midpoint in `WithZero (Multiplicative ℚ)` between `0 < a < b`. -/
 private lemma exists_between_pos {a b : WithZero (Multiplicative ℚ)} (ha : 0 < a) (hab : a < b) :
     ∃ c : WithZero (Multiplicative ℚ), a < c ∧ c < b := by
   cases a with
@@ -742,7 +742,7 @@ private lemma exists_between_pos {a b : WithZero (Multiplicative ℚ)} (ha : 0 <
       · exact WithZero.coe_lt_coe.mpr (by change Multiplicative.toAdd am < mid; simp only [mid]; linarith)
       · exact WithZero.coe_lt_coe.mpr (by change mid < Multiplicative.toAdd bm; simp only [mid]; linarith)
 
-/-- **Sharp Open-Disk Maximum Principle for Algebraic Power Series** (all `d ≥ 1`, all `ν`,
+/-- Sharp Open-Disk Maximum Principle for Algebraic Power Series (all `d ≥ 1`, all `ν`,
 all non-archimedean places including wild primes):
 if `y` is a formal root of a monic `v`-integral series `c` of degree `d ≥ 1` and converges on the
 open disk `|T|_v < R₀` (for any `0 < R₀ ≤ 1` in `WithZero (Multiplicative ℚ)`), then
@@ -773,7 +773,7 @@ theorem series_open_disk_radius_implies_sharp_bound (v : Valuation K (WithZero (
       = valToRat (v (y n)) * (t * R₀) ^ n := by rw [mul_pow, mul_assoc, mul_comm (R₀ ^ n) (t ^ n)]
     _ ≤ 1 := hall_ρ n (t * R₀) htR_pos htR_lt
 
-/-- **Open Unit-Disk Convergence Implies Exact `v`-Integrality** (all `d ≥ 1`, all places including wild):
+/-- Open Unit-Disk Convergence Implies Exact `v`-Integrality (all `d ≥ 1`, all places including wild):
 if a formal root `y` of a monic `v`-integral series `c` of degree `d ≥ 1` is disk-bounded on every
 radius `0 < ρ < 1`, then `∀ n, v (y n) ≤ 1`. -/
 theorem series_open_unit_disk_implies_integral (v : Valuation K (WithZero (Multiplicative ℤ)))

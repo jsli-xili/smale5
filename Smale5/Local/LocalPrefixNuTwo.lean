@@ -24,9 +24,9 @@ namespace Smale5
 
 private abbrev QbarNu2 := AlgebraicClosure ℚ
 
-/-! ### 1. Exact Monic Cubic Discriminant Formula Over Any Commutative Ring -/
+/-! ## The discriminant of a monic cubic -/
 
-/-- Helper: determinant of a `4 × 4` matrix expanded by row 0. -/
+/-- Determinant of a `4 × 4` matrix expanded by row 0. -/
 private lemma det_fin_four {R : Type*} [CommRing R] (M : Matrix (Fin 4) (Fin 4) R) :
     M.det =
       M 0 0 * (M.submatrix Fin.succ (Fin.succAbove 0)).det -
@@ -39,7 +39,7 @@ private lemma det_fin_four {R : Type*} [CommRing R] (M : Matrix (Fin 4) (Fin 4) 
   simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, pow_two, h3]
   ring
 
-/-- Helper: determinant of a concrete `3 × 3` matrix. -/
+/-- Determinant of a concrete `3 × 3` matrix. -/
 private lemma det_fin_three_entries {R : Type*} [CommRing R]
     (a b c d e f g h i : R) :
     (!![a, b, c; d, e, f; g, h, i]).det =
@@ -48,8 +48,7 @@ private lemma det_fin_three_entries {R : Type*} [CommRing R]
   change a * e * i - a * f * h - b * d * i + b * f * g + c * d * h - c * e * g = _
   ring
 
-/-- **Exact Monic Cubic Discriminant Formula**:
-Over any commutative ring `R`, for `F = Y^3 + A Y^2 + B Y + C`,
+/-- Over any commutative ring `R`, for `F = Y^3 + A Y^2 + B Y + C`,
 `Res(F, F', 3, 2) = 4 A^3 C - A^2 B^2 - 18 A B C + 4 B^3 + 27 C^2`. -/
 theorem resultant_monic_cubic_deriv {R : Type*} [CommRing R] (A B C : R) :
     let F : R[X] := Polynomial.X ^ 3 + Polynomial.C A * Polynomial.X ^ 2 +
@@ -143,13 +142,13 @@ theorem resultant_monic_cubic_deriv {R : Type*} [CommRing R] (A B C : R) :
   rw [hneg3]
   ring
 
-/-! ### 2. Coprime Smooth-Factor All-`ν` Valuation Bound -/
+/-! ## Valuations for a coprime smooth factor -/
 
 section LocalNuTwo
 
 variable {K Γ₀ : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation K Γ₀)
 
-/-- Helper: for `x : Γ₀` with `x ≤ 1` and `a ≤ b`, `x ^ b ≤ x ^ a`. -/
+/-- For `x : Γ₀` with `x ≤ 1` and `a ≤ b`, `x ^ b ≤ x ^ a`. -/
 private lemma pow_le_pow_of_le_one_g {x : Γ₀} (hx : x ≤ 1) {a b : ℕ} (hab : a ≤ b) :
     x ^ b ≤ x ^ a := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hab
@@ -157,7 +156,7 @@ private lemma pow_le_pow_of_le_one_g {x : Γ₀} (hx : x ≤ 1) {a b : ℕ} (hab
   calc x ^ a * x ^ k ≤ x ^ a * 1 ^ k := mul_le_mul_of_nonneg_left (pow_le_pow_left' hx k) zero_le
     _ = x ^ a := by simp
 
-/-- Helper: univariate `O_v`-integral lift. -/
+/-- Univariate `O_v`-integral lift. -/
 private def liftUniInt (p : Polynomial K) (hp : ∀ j, v (p.coeff j) ≤ 1) : Polynomial v.integer :=
   ∑ j ∈ Finset.range (p.natDegree + 1), Polynomial.monomial j ⟨p.coeff j, hp j⟩
 
@@ -190,7 +189,7 @@ private lemma map_resultant_ringHom {R S : Type*} [CommRing R] [CommRing S] (f :
   · simp only [Fin.addCases_left, apply_ite f, map_zero, Polynomial.coeff_map]
   · simp only [Fin.addCases_right, apply_ite f, map_zero, Polynomial.coeff_map]
 
-/-- Helper: for any `F₀ ∈ O_v[Y]` with `F₀.natDegree ≤ m` (`1 ≤ m`) and root `a` with `v a ≤ 1`,
+/-- For any `F₀ ∈ O_v[Y]` with `F₀.natDegree ≤ m` (`1 ≤ m`) and root `a` with `v a ≤ 1`,
 `v (Res(F₀, F₀', m, m - 1)) ≤ v (F₀'.eval a)`. -/
 private lemma val_resultant_le_val_deriv_eval {F₀ : Polynomial K} {m : ℕ} {a : K}
     (hm : 1 ≤ m) (hFd : F₀.natDegree ≤ m) (hFv : ∀ j, v (F₀.coeff j) ≤ 1)
@@ -224,8 +223,7 @@ private lemma val_resultant_le_val_deriv_eval {F₀ : Polynomial K} {m : ℕ} {a
       ≤ 1 * v (F₀.derivative.eval a) := mul_le_mul_of_nonneg_right hV_val zero_le
     _ = v (F₀.derivative.eval a) := one_mul _
 
-/-- **Coprime Smooth-Factor All-`ν` Valuation Bound**:
-For **all** `d = m + n` (`1 ≤ m`, `1 ≤ n`), **all** `ν : ℕ`, and **all** `k : ℕ`:
+/-- For all `d = m + n` (`1 ≤ m`, `1 ≤ n`), all `ν : ℕ`, and all `k : ℕ`:
 if `G ∈ O_v[T][Y]` is monic of degree `m + n` with exact discriminant order `ν`, formal root `y`,
 and `G(0, Y) = F₀ * H₀` splits coprimely mod `𝔪_v` (`v (Res(F₀, H₀)) = 1`) with `F₀(y 0) = 0`
 and `F₀` separable (`Res(F₀, F₀', m, m - 1) ≠ 0`), then:
@@ -313,10 +311,9 @@ theorem local_coprime_smooth_factor_all_n_bound {G : Polynomial (Polynomial K)}
   rw [map_mul, map_pow] at hbase ⊢
   exact le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_left' hδ_le_c0 (2 * k)) zero_le) hbase
 
-/-! ### 3. `d = 2, ν = 2` Local Bound (All `n : ℕ`) -/
+/-! ## Quadratic branches when `ν = 2` -/
 
-/-- **`d = 2, ν = 2` Local Bound**:
-For any monic `G ∈ O_v[T][Y]` of degree `2` with `Δ.coeff 0 = 0`, `Δ.coeff 2 ≠ 0`, and
+/-- For any monic `G ∈ O_v[T][Y]` of degree `2` with `Δ.coeff 0 = 0`, `Δ.coeff 2 ≠ 0`, and
 formal root `y : ℕ → K`, `G'(0, y 0) = 0` holds automatically, and hence:
 `v (y 0) ≤ 1`, `v (δ_2 * y 1) ≤ 1`, and `∀ k, v (δ_2 ^ (3 * (2 * k + 1)) * y (2 + k)) ≤ 1`. -/
 theorem local_nu_two_d_two {G : Polynomial (Polynomial K)} {y : ℕ → K}
@@ -377,9 +374,9 @@ theorem local_nu_two_d_two {G : Polynomial (Polynomial K)} {y : ℕ → K}
     simpa using hG₁_c10
   exact local_nu_two_singular_bound v (le_refl 2) hmon hdeg hG hΔ₂ hroot hsing
 
-/-! ### 4. `d = 3, ν = 2` Nonsingular and Full Local Bounds (All `n : ℕ`) -/
+/-! ## Cubic branches when `ν = 2` -/
 
-/-- Helper: exact degree-1 coefficient of a polynomial product. -/
+/-- Exact degree-1 coefficient of a polynomial product. -/
 private lemma coeff_zero_pow (p : Polynomial K) (k : ℕ) :
     (p ^ k).coeff 0 = p.coeff 0 ^ k := by
   induction k with
@@ -391,25 +388,24 @@ private lemma coeff_mul_one (p q : Polynomial K) :
   rw [Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
     Finset.sum_range_succ, Finset.sum_range_one]
 
-/-- Helper: exact degree-2 coefficient of a polynomial product. -/
+/-- Exact degree-2 coefficient of a polynomial product. -/
 private lemma coeff_mul_two (p q : Polynomial K) :
     (p * q).coeff 2 =
       p.coeff 0 * q.coeff 2 + p.coeff 1 * q.coeff 1 + p.coeff 2 * q.coeff 0 := by
   rw [Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
     Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
 
-/-- Helper: if `p, q : Polynomial K` have `p.coeff 0 = 0` and `q.coeff 0 = 0`, then
+/-- If `p, q : Polynomial K` have `p.coeff 0 = 0` and `q.coeff 0 = 0`, then
 `(p * q).coeff 0 = 0` and `(p * q).coeff 1 = 0`. -/
 private lemma mul_coeff_lt_two_of_c0_zero {p q : Polynomial K}
     (hp : p.coeff 0 = 0) (hq : q.coeff 0 = 0) :
     (p * q).coeff 0 = 0 ∧ (p * q).coeff 1 = 0 := by
   exact ⟨by rw [Polynomial.mul_coeff_zero, hp, zero_mul], by rw [coeff_mul_one, hp, hq]; ring⟩
 
-/-- **`d = 3, ν = 2` Nonsingular Local Bound (All Primes Including `p = 2`)**:
-For any field `K` of characteristic zero, any valuation `v : Valuation K Γ₀`, and any monic
+/-- For any field `K` of characteristic zero, any valuation `v : Valuation K Γ₀`, and any monic
 `G ∈ O_v[T][Y]` of degree `3` with `Δ.coeff 0 = 0`, `Δ.coeff 1 = 0`, formal root `y : ℕ → K`,
 and `c₀ = (G.derivative.eval (seqTrunc y 1)).coeff 0 ≠ 0`, we have `v (Δ.coeff 2) ≤ v c₀`,
-and hence for **every** `n : ℕ`:
+and hence for every `n : ℕ`:
 `v ((G.resultant G.derivative 3 2).coeff 2 ^ (2 * n) * y n) ≤ 1`. -/
 theorem local_nu_two_d_three_nonsingular [CharZero K]
     {G : Polynomial (Polynomial K)} {y : ℕ → K}
@@ -420,7 +416,7 @@ theorem local_nu_two_d_three_nonsingular [CharZero K]
     (hroot : ∀ M, (Polynomial.X : Polynomial K) ^ M ∣ G.eval (seqTrunc y M))
     (hns : (G.derivative.eval (seqTrunc y 1)).coeff 0 ≠ 0) :
     ∀ n : ℕ, v (((G.resultant G.derivative 3 2).coeff 2) ^ (2 * n) * y n) ≤ 1 := by
-  -- Step 1: Shift `Y ↦ Y + y 0` to `G₁`.
+  -- Shift `Y ↦ Y + y 0` to `G₁`.
   have hy0 : v (y 0) ≤ 1 := local_val_y_zero_le_one v hmon hG (hroot 1)
   have hshift1 := local_y_shift_invariance v hmon hdeg hG hy0 hroot
   set G₁ : Polynomial (Polynomial K) := G.comp (Polynomial.X + Polynomial.C (Polynomial.C (y 0)))
@@ -461,7 +457,7 @@ theorem local_nu_two_d_three_nonsingular [CharZero K]
     rw [hseq1, ← hderiv_shift, ← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_derivative]
     simp
   set b : K := (G₁.coeff 2).coeff 0
-  -- Step 2: From `Δ(G₁).coeff 0 = 0` and cubic discriminant formula, `b^2 = 4 * c₀`.
+  -- From `Δ(G₁).coeff 0 = 0` and cubic discriminant formula, `b^2 = 4 * c₀`.
   have hΔ_G₁_formula : G₁.resultant G₁.derivative 3 2 =
       4 * G₁.coeff 2 ^ 3 * G₁.coeff 0 - G₁.coeff 2 ^ 2 * G₁.coeff 1 ^ 2 -
       18 * G₁.coeff 2 * G₁.coeff 1 * G₁.coeff 0 + 4 * G₁.coeff 1 ^ 3 +
@@ -484,7 +480,7 @@ theorem local_nu_two_d_three_nonsingular [CharZero K]
     have hfac : 4 * c₀ - b ^ 2 = 0 :=
       (mul_eq_zero.mp h0).resolve_right (pow_ne_zero 2 hns)
     exact (sub_eq_zero.mp hfac).symm
-  -- Step 3: Define `α := -b / 2 ∈ K`. Then `c₀ = α^2`, `α ≠ 0`, and `v α ≤ 1` (even at `p = 2`).
+  -- Define `α := -b / 2 ∈ K`. Then `c₀ = α^2`, `α ≠ 0`, and `v α ≤ 1` (even at `p = 2`).
   set α : K := -b / 2
   have hb_eq : b = -2 * α := by
     simp only [α]; field_simp
@@ -505,7 +501,7 @@ theorem local_nu_two_d_three_nonsingular [CharZero K]
     have hc0_le : v c₀ ≤ 1 := by rw [← hG₁_c10]; exact hG₁_v 1 0
     rw [hc0_eq, map_pow] at hc0_le
     exact not_lt_of_ge hc0_le hsq
-  -- Step 4: Shift `G₁` by `Y ↦ Y + α` via `local_y_shift_invariance`.
+  -- Shift `G₁` by `Y ↦ Y + α` via `local_y_shift_invariance`.
   have hshift2 := local_y_shift_invariance v hG₁_mon hG₁_deg hG₁_v hα_val hG₁_root
   set G₂ : Polynomial (Polynomial K) := G₁.comp (Polynomial.X + Polynomial.C (Polynomial.C α))
   obtain ⟨hG₂_mon, hG₂_deg, hG₂_v, hG₂_res, _⟩ := hshift2
@@ -566,7 +562,7 @@ theorem local_nu_two_d_three_nonsingular [CharZero K]
     change (G₂.coeff 0).eval 0 = _ at h
     rw [← Polynomial.coeff_zero_eq_eval_zero] at h
     simpa [Polynomial.coeff_X_pow] using h
-  -- Step 5: Apply `resultant_monic_cubic_deriv` to `G₂` at `T^1` and `T^2`.
+  -- Apply `resultant_monic_cubic_deriv` to `G₂` at `T^1` and `T^2`.
   set A := G₂.coeff 2
   set B := G₂.coeff 1
   set C := G₂.coeff 0
@@ -634,7 +630,7 @@ theorem local_nu_two_d_three_nonsingular [CharZero K]
         hC2_2, mul_zero]
     rw [ht1, ht2, ht3, ht4, ht5]
     ring
-  -- Step 6: `v (Δ.coeff 2) ≤ v (α^2) = v c₀`.
+  -- `v (Δ.coeff 2) ≤ v (α^2) = v c₀`.
   have hδ_le_c0 : v ((G.resultant G.derivative 3 2).coeff 2) ≤ v c₀ := by
     rw [hΔ2_eq, ← hc0_eq, map_mul]
     have hfac_le : v (4 * α * C.coeff 2 - B.coeff 1 ^ 2) ≤ 1 := by
@@ -649,17 +645,14 @@ theorem local_nu_two_d_three_nonsingular [CharZero K]
     calc v c₀ * v (4 * α * C.coeff 2 - B.coeff 1 ^ 2)
         ≤ v c₀ * 1 := mul_le_mul_of_nonneg_left hfac_le zero_le
       _ = v c₀ := mul_one _
-  -- Step 7: Apply `local_r_zero_all_n_bound` directly to `G`.
+  -- Apply `local_r_zero_all_n_bound` directly to `G`.
   intro n
   have hbase := local_r_zero_all_n_bound v hmon hdeg hG hroot n
   rw [map_mul, map_pow] at hbase ⊢
   exact le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_left' hδ_le_c0 (2 * n)) zero_le) hbase
 
-/-- **Complete Unconditional `d = 3, ν = 2` Local Bound (All `n : ℕ`)**:
-Combining the singular (`local_nu_two_singular_bound`) and nonsingular
-(`local_nu_two_d_three_nonsingular`) cases, for any `G ∈ O_v[T][Y]` of degree `3` with
-exact discriminant order `ν = 2`, every formal root `y : ℕ → K` satisfies:
-`v (y 0) ≤ 1`, `v (δ_2 ^ 2 * y 1) ≤ 1`, and `∀ k, v (δ_2 ^ (4 * (2 * k + 1)) * y (2 + k)) ≤ 1`. -/
+/-- For a cubic with discriminant order two, the singular and nonsingular estimates bound every
+coefficient of the formal root. -/
 theorem local_nu_two_d_three [CharZero K]
     {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hmon : G.Monic) (hdeg : G.natDegree = 3)
@@ -702,10 +695,8 @@ theorem local_nu_two_d_three [CharZero K]
         pow_le_pow_of_le_one_g hδ_le1 (by omega)
       exact le_trans (mul_le_mul_of_nonneg_right hpow zero_le) hk
 
-/-- **Unconditional `ν = 2` Local Prefix Bound (`1 ≤ d ≤ 3`)**:
-For any `1 ≤ d ≤ 3`, monic `G ∈ O_v[T][Y]` of degree `d` with exact discriminant order `ν = 2`,
-and formal root `y : ℕ → K`:
-`∀ n ≤ 2, v ((G.resultant G.derivative d (d - 1)).coeff 2 ^ (d + 1) * y n) ≤ 1`. -/
+/-- In degrees at most three, the leading discriminant coefficient to the power `d + 1` clears
+the first three coefficients locally when `ν = 2`. -/
 theorem local_nu_two_le_three [CharZero K]
     {d : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3)
@@ -769,14 +760,9 @@ theorem local_nu_two_le_three [CharZero K]
 
 end LocalNuTwo
 
-/-! ### 5. Global Corollary Over `AlgebraicClosure ℚ` (`ν = 2`, All `1 ≤ d ≤ 3`) -/
+/-! ## Global bounds for `ν = 2` in degrees at most three -/
 
-/-- **Global `ν = 2` Initial-Prefix Bound (`1 ≤ d ≤ 3`)**:
-For **every** monic algebraic-integer polynomial `Gt` of degree `1 ≤ d ≤ 3` over
-`AlgebraicClosure ℚ` whose discriminant resultant `Δ` has exact order `ν = 2`
-(`Δ.coeff 0 = 0`, `Δ.coeff 1 = 0`, `Δ.coeff 2 ≠ 0`), and any `D_R : ℕ` clearing `1 / Δ.coeff 2`,
-every formal power series root `yt : ℕ → AlgebraicClosure ℚ` (singular or nonsingular)
-satisfies `IsIntegral ℤ (((D_R ^ (d + 1) : ℕ) : AlgebraicClosure ℚ) * yt n)` for all `n ≤ 2`. -/
+/-- For `ν = 2` and degree at most three, `D_R ^ (d + 1)` clears the first three coefficients. -/
 theorem monicInitialPrefix_nu_two_le_three
     {d D_R : ℕ} {Gt : Polynomial (Polynomial QbarNu2)} {yt : ℕ → QbarNu2}
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3)

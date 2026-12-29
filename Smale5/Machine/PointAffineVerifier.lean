@@ -21,7 +21,7 @@ namespace Smale5.Machine
 
 open BitPolyAlgebra Binary BitPolyArith
 
-/-! ### Helper: fixed-width signed encoding of integers and tables -/
+/-! ## Signed integers and tables of fixed width -/
 
 /-- Canonical LSB-first binary representation of `n : ℕ` (empty for `0`). -/
 def natToLSB (n : ℕ) : List Bool :=
@@ -241,7 +241,7 @@ theorem packDenseTable_topRowNonzero (W : ℕ) (f : IntBivPoly)
         (unaryChoose2 (true :: List.replicate f.totalDegree true) ++ v) rfl (by simp [huv])
       rw [hsl]
 
-/-! ### 1. Short-point certificate verifier in `BitPoly` -/
+/-! ## Checking short integer points -/
 
 /-- Witness layout for a short-point certificate:
 `packPair dU (packPair wU (packPair table (packPair x0 y0)))`. -/
@@ -454,7 +454,7 @@ theorem encodePointWitness_length_le (f : IntBivPoly) (x0 y0 : ℤ) :
   simp only [hpack_len, List.length_replicate, intToSignedWord_length]
   nlinarith
 
-/-! ### 2. Affine-line certificate verifier in `BitPoly` -/
+/-! ## Checking affine-line certificates -/
 
 /-- Reconstruct a univariate `Polynomial ℤ` from a packed fixed-width signed coefficient array. -/
 noncomputable def poly1FromTable (m W : ℕ) (coeffs : List Bool) : Polynomial ℤ :=
@@ -616,7 +616,7 @@ theorem affineLineVerifyBits_sound (x w : List Bool) (h : affineLineVerifyBits x
   obtain ⟨h1, hrest1⟩ := hboolAnd_split _ _ h
   obtain ⟨h2, hrest2⟩ := hboolAnd_split _ _ hrest1
   obtain ⟨h3, h4⟩ := hboolAnd_split _ _ hrest2
-  -- 1. Re-encoding matches x
+  -- Re-encoding matches x
   rw [bitsEq_eq] at h1
   have heq : reencodeDenseFromTable dU wU table = x := by
     by_contra hne; rw [if_neg hne] at h1; cases h1
@@ -626,7 +626,7 @@ theorem affineLineVerifyBits_sound (x w : List Bool) (h : affineLineVerifyBits x
   set f := polyFromTable dU.length wU.length table
   set P := poly1FromTable mU.length wU.length pCoeffs
   set Q := poly1FromTable mU.length wU.length qCoeffs
-  -- 2. Non-constancy of (P, Q)
+  -- Non-constancy of (P, Q)
   have hnc : P.natDegree ≠ 0 ∨ Q.natDegree ≠ 0 := by
     rw [existsRange_eq] at h3
     · split_ifs at h3 with hex
@@ -665,7 +665,7 @@ theorem affineLineVerifyBits_sound (x w : List Bool) (h : affineLineVerifyBits x
       have hp1 := sliceAt_length_dep wU wU pCoeffs (true :: u) (true :: v) rfl (by simp [huv])
       have hq1 := sliceAt_length_dep wU wU qCoeffs (true :: u) (true :: v) rfl (by simp [huv])
       rw [hp1, hq1]
-  -- 3. Polynomial identity f(P(T), Q(T)) = 0 via range vanishing on 0..d*m
+  -- Polynomial identity f(P(T), Q(T)) = 0 via range vanishing on 0..d*m
   set compPoly : Polynomial ℤ := MvPolynomial.eval₂ Polynomial.C ![P, Q] f
   have hcomp_deg : compPoly.natDegree ≤ dU.length * mU.length := by
     have hfdeg : f.totalDegree = dU.length := by

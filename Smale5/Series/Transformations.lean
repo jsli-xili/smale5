@@ -637,7 +637,7 @@ theorem seriesBlowupY_unitDisc {K : Type*} [Field K] {Γ₀ : Type*}
     intro j k; simp only [c₁, seriesBlowupY]; split_ifs
     · exact hc_val j (k + (d - j) * a)
     · simp
-  -- Step 1: Polynomial identity between `bivTrunc c (M + d * a) d` and `bivTrunc c₁ (M + d * a) d`.
+  -- Polynomial identity between `bivTrunc c (M + d * a) d` and `bivTrunc c₁ (M + d * a) d`.
   have hpoly_exact : ∀ M j, (Polynomial.X : Polynomial K) ^ (M + d * a) ∣
       (bivTrunc c (M + d * a) d).coeff j -
         (Polynomial.X : Polynomial K) ^ ((d - j) * a) * (bivTrunc c₁ (M + d * a) d).coeff j := by
@@ -658,7 +658,7 @@ theorem seriesBlowupY_unitDisc {K : Type*} [Field K] {Γ₀ : Type*}
       split_ifs
       · rw [bivTrunc_coeff_coeff, ite_eq_right (fun h => hj h.1), sub_self]
       · simp
-  -- Step 2: Exact discriminant shift `seriesDiscCoeff c₁ d k = seriesDiscCoeff c d (k + d * (d - 1) * a)`
+  -- Exact discriminant shift `seriesDiscCoeff c₁ d k = seriesDiscCoeff c d (k + d * (d - 1) * a)`
   -- and `∀ k < d * (d - 1) * a, seriesDiscCoeff c d k = 0`.
   have hdisc_shift_all : ∀ N,
       let M := N + d * (d - 1) * a + 1
@@ -809,7 +809,7 @@ theorem seriesBlowupY_unitDisc {K : Type*} [Field K] {Γ₀ : Type*}
   have hΔ₁_unit : ∀ k, v (seriesDiscCoeff c₁ d k) ≤
       v (seriesDiscCoeff c₁ d (ν - d * (d - 1) * a)) := by
     intro k; rw [hdisc_eq, hdisc_eq, Nat.sub_add_cancel hν_ge]; exact hΔ_unit _
-  -- Step 3: `∀ n < a, y n = 0` by strong induction on `n`.
+  -- `∀ n < a, y n = 0` by strong induction on `n`.
   have hy_low : ∀ n < a, y n = 0 := by
     intro n
     induction n using Nat.strong_induction_on with
@@ -871,7 +871,7 @@ theorem seriesBlowupY_unitDisc {K : Type*} [Field K] {Γ₀ : Type*}
         exact (Polynomial.X_pow_dvd_iff.mp hprod_dvd) (d * n) hgt
       rw [hev_split, htop_coeff, Finset.sum_eq_zero hlow_zero, add_zero] at hrootM
       exact pow_ne_zero d hyn hrootM
-  -- Step 4: Formal root `∀ M, X^M ∣ (bivTrunc c₁ M d).eval (seqTrunc y₁ M)`.
+  -- Formal root `∀ M, X^M ∣ (bivTrunc c₁ M d).eval (seqTrunc y₁ M)`.
   have hroot₁ : ∀ M, (Polynomial.X : Polynomial K) ^ M ∣ (bivTrunc c₁ M d).eval (seqTrunc y₁ M) := by
     intro M
     have htrunc_y : seqTrunc y (M + d * a) =
@@ -1252,8 +1252,7 @@ section LowDegreeSeriesRadius
 
 variable {K : Type*} [Field K] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
 
-/-- **Degree-1 Series Unit-Discriminant Radius Bound**:
-For `d = 1`, `y n = -c 0 n` so `v (y n) ≤ 1` for all `n`. -/
+/-- For `d = 1`, `y n = -c 0 n` so `v (y n) ≤ 1` for all `n`. -/
 theorem series_unitDisc_radius_bound_deg_one (v : Valuation K Γ₀)
     {c : ℕ → ℕ → K} {y : ℕ → K}
     (hc_mon : IsMonicSeries c 1)
@@ -1273,9 +1272,8 @@ theorem series_unitDisc_radius_bound_deg_one (v : Valuation K Γ₀)
   rw [hy_eq, Valuation.map_neg]
   exact hc_val 0 n
 
-/-- **Degree-2 Series Unit-Discriminant Radius Bound** (all `ν : ℕ`, all places `v`
-including wild `v(2) < 1`):
-`v (y n) * (v 2 ^ 2) ^ n ≤ v 2⁻¹` for all `n : ℕ`. -/
+/-- For a monic integral quadratic with unit-leading discriminant, every formal root satisfies
+`v (y n) * (v 2 ^ 2) ^ n ≤ (v 2)⁻¹` for all `n`, including at places above two. -/
 theorem series_unitDisc_radius_bound_deg_two [CharZero K] (v : Valuation K Γ₀)
     {ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
     (hc_mon : IsMonicSeries c 2)
@@ -1497,15 +1495,8 @@ section NewtonBlowup
 
 variable {K : Type*} [Field K] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
 
-/-- **Newton-Polygon Minimal-Slope Blowup for `G(0, Y) = Y^d`**:
-Given any monic `v`-integral power series `c` of degree `d ≥ 2` with `∀ j < d, c j 0 = 0`
-and unit discriminant of order `ν`, extracts the minimal coprime Newton slope `a / b`
-(`1 ≤ b ≤ d`, `1 ≤ a`, `Nat.Coprime a b`) and constructs the ramified-and-blown-up monic
-`v`-integral series `c_blow` such that:
-- `c_blow` has a nonzero constant term `∃ j < d, c_blow j 0 ≠ 0`,
-- whenever `2 ≤ b`, `c_blow (d - 1) 0 = 0`,
-- `c_blow` satisfies the unit-discriminant condition with order `b * ν - d * (d - 1) * a`, and
-- `y_blow n = (if b ∣ (n + a) then y ((n + a) / b) else 0)` is a formal root of `c_blow`. -/
+/-- When the special fiber is `Y^d`, ramification and rescaling by the minimal Newton slope give
+a new equation and a transformed formal root. -/
 theorem series_newton_blowup_exists (v : Valuation K Γ₀)
     {d ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
     (hd : 2 ≤ d)
@@ -1532,7 +1523,7 @@ theorem series_newton_blowup_exists (v : Valuation K Γ₀)
       (∀ n < a, (if b ∣ n then y (n / b) else 0) = 0) ∧
       (∀ M, (Polynomial.X : Polynomial K) ^ M ∣ (bivTrunc c_blow M d).eval (seqTrunc y_blow M)) := by
   classical
-  -- Step 1: Not all lower coefficients `c j k` (`j < d`) vanish, otherwise `Δ_G = 0`.
+  -- Not all lower coefficients `c j k` (`j < d`) vanish, otherwise `Δ_G = 0`.
   have hex_nz : ∃ j ∈ Finset.range d, ∃ k, c j k ≠ 0 := by
     by_contra hall
     push Not at hall
@@ -1572,7 +1563,7 @@ theorem series_newton_blowup_exists (v : Valuation K Γ₀)
           · rfl
       rw [hres0, Polynomial.coeff_zero]
     exact hΔ_ne hΔ0
-  -- Step 2: Among `S := { j ∈ range d | ∃ k, c j k ≠ 0 }`, choose `j₀` minimizing `ord_j / (d - j)`.
+  -- Among `S := { j ∈ range d | ∃ k, c j k ≠ 0 }`, choose `j₀` minimizing `ord_j / (d - j)`.
   let S : Finset ℕ := (Finset.range d).filter (fun j => ∃ k, c j k ≠ 0)
   have hS_ne : S.Nonempty := by
     rcases hex_nz with ⟨j, hj, hk⟩
@@ -1641,7 +1632,7 @@ theorem series_newton_blowup_exists (v : Valuation K Γ₀)
     have : b ≤ d - j₀ := Nat.div_le_self _ _
     omega
   have hcop : Nat.Coprime a b := Nat.coprime_div_gcd_div_gcd hg_pos
-  -- Step 3: Apply `seriesRamifyT_unitDisc` with `b`, then `seriesBlowupY_unitDisc` with `a`.
+  -- Apply `seriesRamifyT_unitDisc` with `b`, then `seriesBlowupY_unitDisc` with `a`.
   obtain ⟨hcR_mon, hcR_val, _, hΔR_ne, hΔR_lt, hΔR_unit, hrootR⟩ :=
     seriesRamifyT_unitDisc v hb_pos hc_mon hc_val hΔ_ne hΔ_lt hΔ_unit hroot
   have hvanR : ∀ j < d, ∀ k < (d - j) * a, seriesRamifyT b c j k = 0 := by

@@ -21,21 +21,10 @@ open Polynomial
 private abbrev QbarS := AlgebraicNumbers
 private abbrev QbarFunS := RatFunc AlgebraicNumbers
 
-/-!
-## Section 1: Isolated Non-Archimedean Hypothesis (`BranchCommonDenomHyp`)
--/
+/-! ## Common denominators of branch coefficients -/
 
-/-- **Effective Eisenstein Denominator Hypothesis for Algebraic Power Series**:
-There exist absolute constants `C_eis, e_eis : ℕ` such that for any polynomial
-`G : Polynomial (Polynomial ℚ̄)` of `Y`-degree `d ≥ 1` and `s`-degree `≤ D_s` whose
-leading coefficient in `Y` is a constant nonzero integer `c_Y`, whose coefficients become
-algebraic integers after scaling by `L ≥ 1` and have all complex conjugate norms `≤ H` (`1 ≤ H`),
-whose `Y`-resultant `R = G.resultant G.derivative d (d - 1)` has a nonzero `ν`-th coefficient
-with integer denominator `L_R ≥ 1` (`IsIntegral ℤ (L_R * R.coeff ν)`), and any formal power-series
-root `y : ℕ → ℚ̄` (`∀ M, X^M ∣ G.eval (seqTrunc y M)`):
-for every truncation order `N : ℕ`, there is a positive integer common denominator `D_den ≥ 1`
-of polynomial bit-size in `(d, D_s, N, L.size, L_R.size, H.size)` such that
-`D_den * y n` is an algebraic integer for all `n ≤ N`. -/
+/-- An effective Eisenstein bound supplies a common integer denominator of polynomial bit length
+for the first `N + 1` coefficients of an algebraic power series. -/
 def BranchCommonDenomHyp : Prop :=
   ∃ C_eis e_eis : ℕ,
     ∀ (d D_s L L_R m_R H ν N : ℕ) (c_Y : ℤ)
@@ -57,9 +46,7 @@ def BranchCommonDenomHyp : Prop :=
         D_den.size ≤ C_eis * (d + D_s + m_R + N + L.size + L_R.size + H.size + 1) ^ e_eis ∧
         ∀ n ≤ N, IsIntegral ℤ ((D_den : QbarS) * y n)
 
-/-!
-## Section 2: `PGL₂(ℚ̄)` Automorphisms, Homogenized Möbius Action, and Galois Invariance
--/
+/-! ## Möbius transformations and Galois invariance -/
 
 section MobiusAndGalois
 
@@ -826,7 +813,7 @@ lemma mobiusHomog_canonInfDivisor_associated {d : ℕ} (hd3 : 3 ≤ d)
   have hge1 : ∀ r ∈ S, 1 ≤ C.rootMultiplicity r := fun r hr => by
     rw [← Polynomial.count_roots C]
     exact Multiset.one_le_count_iff_mem.mpr (Multiset.mem_toFinset.mp hr)
-  -- Helper: `mobiusHomog` of a product of powers of linear factors
+  -- `mobiusHomog` of a product of powers of linear factors
   have hmob_prod : ∀ (T : Finset QbarS) (e : QbarS → ℕ),
       mobiusHomog (∑ r ∈ T, e r) p₁ p₀ q₁ q₀
         (∏ r ∈ T, (Polynomial.X - Polynomial.C r) ^ e r) =
@@ -992,13 +979,8 @@ lemma mobiusHomog_canonInfDivisor_associated {d : ℕ} (hd3 : 3 ≤ d)
     refine Finset.prod_congr rfl fun r hr => ?_
     rw [hlin_factor r hr, mul_pow, map_pow, hC'_mult r hr]
 
-/-- **Galois Invariance of the Full Adjoint Subspace `V_{d-1}(D_cond * canonInfDivisor C)`**:
-For any `d ≥ 3` with `g` absolutely irreducible, `g.totalDegree = d`, `g.coeff (single 1 d) ≠ 0`,
-exact-degree basepoint-free birational parametrization `(A, B, C)` with `C.natDegree = d` and
-`C.roots.toFinset.card ≤ 2`, Euler-trace conductor `D_cond` (`F₁(A, B, C) = D_cond * W₁` and
-`D_cond.natDegree = (d - 1) * (d - 2)`), and any `σ ∈ Gal(ℚ̄/ℚ)`:
-if `P ∈ ℚ̄[X, Y, Z]` is homogeneous of degree `d - 1` and `D_cond * canonInfDivisor C ∣ P(A, B, C)`,
-then `D_cond * canonInfDivisor C ∣ (P.map σ)(A, B, C)`. -/
+/-- Galois conjugation preserves the adjoint subspace defined by the Euler trace conductor
+`D_cond` and `canonInfDivisor C`. -/
 theorem galois_invariant_adjoint_subspace
     {g : IntBivPoly} {d : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)

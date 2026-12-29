@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Paper.PoleCount
 import Smale5.Paper.Conics
 
-/-! # A degree-one affine curve has one place at infinity, including an axis-parallel line -/
+/-! # The unique place at infinity of an affine line -/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper
@@ -43,7 +43,7 @@ theorem sumsq_ne {a b : ℤ} (h : a ≠ 0 ∨ b ≠ 0) : a^2+b^2 ≠ 0 := by
   · nlinarith [sq_pos_of_ne_zero ha]
   · nlinarith [sq_pos_of_ne_zero hb]
 
-private theorem field_from_line {Ω : Type} [Field Ω] [Algebra K Ω] [CharZero Ω]
+theorem field_from_line {Ω : Type} [Field Ω] [Algebra K Ω] [CharZero Ω]
     (x y : Ω) (a b c : ℤ) (hd : a^2+b^2 ≠ 0)
     (he : (c:Ω) + a*x + b*y = 0)
     (ht : Transcendental K x ∨ Transcendental K y)

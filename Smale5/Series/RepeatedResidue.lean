@@ -19,7 +19,7 @@ namespace Smale5
 local instance {L : Type*} [Field L] (V : ValuationSubring L) :
     IsLocalRing V.toSubring := V.isLocalRing
 
-/-! ### 1. A zero resultant gives a nonconstant common divisor -/
+/-! ## A zero resultant gives a nonconstant common divisor -/
 
 /-- If a polynomial and its derivative have zero resultant over a field, then
 their Euclidean gcd is a nonconstant common divisor.
@@ -96,7 +96,7 @@ theorem natDegree_derivative_eq_pred_of_monic_of_natCast_ne_zero
     simpa [hdeg] using (Polynomial.natDegree_derivative_le P)
   exact Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hle hcoeff_ne
 
-/-! ### 2. Factorial-unit places have residue characteristic greater than the degree -/
+/-! ## Factorial-unit places have residue characteristic greater than the degree -/
 
 /-- If `v(d!) = 1`, then every integer `n` with `1 ≤ n ≤ d` has nonzero image
 in the residue field of the valuation subring.
@@ -133,12 +133,10 @@ theorem residue_natCast_ne_zero_of_factorial_unit
 
 
 
-/-!
-## Descend the repeated residue factor
+/-! ## Descent of a repeated residue factor
 
-The first lemma below is the precise Gauss-lemma interface needed by the repeated-residue
-branch.  A monic factor over the fraction field is first normalized by integral closure;
-its divisibility of the derivative is then descended by the primitive-polynomial lemma.
+Integral closure gives a monic factor over the coefficient ring. Gauss's lemma then descends
+divisibility of the derivative.
 -/
 
 section FractionFieldDescent
@@ -577,11 +575,8 @@ theorem exists_lowerDegree_factor_with_root_after_coefficient_map
   · exact ⟨D, hDmon, hDpos, hDlt, by simpa [D₀, ψ] using hDroot⟩
   · exact ⟨Q, hQmon, hQpos, hQlt, by simpa [Q₀, ψ] using hQroot⟩
 
-/--
-Factor selection after evaluating the residue variable `T` in an extension field.  This is the
-version needed when the given formal root gives a point `(T̄, ȳ)` rather than a root of the
-coefficient-polynomial family over `E[T]`.
--/
+/-- Select a residue factor through the point `(T̄, ȳ)` after evaluating `T` in the extension
+field. -/
 theorem exists_lowerDegree_factor_with_root_after_evaluation_map
     {P D : Polynomial (Polynomial κ)} {d : ℕ}
     {E : Type*} [Field E] {α : E}
@@ -648,17 +643,8 @@ theorem cornerModel_repeatedResidue_factor_with_actual_root
     hHmon, hHpos, hHlt, V, ρ, α, hρX, hρinj, hHroot⟩
 
 
-/--
-The actual root in the extension residue field has multiplicity strictly smaller than `d`.
-This strengthens the statement that the root lies on some proper factor: it identifies
-the *linear root cluster* selected by the actual point and proves that the cluster multiplicity
-is proper.
-
-The key extra input is injectivity of `ρ : κ[T] → E`.  The depressed coefficient kills the
-`Y^(d-1)` term; if the given root had multiplicity `d`, the residue polynomial would be
-`(Y - α)^d`, hence `α = 0` because `d` is nonzero in the residue field.  The strict lower-face
-unit then rules out `Y^d`.
--/
+/-- The chosen residue root has multiplicity below `d`. Otherwise vanishing of the trace forces
+the root to be zero, contradicting the unit on the lower face. -/
 theorem cornerModel_actual_residue_root_multiplicity_lt
     {d : ℕ} (M : StrictUnitLeadingCornerModel d)
     (hd : 2 ≤ d)
@@ -879,7 +865,7 @@ theorem cornerModel_repeatedResidue_actual_root_cluster
 
 end ResidueFieldExtensionRoot
 
-/-! ### The finite extension attached to the residue root -/
+/-! ## The finite extension attached to the residue root -/
 
 /-- The degree and separability bound also applies to a full Newton face. -/
 theorem residue_root_finite_separable_le

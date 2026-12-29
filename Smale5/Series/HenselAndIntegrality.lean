@@ -138,7 +138,7 @@ theorem val_series_root_const_le_one (v : Valuation K Γ₀)
   rw [map_pow] at hval_lt
   exact lt_irrefl _ hval_lt
 
-/-- Helper: if `∀ k, v (p.coeff k) ≤ M`, `∀ k < m, v (p.coeff k) < M`, and `M > 0`, then for any
+/-- If `∀ k, v (p.coeff k) ≤ M`, `∀ k < m, v (p.coeff k) < M`, and `M > 0`, then for any
 `r ≥ 1`, `((p ^ r).coeff (r * m)) - (p.coeff m) ^ r` has valuation `< M ^ r`. -/
 private lemma val_pow_coeff_sub_diag_lt (v : Valuation K Γ₀)
     {p : Polynomial K} {M : Γ₀} {m : ℕ}
@@ -223,8 +223,7 @@ private lemma val_pow_coeff_sub_diag_lt (v : Valuation K Γ₀)
                 _ < M ^ (r' + 1) * M := mul_lt_mul_of_pos_right_g0 hM_pos (ih_lt x.1 hx1)
           exact val_finset_sum_lt v _ _ (pow_pos hM_pos _) hlt_term
 
-/-- **Ultrametric Maximum Principle for Algebraic Power Series**:
-If `y : ℕ → K` is a formal power series root of a monic `v`-integral series `c` of degree `d ≥ 1`
+/-- If `y : ℕ → K` is a formal power series root of a monic `v`-integral series `c` of degree `d ≥ 1`
 and `v (y n)` attains its global maximum at some index `n₀`, then `∀ n, v (y n) ≤ 1`. -/
 theorem val_series_root_le_one_of_max_attained (v : Valuation K Γ₀)
     {d : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
@@ -303,7 +302,7 @@ theorem val_series_root_le_one_of_max_attained (v : Valuation K Γ₀)
   exact lt_irrefl _ hval_lt
 
 /-- Any formal power series root of a monic `v`-integral series whose coefficients are eventually
-`≤ 1` (`∃ N, ∀ n ≥ N, v (y n) ≤ 1`) is **globally `v`-integral** (`∀ n, v (y n) ≤ 1`). -/
+`≤ 1` (`∃ N, ∀ n ≥ N, v (y n) ≤ 1`) is globally `v`-integral (`∀ n, v (y n) ≤ 1`). -/
 theorem val_series_root_le_one_of_eventually_le_one (v : Valuation K Γ₀)
     {d : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
     (hd : 1 ≤ d)
@@ -328,8 +327,7 @@ theorem val_series_root_le_one_of_eventually_le_one (v : Valuation K Γ₀)
     · exact hn₀_max n (Finset.mem_range.mpr hn)
     · exact le_trans (hN n (by omega)) (le_of_lt hn₀_gt)
 
-/-- **Bounded Implies Integral for Discrete Valuations (`ℤᵐ⁰`)**:
-For any `ℤᵐ⁰`-valued valuation `v : Valuation K ℤᵐ⁰` (which includes every non-archimedean place
+/-- For any `ℤᵐ⁰`-valued valuation `v : Valuation K ℤᵐ⁰` (which includes every non-archimedean place
 of a number field), if a formal root `y` of a monic `v`-integral series `c` of degree `d ≥ 1`
 has bounded coefficient valuations `∃ B, ∀ n, v (y n) ≤ B`, then `∀ n, v (y n) ≤ 1`. -/
 theorem val_series_root_le_one_of_bounded_int (v : Valuation K (WithZero (Multiplicative ℤ)))
@@ -402,8 +400,7 @@ section SeriesHensel
 
 variable {K : Type*} [Field K] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
 
-/-- **Exact Derivative Order `r ≤ ν` for Power Series**:
-For any monic series `c` of degree `d ≥ 1` with `seriesDiscCoeff c d ν ≠ 0` and formal root `y`,
+/-- For any monic series `c` of degree `d ≥ 1` with `seriesDiscCoeff c d ν ≠ 0` and formal root `y`,
 there exists a unique minimal `r ≤ ν` such that
 `((bivTrunc c (r + 1) d).derivative.eval (seqTrunc y (r + 1))).coeff r ≠ 0`
 and all lower coefficients `< r` vanish. -/
@@ -458,7 +455,7 @@ theorem series_deriv_ord_le_nu {d ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ →
       eval_seqTrunc_coeff_eq G.derivative y (Nat.lt_succ_self r) (by omega : r < ν + 1)]
     exact hr_spec.2
 
-/-- **Sylvester Bézout Lower Bound on `v c_r` for Power Series**:
+/-- Sylvester Bézout Lower Bound on `v c_r` for Power Series:
 If `r ≤ ν` is the exact `T`-order of `∂_Y G(T, y(T))` with nonzero leading coefficient `c_r`,
 `∀ k < ν, seriesDiscCoeff c d k = 0`, and `∀ k ≤ ν - r, v (y k) ≤ M` (`1 ≤ M`), then
 `v (seriesDiscCoeff c d ν) ≤ M ^ (d - 1) * v c_r`. -/
@@ -622,12 +619,10 @@ theorem series_deriv_leading_val_ge (v : Valuation K Γ₀)
   rw [hΔ_eq, map_mul]
   exact mul_le_mul_of_nonneg_right hV_bound zero_le
 
-/-- **General Power-Series Hensel Tail Valuation Bound**:
-For any monic `v`-integral series `c` of degree `d ≥ 1`, formal root `y : ℕ → K`, any `r : ℕ`
-such that `∂_Y G(T, y(T))` has `T`-order `r` with leading coefficient `c_r`, and any `M ≥ 1`
-bounding `v (y k) ≤ M` for `k ≤ r`, **every** tail coefficient `y (r + 1 + k)` (`k : ℕ`)
-satisfies:
-`v (c_r ^ (2 * k + 1) * y (r + 1 + k)) ≤ M ^ (d * (2 * k + 1))`. -/
+/-- Suppose the evaluated derivative of a monic integral equation of degree `d ≥ 1` has order
+`r` and leading coefficient `c_r`. If `M ≥ 1` bounds `v (y k)` through order `r`, the Hensel
+estimate gives `v (c_r ^ (2 * k + 1) * y (r + 1 + k)) ≤ M ^ (d * (2 * k + 1))` for every
+`k`. -/
 theorem series_hensel_tail_bound (v : Valuation K Γ₀)
     {d r : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K} {M : Γ₀}
     (hd : 1 ≤ d)
@@ -880,11 +875,9 @@ theorem series_hensel_tail_bound (v : Valuation K Γ₀)
       · simp only [hx1, ↓reduceIte, zero_mul, mul_zero, map_zero]
         exact zero_le
 
-/-- **Exact Radius-1 Integrality from Prefix `≤ 1` and Unit Discriminant** (All `d ≥ 1`, All `ν`,
-All Places Including Wild Primes):
-If `c` is monic `v`-integral of degree `d ≥ 1`, `v (seriesDiscCoeff c d ν) = 1`,
-`∀ k < ν, seriesDiscCoeff c d k = 0`, and the prefix `k ≤ ν` is `v`-integral (`∀ k ≤ ν, v (y k) ≤ 1`),
-then **every** coefficient of `y` is `v`-integral: `∀ n : ℕ, v (y n) ≤ 1`. -/
+/-- For a monic integral equation whose discriminant has order `ν` and unit leading coefficient,
+a formal root integral through order `ν` is integral in every degree. This holds at wild
+places as well. -/
 theorem series_integral_of_prefix_le_one_of_val_disc_eq_one (v : Valuation K Γ₀)
     {d ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
     (hd : 1 ≤ d)
@@ -918,9 +911,8 @@ theorem series_integral_of_prefix_le_one_of_val_disc_eq_one (v : Valuation K Γ�
       _ ≤ v c_r ^ (2 * k + 1) * v (y (r + 1 + k)) := mul_le_mul_of_nonneg_right hcr_pow_ge zero_le
       _ ≤ 1 := hk
 
-/-- **`ν = 0` Series Radius-1 Theorem** (All `d ≥ 1`, All Places Including Wild):
-When `v (seriesDiscCoeff c d 0) = 1`, any formal power series root `y` of a monic `v`-integral
-series `c` is globally `v`-integral: `∀ n : ℕ, v (y n) ≤ 1`. -/
+/-- If the constant term of the discriminant is a unit, every coefficient of a formal root of
+the monic integral equation is integral at `v`. -/
 theorem series_unitDisc_radius_bound_nu_zero (v : Valuation K Γ₀)
     {d : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
     (hd : 1 ≤ d)
@@ -935,9 +927,8 @@ theorem series_unitDisc_radius_bound_nu_zero (v : Valuation K Γ₀)
   subst hk0
   exact val_series_root_const_le_one v hd hc_mon hc_val hroot
 
-/-- **`ν = 0` General Series Radius Bound** (All `d ≥ 1`, All Places, Arbitrary
-`seriesDiscCoeff c d 0 ≠ 0`):
-`v (y n) * v (seriesDiscCoeff c d 0) ^ (2 * n) ≤ 1` for all `n : ℕ`. -/
+/-- For a nonzero constant discriminant coefficient `δ₀`, each coefficient of the formal root
+satisfies `v (y n) * v δ₀ ^ (2 * n) ≤ 1`. -/
 theorem series_unitDisc_radius_bound_nu_zero_general (v : Valuation K Γ₀)
     {d : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
     (hd : 1 ≤ d)

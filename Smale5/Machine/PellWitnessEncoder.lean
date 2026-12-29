@@ -12,7 +12,7 @@ namespace Smale5.Machine
 
 open BitPolyAlgebra Binary BitPolyArith
 
-/-! ### 1. Mathematical data structures for Lagarias DAGs and Pell conic witnesses -/
+/-! ## Lagarias certificates and Pell witnesses -/
 
 /-- A single node's step witness in a Lagarias form-residue DAG. -/
 structure LagariasStepData where
@@ -87,7 +87,7 @@ def LagariasStepValid (D M : ℤ) (nodes : List Smale5.FormResState) (i : ℕ)
                  w2 * (st1.rBar * st2.vBar + st1.sBar * st2.uBar) +
                  w3 * (st1.rBar * st2.sBar + st1.sBar * st2.rBar)) - st.sBar)
 
-/-- Complete mathematical witness for a Lagarias form-residue DAG certifying solvability of
+/-- A Lagarias form-residue DAG certifying solvability of
 `(M * z + a)² - D * (M * w + b)² = lam`. -/
 structure LagariasDagData (D M a b lam : ℤ) where
   dagLen : ℕ
@@ -361,7 +361,7 @@ theorem lagariasDagVerifyBits_encodeLagariasDagWitness
     intro i hi hle
     rw [sliceAt_flatMap_fixed dag.dagLen dag.steps _ (fun x _ => encodeParentRow_length _ _) i hi]
     exact encodeParentRow_countTrue dag.dagLen _ hle
-  -- 1. All nodes check
+  -- All nodes check
   have hall_nodes : isBitTrue (forallRange (fun iU =>
       let tag := stepField wU steps iU 0
       let p1U := countTrue (sliceAt dagLenU p1Tab iU)
@@ -590,7 +590,7 @@ theorem lagariasDagVerifyBits_encodeLagariasDagWitness
                   formResStateToWords, LagariasStepData.toWords]; exact hqs3))))))))))))
     rw [if_pos hall]
     rfl
-  -- 2. Final checks on node `dagLen`
+  -- Final checks on node `dagLen`
   have hlast_lt : dag.dagLen < dag.nodes.length := by rw [dag.hnodes_len]; omega
   have hfin_lam_ok : isBitTrue (signedEqBits (signedMulBits (signedMulBits g0W g0W)
       (stateField wU states dagLenU 0)) lamWord) = true := by
@@ -641,7 +641,7 @@ theorem encodeLagariasDagWitness_length_le {D M a b lam : ℤ} (W : ℕ)
     dag.hnodes_len, dag.hsteps_len]
   nlinarith
 
-/-! ### 2. Full Pell Conic Witness Data and Encoder -/
+/-! ## Encoding a Pell conic witness -/
 
 /-- Mathematical certificate data for a Section 3 Pell conic witness on `f ∈ ℤ[X, Y]`. -/
 structure PellWitnessData (f : IntBivPoly) where

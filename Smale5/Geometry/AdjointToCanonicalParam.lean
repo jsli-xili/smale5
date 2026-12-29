@@ -25,7 +25,7 @@ open scoped Classical
 private abbrev QbarA := AlgebraicNumbers
 private abbrev QbarFunA := RatFunc AlgebraicNumbers
 
-/-! ### 1. Homogeneous Dehomogenization and Linear Independence Modulo `g` -/
+/-! ## Dehomogenization and linear independence modulo `g` -/
 
 /-- Dehomogenize a ternary polynomial over `ℚ̄` by setting `X₂ = 1`. -/
 def dehomog3 (P : MvPolynomial (Fin 3) QbarA) : MvPolynomial (Fin 2) QbarA :=
@@ -428,7 +428,7 @@ theorem pullback3_eq_zero_of_conic_map {F ψ₀ ψ₁ ψ₂ : IntTernPoly}
   rw [hU, hV, hW]
   exact ternaryQuad_conicProject a b c d' e f p (u • w₁ + v • w₂) hp
 
-/-! ### 2. Nonsingularity of Every Point on the Image Conic -/
+/-! ## Nonsingularity of the image conic -/
 
 /-- Every nonzero binary quadratic form over the algebraically closed field `ℚ̄` factors into
 two nonzero linear forms. -/
@@ -487,11 +487,10 @@ private lemma exists_binary_quad_factor_qbar (c e f : QbarA) (hne : c ≠ 0 ∨ 
     rw [hC1, hC2, hC_sum, hC_prod, map_one]
     ring
 
-/-- **Conic Nonsingularity**:
-If `g ∈ ℤ[X, Y]` is absolutely irreducible (`d = g.totalDegree`), `(P₀, P₁, P₂)` are linearly
+/-- If `g ∈ ℤ[X, Y]` is absolutely irreducible (`d = g.totalDegree`), `(P₀, P₁, P₂)` are linearly
 independent modulo `toAlgClosure g` over `ℚ̄`, and `Q(P₀, P₁, P₂) = homogBiv g d * R_Q` for a
 nonzero ternary quadratic form `Q(X, Y, Z) = a X² + b X Y + c Y² + d' X Z + e Y Z + f Z²`, then
-**every** nonzero integer zero `p ≠ (0, 0, 0)` of `Q` is automatically a nonsingular conic point. -/
+every nonzero integer zero `p ≠ (0, 0, 0)` of `Q` is automatically a nonsingular conic point. -/
 theorem nonsingular_conicPoint_of_linIndep_mod_g
     {g : IntBivPoly} {d : ℕ} (hg : IsAbsIrreducible g) (hd : g.totalDegree ≤ d)
     {P₀ P₁ P₂ R_Q : IntTernPoly}
@@ -732,7 +731,7 @@ theorem nonsingular_conicPoint_of_linIndep_mod_g
         rcases hli_p _ _ _ hL2' with ⟨hα, hβ, _⟩
         rcases h2ne with h | h <;> contradiction
 
-/-! ### 3. Generic Conic Projection Identity over Any Commutative Ring -/
+/-! ## Conic projection over a commutative ring -/
 
 private lemma eval₂_conicProjectPoly_ring {R : Type*} [CommRing R]
     (a b c d' e f : ℤ) (p w₁ w₂ : ℤ × ℤ × ℤ) (u v : R) :
@@ -1460,11 +1459,9 @@ theorem not_dvd_compose3_of_dehomog_pullback3_ne_zero
     exact (mul_eq_zero.mp hC_u0v0).resolve_left (pow_ne_zero (2 * m) hv_ne)
   exact hnot_root (Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hcQ_ne).mpr hcQ_zero))
 
-/-! ### 4. Nonconstancy and Birationality from Step 3 + Step 3b -/
+/-! ## Nonconstancy and birationality -/
 
-/-- **Nonconstancy**:
-Given the Step 3 conic relation, Step 3b left-inverse identities, and `dehomog C ≠ 0`, the
-pulled-back parametrization `(A/C, B/C)` is automatically nonconstant on integer points. -/
+/-- The inverse identities and nonzero denominator imply that the pullback is nonconstant. -/
 theorem nonconst_of_adjoint_birational_inverse
     {g : IntBivPoly} {d m : ℕ}
     (hg : IsAbsIrreducible g) (_hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -1679,11 +1676,7 @@ theorem nonconst_of_adjoint_birational_inverse
   omega
 
 set_option maxHeartbeats 400000 in
-/-- **Birationality**:
-Given the Step 3 conic relation, Step 3b left-inverse identities, `pullback3 (homogBiv g d) A B C = 0`,
-and `dehomog C ≠ 0`, the pulled-back parametrization `(A/C, B/C)` automatically generates the full
-rational function field `QbarFunA`:
-  `IntermediateField.adjoin QbarA {A/C, B/C} = ⊤`. -/
+/-- The inverse identities show that the two coordinates generate the rational function field. -/
 theorem birational_of_adjoint_birational_inverse
     {g : IntBivPoly} {d m : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -1750,7 +1743,7 @@ theorem birational_of_adjoint_birational_inverse
     have hmap : (dehomog C).map (Int.castRingHom QbarA) ≠ 0 := fun h0 =>
       hC_dehomog (Polynomial.map_injective (Int.castRingHom QbarA) Int.cast_injective (by simpa using h0))
     exact (map_ne_zero_iff _ (IsFractionRing.injective (Polynomial QbarA) QbarFunA)).mpr hmap
-  -- Step 1: `g(x, y) = 0` and `(x, y)` is transcendental over `QbarA`.
+  -- `g(x, y) = 0` and `(x, y)` is transcendental over `QbarA`.
   have hon : MvPolynomial.aeval ![x, y] (toAlgClosure g) = 0 := by
     have hpow : (toRatFuncQbar (dehomog C)) ^ d * MvPolynomial.aeval ![x, y] (toAlgClosure g) =
         toRatFuncQbar (dehomog (pullback3 (homogBiv g d) A B C)) := by
@@ -1954,7 +1947,7 @@ theorem birational_of_adjoint_birational_inverse
       simp only [Int.cast_mul, ← evalQbar_intCast]
       rw [hcy u₁ v₁, hcy u₂ v₂]; ring
   have hker := ker_aeval_eq_span_of_isAbsIrreducible hg hdegX hdegY htrans hon
-  -- Step 2: Evaluate `P₀, P₁, P₂` at `(x, y)` in `L ⊆ QbarFunA`.
+  -- Evaluate `P₀, P₁, P₂` at `(x, y)` in `L ⊆ QbarFunA`.
   let p₀_poly : MvPolynomial (Fin 2) QbarA := dehomog3 (P₀.map (Int.castRingHom QbarA))
   let p₁_poly : MvPolynomial (Fin 2) QbarA := dehomog3 (P₁.map (Int.castRingHom QbarA))
   let p₂_poly : MvPolynomial (Fin 2) QbarA := dehomog3 (P₂.map (Int.castRingHom QbarA))
@@ -2034,7 +2027,7 @@ theorem birational_of_adjoint_birational_inverse
           simp only [map_zero, zero_mul, zero_add, add_zero]
         rw [hrew] at hdvd
         exact hz (Int.cast_eq_zero.mp (hli_p _ _ _ hdvd).2.1)
-  -- Step 3: `s := u_L / v_L ∈ L` is transcendental over `QbarA`.
+  -- `s := u_L / v_L ∈ L` is transcendental over `QbarA`.
   let s : QbarFunA := u_L / v_L
   have hsL : s ∈ L := L.div_mem huL_mem hvL_mem
   have hs_ne_const : ∀ t : QbarA, s ≠ algebraMap QbarA QbarFunA t := by
@@ -2098,7 +2091,7 @@ theorem birational_of_adjoint_birational_inverse
           rw [← hPQ, hnd, Polynomial.natDegree_X_sub_C] at this
           omega
         exact ih Q hQ_ne hQ0 hQ_deg
-  -- Step 4: Lift `Polynomial.aeval s` to a field endomorphism `σ : QbarFunA →+* QbarFunA`.
+  -- Lift `Polynomial.aeval s` to a field endomorphism `σ : QbarFunA →+* QbarFunA`.
   let σ : QbarFunA →+* QbarFunA :=
     IsLocalization.lift (M := nonZeroDivisors (Polynomial QbarA)) (g := (Polynomial.aeval s).toRingHom)
       (fun ⟨d, hd⟩ => isUnit_iff_ne_zero.mpr (hs_trans d (nonZeroDivisors.ne_zero hd)))
@@ -2114,7 +2107,7 @@ theorem birational_of_adjoint_birational_inverse
     rw [hσ_poly, Polynomial.aeval_C]
   have hσ_X : σ (algebraMap (Polynomial QbarA) QbarFunA Polynomial.X) = s := by
     rw [hσ_poly, Polynomial.aeval_X]
-  -- Step 5: Evaluate `σ(x) = x` and `σ(y) = y`.
+  -- Evaluate `σ(x) = x` and `σ(y) = y`.
   have huL_eq : u_L = (if p.1 ≠ 0 then (p.1 : QbarFunA) * q₁ - (p.2.1 : QbarFunA) * q₀
       else if p.2.1 ≠ 0 then (p.2.1 : QbarFunA) * q₀ else (p.2.2 : QbarFunA) * q₀) := by
     dsimp only [u_L, u_poly, q₀, q₁]
@@ -2264,7 +2257,7 @@ theorem birational_of_adjoint_birational_inverse
             rw [hinv1_q]; ring
       _ = (v_L ^ (2 * m) * σ (toRatFuncQbar (dehomog C))) * y := by rw [← hσ_pull ψ₂ hψ₂]
       _ = v_L ^ (2 * m) * (y * σ (toRatFuncQbar (dehomog C))) := by ring
-  -- Step 6: `σ` fixes all of `L`, hence `σ s = s = σ X`, so `X = s ∈ L`, hence `L = ⊤`.
+  -- `σ` fixes all of `L`, hence `σ s = s = σ X`, so `X = s ∈ L`, hence `L = ⊤`.
   let Fix : IntermediateField QbarA QbarFunA :=
     { carrier := {z : QbarFunA | σ z = z}
       mul_mem' := fun {a b} ha hb => by simp only [Set.mem_ofPred_eq] at ha hb ⊢; rw [map_mul, ha, hb]
@@ -2305,23 +2298,10 @@ theorem birational_of_adjoint_birational_inverse
   rw [hz_div]
   exact L.div_mem (hpoly_mem num) (hpoly_mem den.1)
 
-/-! ### 5. Canonical parametrization from the adjoint conic -/
+/-! ## Canonical parametrization from the adjoint conic -/
 
-/-- **Adjoint-Conic → Full `CanonicalParam g` Bridge**:
-Given an absolutely irreducible nonhyperbolic curve `g ∈ ℤ[X, Y]` (`1 ≤ deg_X g`, `1 ≤ deg_Y g`,
-`d = g.totalDegree`) and the outputs of Steps 3, 3b, and 4:
-- Homogeneous degree-`k` adjoint forms `(P₀, P₁, P₂)` linearly independent modulo `g` over `ℚ̄`
-  (automatic whenever `k < d` and linearly independent over `ℚ`, via
-  `linIndep_mod_g_of_linIndep_rat_lt_deg`);
-- Step 3 ternary conic `Q(P₀, P₁, P₂) = homogBiv g d * R_Q`;
-- Step 3b homogeneous degree-`m` (`1 ≤ m`) birational inverse `(ψ₀, ψ₁, ψ₂)` satisfying
-  `ψ₀(P) Z - ψ₂(P) X = F * R₀` and `ψ₁(P) Z - ψ₂(P) Y = F * R₁`;
-- Step 4 small zero `p ≠ (0, 0, 0)` on `Q = 0` whose pulled-back parametrization
-  `(A, B, C) = ψ(U, V, W)` has `dehomog C ≠ 0`, `pullback3 F A B C = 0`, and `maxCoeff2 ≤ H`;
-
-produces a canonical parametrization `cp : CanonicalParam g` of degree `1 ≤ N' ≤ 2 * m` with
-explicit polynomial bit-size bound and **full nonsingular integer-point surjectivity** (zero
-exceptional points). -/
+/-- The adjoint conic and its inverse give a parametrization of degree at most `2 * m` covering
+all nonsingular integer points. -/
 theorem canonicalParam_of_step3_step3b_step4
     {g : IntBivPoly} {d m H : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)

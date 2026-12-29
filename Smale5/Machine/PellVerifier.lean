@@ -21,7 +21,7 @@ namespace Smale5.Machine
 
 open BitPolyAlgebra Binary BitPolyArith
 
-/-! ### 1. Local helpers -/
+/-! ## Bitstring operations -/
 
 private theorem isBitTrue_boolAnd_split (a b : List Bool) (h : isBitTrue (boolAnd a b) = true) :
     isBitTrue a = true ∧ isBitTrue b = true := by
@@ -256,7 +256,7 @@ private theorem totalDegree_liftPolyY_le (A : Polynomial ℤ) :
   refine (totalDegree_C_mul_le _ _).trans ?_
   exact (MvPolynomial.totalDegree_pow _ i).trans (by simp; omega)
 
-/-! ### 2. `evalRBits` and grid checks in `BitPoly` -/
+/-! ## `evalRBits` and grid checks in `BitPoly` -/
 
 /-- Evaluate `R(z, w) = (M*z + a)² - D*(M*w + b)² - lam` on signed bitstrings. -/
 def evalRBits (DWord MWord aWord bWord lamWord zWord wWord : List Bool) : List Bool :=
@@ -753,7 +753,7 @@ theorem pellPseudoRemGridCheck_sound (wU DWord MWord aWord bWord lamWord
       zero_mul, zero_add] at h0
     linarith [h0]
 
-/-! ### 3. Full Pell conic `BitPoly` verifier and soundness -/
+/-! ## Soundness of the Pell conic verifier -/
 
 /-- Witness layout for `pellConicVerifyBits`:
 `packPair headBlock (packPair paramBlock (packPair remBlock dagW))` where:
@@ -986,14 +986,14 @@ theorem pellConicVerifyBits_sound (x w : List Bool) (h : pellConicVerifyBits x w
   obtain ⟨hparamOk, hrest2⟩ := isBitTrue_boolAnd_split _ _ hrest1
   obtain ⟨hdivOk, hrest3⟩ := isBitTrue_boolAnd_split _ _ hrest2
   obtain ⟨hremOk, hdagOk⟩ := isBitTrue_boolAnd_split _ _ hrest3
-  -- 1. Re-encoding matches x
+  -- Re-encoding matches x
   obtain ⟨heqBits, htopBits⟩ := isBitTrue_boolAnd_split _ _ hencOk
   rw [bitsEq_eq] at heqBits
   have heq : reencodeDenseFromTable dU wU table = x := by
     by_contra hne; rw [ite_eq_right (fun h' => absurd h' hne)] at heqBits; cases heqBits
   have htop : topRowNonzero dU wU table = [true] := topRowNonzero_eq_true dU wU table htopBits
   obtain ⟨hdec, _⟩ := reencodeDense_sound dU wU table x heq htop
-  -- 2. Parameter inequalities
+  -- Parameter inequalities
   obtain ⟨hDposB, hp1'⟩ := isBitTrue_boolAnd_split _ _ hparamOk
   obtain ⟨hqLoB, hp2'⟩ := isBitTrue_boolAnd_split _ _ hp1'
   obtain ⟨hqHiB, hp3'⟩ := isBitTrue_boolAnd_split _ _ hp2'
@@ -1017,17 +1017,17 @@ theorem pellConicVerifyBits_sound (x w : List Bool) (h : pellConicVerifyBits x w
   set Mnat : ℕ := (signedBitsVal MWord).toNat
   have hMnat_eq : (Mnat : ℤ) = signedBitsVal MWord := Int.toNat_of_nonneg (by omega)
   have hMnat_ge1 : 1 ≤ Mnat := by omega
-  -- 3. Non-trivial Pell unit from Mathlib
+  -- Non-trivial Pell unit from Mathlib
   have hPellUnit : ∃ r s : ℤ, 1 ≤ r ∧ 1 ≤ s ∧ r ^ 2 - signedBitsVal DWord * s ^ 2 = 1 := by
     obtain ⟨sol, hx1, hy0⟩ := Pell.Solution₁.exists_pos_of_not_isSquare hDpos hDnsq
     exact ⟨sol.x, sol.y, by omega, by omega, sol.prop⟩
   obtain ⟨r, s, hr, hs, hunit⟩ := hPellUnit
-  -- 4. Base solution from Lagarias DAG
+  -- Base solution from Lagarias DAG
   obtain ⟨z0, w0, hbase⟩ := lagariasDagVerifyBits_sound wU DWord MWord aWord bWord lamWord dagW hdagOk
-  -- 5. Divisibility from grid check
+  -- Divisibility from grid check
   have hdiv := pellDivGridCheck_sound dU wU table DWord MWord aWord bWord lamWord
     mU pTable qTable cWord hDegU hTable hcNz hdivOk
-  -- 6. Pseudo-remainder non-constancy from grid check
+  -- Pseudo-remainder non-constancy from grid check
   have hrem_either :
       (1 ≤ (poly1FromTable rDegU.length wU.length a0Coeffs).natDegree ∨
         poly1FromTable rDegU.length wU.length a1Coeffs ≠ 0) ∧
@@ -1066,7 +1066,7 @@ theorem pellConicVerifyBits_sound (x w : List Bool) (h : pellConicVerifyBits x w
         obtain ⟨hnc, hqr⟩ := pellPseudoRemGridCheck_sound wU DWord MWord aWord bWord lamWord
           mU qTable scaleWord hpDegU hpTable rDegU a0Coeffs a1Coeffs hremOk'
         exact ⟨hnc, Or.inr (fun z w hR => by rw [hMnat_eq] at hR ⊢; exact hqr z w hR)⟩
-  -- 7. Apply Section 3 Pell conic soundness
+  -- Apply Section 3 Pell conic soundness
   refine ⟨polyFromTable dU.length wU.length table, hdec, ?_⟩
   exact Smale5.pellConic_pseudoDiv_cert_sound
     (polyFromTable dU.length wU.length table)

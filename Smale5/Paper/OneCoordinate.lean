@@ -6,10 +6,9 @@ import Smale5.Paper.Substitution
 import Smale5.Paper.Relations
 import Smale5.Machine.PointAffineVerifier
 
-/-! # It suffices to bound just one nonconstant coordinate
+/-! # Recovering a second coordinate by substitution
 
-The other coordinate need only be rational over ℚ. Its size follows by
-substitution in the original equation. Either order of the variables works.
+A bound for either nonconstant coordinate suffices when both are rational functions over ℚ.
 -/
 set_option autoImplicit false
 noncomputable section

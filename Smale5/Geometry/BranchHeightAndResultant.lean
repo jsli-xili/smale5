@@ -14,9 +14,7 @@ open Polynomial
 
 private abbrev QbarH := AlgebraicNumbers
 
-/-!
-## Section 1: Liouville Norm Lower Bound and Integer-Polynomial Root Bounds
--/
+/-! ## Liouville's inequality and bounds for polynomial roots -/
 
 section LiouvilleAndCauchy
 
@@ -46,7 +44,7 @@ lemma exists_algHom_qbar_of_minpoly_root (β : QbarH) {r : QbarH}
     AlgHom.liftNormal_commutes φ QbarH ⟨β, IntermediateField.subset_adjoin ℚ _ rfl⟩
   exact h1.trans hφ_β
 
-/-- **Liouville Norm Lower Bound for Nonzero Algebraic Integers**:
+/-- Liouville Norm Lower Bound for Nonzero Algebraic Integers:
 If `β ∈ ℚ̄` is a nonzero algebraic integer with `[ℚ(β) : ℚ] ≤ D` (`1 ≤ D`) and
 `∀ σ : ℚ̄ →+* ℂ, ‖σ β‖ ≤ B` (`1 ≤ B`), then for every `σ₀ : ℚ̄ →+* ℂ`,
 `(B : ℝ)⁻¹ ^ (D - 1) ≤ ‖σ₀ β‖`. -/
@@ -255,7 +253,7 @@ theorem intPoly_root_isIntegral_leadingCoeff_mul {R : ℤ[X]} (hR : R ≠ 0) {x 
         rw [hcast]; ring
       rw [heq]; exact hlc_int.neg
 
-/-- **Cauchy Root Bound** for roots of nonzero integer polynomials:
+/-- Cauchy Root Bound for roots of nonzero integer polynomials:
 if `R ∈ ℤ[X]` is nonzero and `(R.map (Int.castRingHom QbarH)).eval x = 0`, then for every
 `σ : ℚ̄ →+* ℂ`, `‖σ x‖ ≤ 1 + maxCoeff1 R`. -/
 theorem intPoly_root_norm_le_cauchy {R : ℤ[X]} (hR : R ≠ 0) {x : QbarH}
@@ -350,9 +348,7 @@ theorem intPoly_root_finrank_le {R : ℤ[X]} (hR : R ≠ 0) {x : QbarH}
 end LiouvilleAndCauchy
 
 
-/-!
-## Section 2: Finite and Infinite Branch Polynomials and Resultant Transfer
--/
+/-! ## Resultants of finite and infinite branches -/
 
 section BranchPolynomials
 
@@ -1092,9 +1088,7 @@ lemma infiniteBranchPoly_resultant_ne_zero {g : IntBivPoly} {d : ℕ}
 
 end BranchPolynomials
 
-/-!
-## Section 3: Uniform Polynomial Bit-Size Bounds for Finite and Infinite Branches
--/
+/-! ## Bit lengths for finite and infinite branches -/
 
 section BranchPolyBounds
 
@@ -1169,9 +1163,8 @@ private lemma seqTrunc_map_eq {K L : Type*} [Semiring K] [Semiring L] (f : K →
   rw [Polynomial.coeff_map, seqTrunc_coeff, seqTrunc_coeff]
   split_ifs <;> simp
 
-/-- Combine `liouville_algInt_norm_lower_bound` and `complex_branch_archimedean_bound_explicit`
-to obtain an explicit natural-number bound `B_inf` on all complex conjugates `‖σ (y n)‖`
-(`n ≤ N`), with `B_inf.size` bounded explicitly in terms of the input sizes. -/
+/-- Liouville's inequality and the archimedean estimate give a bound of polynomial bit length for
+`‖σ (y n)‖` over all embeddings `σ` and all `n ≤ N`. -/
 theorem branch_archimedean_poly_size_bound
     {d D_s H_nat L_R D_R B_R ν N : ℕ} {c_Y : ℤ}
     (hd : 1 ≤ d) (hH_pos : 1 ≤ H_nat) (hLR_pos : 1 ≤ L_R) (hDR_pos : 1 ≤ D_R) (hBR_pos : 1 ≤ B_R)
@@ -1372,12 +1365,8 @@ private lemma finiteBranchCoeffHom_coeff_mem_adjoin (x_α : QbarH) (e : ℕ) (p 
   · exact K₀.mul_mem (pow_mem hx_mem (i - r)) (K₀.natCast_mem (Nat.choose i r))
   · exact K₀.zero_mem
 
-/-- **Uniform Polynomial Bit-Size Bounds for Finite Singular Branches**:
-Assuming `BranchCommonDenomHyp`, every finite local branch `y(s) = ∑ y_n s^n` of
-`g(x_α + s^e, y(s)) = 0` centered at a root `x_α` of `exactYDiscriminant g` (with `1 ≤ e ≤ d`)
-has a common integer denominator `D_den` and complex-conjugate norm bound `B_inf` for
-`{x_α, y_0, ..., y_N}` whose bit-sizes are bounded by a uniform polynomial in
-`d + N + (max 1 (maxCoeff2 g)).size + 1`, and generates a number field of degree `≤ 2 * d^3`. -/
+/-- Under `BranchCommonDenomHyp`, the initial coefficients of a finite singular branch have
+polynomial bit bounds and lie in a number field of degree at most `2 * d^3`. -/
 theorem finite_branch_poly_bounds (hEis : BranchCommonDenomHyp) :
     ∃ C_fin e_fin : ℕ,
       ∀ (g : IntBivPoly) (d e N : ℕ) (x_α : QbarH) (y : ℕ → QbarH),
@@ -1832,8 +1821,7 @@ theorem finite_branch_poly_bounds (hEis : BranchCommonDenomHyp) :
           (L.restrictScalars ℚ).toSubmodule from fun z hz => hle_L hz)
     exact le_trans hsub_le htower
 
-/-- **Uniform Polynomial Bit-Size Bounds for Infinite Branches**:
-Assuming `BranchCommonDenomHyp`, every infinite local branch `y(s) = ∑ y_n s^n` of
+/-- Assuming `BranchCommonDenomHyp`, every infinite local branch `y(s) = ∑ y_n s^n` of
 `F(1, y(s), s^e) = 0` (with `1 ≤ e ≤ d`) has a common integer denominator `D_den` and
 complex-conjugate norm bound `B_inf` for `{y_0, ..., y_N}` whose bit-sizes are bounded by
 a uniform polynomial in `d + N + (max 1 (maxCoeff2 g)).size + 1`, and generates a number

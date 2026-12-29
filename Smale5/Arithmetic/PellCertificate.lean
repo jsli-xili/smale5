@@ -19,7 +19,7 @@ set_option relaxedAutoImplicit false
 
 namespace Smale5
 
-/-! ### 1. Nonsquare helper and Pell unit congruence modulo `M` -/
+/-! ## Pell units modulo `M` -/
 
 /-- In `ℤ`, if `u² = D * v²` with `v ≠ 0`, then `D` is a square. -/
 theorem isSquare_of_sq_eq_mul_sq {D u v : ℤ} (hv : v ≠ 0) (h : u ^ 2 = D * v ^ 2) :
@@ -163,7 +163,7 @@ theorem exists_pellUnit_congr_one_mod (D r s : ℤ) (M : ℕ)
   · exact (ZMod.intCast_zmod_eq_zero_iff_dvd (r' - 1) M).mp hr'_mod
   · exact (ZMod.intCast_zmod_eq_zero_iff_dvd s' M).mp hs'_mod
 
-/-! ### 2. Congruence-class Pell conic infinitude -/
+/-! ## Infinitely many points in a fixed residue class -/
 
 /-- The congruence-class Pell conic polynomial `R(Z, W) = (M Z + a)² - D (M W + b)² - λ`. -/
 noncomputable def pellCongrPoly (D lam M a b : ℤ) : IntBivPoly :=
@@ -240,7 +240,7 @@ theorem pellCongruence_infinite (D r s lam a b z₀ w₀ : ℤ) (M : ℕ)
     exact pellOrbit_norm D r' s' u₀ v₀ lam hu' hzero n
   exact (Set.infinite_range_of_injective hlift_inj).mono hsub
 
-/-! ### 3. Finite fibers on the Pell conic via pseudo-division remainder -/
+/-! ## Finite fibers on the Pell conic -/
 
 /-- Finite fibers on the Pell conic (Section 3):
 if `D > 0` is nonsquare, `λ ≠ 0`, `M ≥ 1`, and `P ∈ ℤ[Z, W]` satisfies the pseudo-division
@@ -363,11 +363,7 @@ theorem pellConic_finite_fiber_of_pseudoRem
     exact Set.mem_biUnion hwG ⟨z, hR, rfl⟩
   exact (hW_fin.biUnion fun w _ => (hZ_fin w).image _).subset hcov
 
-/-- Full Section 3 Pell conic certificate soundness:
-given `D > 0` nonsquare, `λ ≠ 0`, `M ≥ 1`, a Pell unit `(r, s)` for `D`, a base solution
-`(z₀, w₀)` of `R(z₀, w₀) = 0`, and `P, Q ∈ ℤ[Z, W]` such that `R` divides `f(P, Q)` on integer
-zeros of `R` and either `P` or `Q` has a non-constant pseudo-division remainder modulo `R`,
-`f` has infinitely many integer zeros. -/
+/-- A Pell conic certificate gives infinitely many integer zeros of `f`. -/
 theorem pellConic_pseudoDiv_cert_sound (f P Q : IntBivPoly)
     (D r s lam a b z₀ w₀ scale : ℤ) (M : ℕ)
     (A₀ A₁ : Polynomial ℤ)
@@ -411,7 +407,7 @@ theorem pellConic_pseudoDiv_cert_sound (f P Q : IntBivPoly)
       exact ⟨hp, (Prod.mk.inj hq).2⟩
   exact hSinf hSfin
 
-/-! ### 4. Bivariate `ℓ₁`-norm and composition bounds (Section 3, eq. (101)–(102)) -/
+/-! ## Degree and coefficient norm of a composition -/
 
 /-- Sum of absolute values of coefficients `‖f‖₁ = ∑_e |coeff e f|`. -/
 noncomputable def l1Norm (f : IntBivPoly) : ℕ :=
@@ -534,8 +530,7 @@ theorem l1Norm_pow_le (f : IntBivPoly) (n : ℕ) : l1Norm (f ^ n) ≤ (l1Norm f)
 noncomputable def composeBiv (f P Q : IntBivPoly) : IntBivPoly :=
   MvPolynomial.aeval ![P, Q] f
 
-/-- Section 3 norm bound (eq. (102)):
-`‖f(P, Q)‖₁ ≤ ‖f‖₁ * max(1, ‖P‖₁, ‖Q‖₁)^(deg f)`. -/
+/-- The coefficient norm satisfies `‖f(P, Q)‖₁ ≤ ‖f‖₁ * max(1, ‖P‖₁, ‖Q‖₁)^(deg f)`. -/
 theorem l1Norm_compose_le (f P Q : IntBivPoly) :
     l1Norm (composeBiv f P Q) ≤
       l1Norm f * (max 1 (max (l1Norm P) (l1Norm Q))) ^ f.totalDegree := by
@@ -576,8 +571,7 @@ theorem l1Norm_compose_le (f P Q : IntBivPoly) :
               Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hB1 hdeg)
     _ = l1Norm f * B ^ f.totalDegree := (Finset.sum_mul _ _ _).symm
 
-/-- Section 3 degree bound (eq. (101)):
-`deg f(P, Q) ≤ deg f * max(1, deg P, deg Q)`. -/
+/-- The degree satisfies `deg f(P, Q) ≤ deg f * max(1, deg P, deg Q)`. -/
 theorem totalDegree_compose_le (f P Q : IntBivPoly) :
     (composeBiv f P Q).totalDegree ≤
       f.totalDegree * max 1 (max P.totalDegree Q.totalDegree) := by

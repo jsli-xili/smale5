@@ -67,9 +67,7 @@ theorem exists_prime_le_val_lt_one_of_factorial_lt_one
   rw [hv1] at hfac
   exact lt_irrefl _ hfac
 
-/-- **Wild-Prime Single-Cluster Radius Hypothesis**:
-restricts `NormalizedSingleClusterHyp` strictly to wild places (`v (d! : K) < 1`, i.e.,
-residue characteristic `p ≤ d`). -/
+/-- The single-cluster radius hypothesis at places where `v (d!) < 1`. -/
 def WildSingleClusterHyp : Prop :=
   ∃ C e : ℕ,
     ∀ (K : Type) [Field K] [NumberField K]
@@ -92,9 +90,8 @@ def WildSingleClusterHyp : Prop :=
           v.valuation K (y n) *
             (v.valuation K ((d.factorial : K) ^ (C * (d + ν + 1) ^ e))) ^ n ≤ B
 
-/-- **General-Degree Tame + Wild Decomposition of `NormalizedSingleClusterHyp`**:
-combining `∀ d ≥ 3, TameSingleClusterCoreHyp d` (tame places `v(d!) = 1`) with
-`WildSingleClusterHyp` (wild places `v(d!) < 1`) yields `NormalizedSingleClusterHyp`. -/
+/-- The tame single-cluster criterion and the wild radius bound imply
+`NormalizedSingleClusterHyp`. -/
 theorem normalizedSingleClusterHyp_of_tame_and_wild
     (htame : ∀ d : ℕ, 3 ≤ d → TameSingleClusterCoreHyp d)
     (hwild : WildSingleClusterHyp) :
@@ -116,7 +113,7 @@ theorem normalizedSingleClusterHyp_of_tame_and_wild
       lt_of_le_of_ne (val_natCast_le_one (v.valuation K) d.factorial) hvfac
     exact hW K v d ν c y hd hvfac_lt hc_mon hc_val hlt0 hunit htr hΔ_ne hΔ_lt hΔ_unit hroot
 
-/-- **General-Degree Tame + Wild Reduction of `SeriesUnitDiscRadiusHyp`**. -/
+/-- Reduction of the radius estimate to the tame and wild single-cluster cases. -/
 theorem seriesUnitDiscRadiusHyp_of_tame_and_wild
     (htame : ∀ d : ℕ, 3 ≤ d → TameSingleClusterCoreHyp d)
     (hwild : WildSingleClusterHyp) :
@@ -127,9 +124,8 @@ end TameWildSplit
 
 section OpenDiskReduction
 
-/-- **Positive-Radius Disk Boundedness** (all `d ≥ 1`, all `ν`, all places):
-every formal root `y` of a monic `v`-integral series `c` with `seriesDiscCoeff c d ν ≠ 0` and
-`∀ k < ν, seriesDiscCoeff c d k = 0` is disk-bounded on some explicit `0 < ρ₀ ≤ 1`. -/
+/-- If the discriminant of a monic integral equation has finite order `ν`, every formal root is
+disk-bounded at some radius `0 < ρ₀ ≤ 1`. -/
 theorem series_pos_radius_diskBounded
     {K : Type*} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -154,9 +150,8 @@ theorem series_pos_radius_diskBounded
     _ = valToRat (v.valuation K (y k) * ρ ^ k) := by rw [map_mul, map_pow]
     _ ≤ valToRat B := (valToRat_le_iff _ _).mpr (hB k)
 
-/-- **Open Unit-Disk Criterion for `TameSingleClusterCoreHyp d`**:
-to establish `TameSingleClusterCoreHyp d` for any `d ≥ 3`, it suffices to prove open unit-disk
-boundedness `∀ ρ ∈ (0, 1), IsDiskBounded (v.valuation K) ρ y`. -/
+/-- For `d ≥ 3`, boundedness at every radius `0 < ρ < 1` suffices for the tame single-cluster
+induction step. -/
 theorem tameSingleClusterCoreHyp_of_open_unit_disk
     {d : ℕ} (hd : 3 ≤ d)
     (hopen :
@@ -179,10 +174,8 @@ theorem tameSingleClusterCoreHyp_of_open_unit_disk
   exact series_open_unit_disk_implies_integral (v.valuation K) (by omega) hc_mon hc_val hroot
     (hopen hIH K v ν c y hvfac hc_mon hc_val htr hlt0 hunit hΔ_ul hroot)
 
-/-- **Open-Disk Radius Criterion for `WildSingleClusterHyp`**:
-to establish `WildSingleClusterHyp` with universal `(C, e)`, it suffices to prove open-disk
-boundedness on `|T|_v < valToRat (v ((d!)^(C * (d + ν + 1)^e)))`, automatically yielding the
-sharp constant `B = 1` in `WithZero (Multiplicative ℤ)`. -/
+/-- In the wild case, boundedness below the radius `valToRat (v ((d!)^(C * (d + ν + 1)^e)))`
+gives a coefficient bound with constant `B = 1` at that radius. -/
 theorem wildSingleClusterHyp_of_open_disk_radius
     {C e : ℕ}
     (hopen :

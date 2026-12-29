@@ -12,12 +12,11 @@ import Smale5.Parametrization.Clause3Assembly
 import Smale5.Local.EffectiveEisenstein
 import Smale5.Statements
 
-/-! # Specialization of the quantitative Siegel theorem
+/-! # The quantitative Siegel theorem over ℚ
 
-Specialize the second component of EffectiveMordellSharp.AllDegrees to the rationals
-with no finite places inverted. The coordinate bounds give QuantitativeSiegelHyp and
-imply that a curve with infinitely many integer points is nonhyperbolic. The proof and
-its source revision are recorded in Vendor/Alpoge and Verification/external.lock.json.
+Specializing the second part of `EffectiveMordellSharp.AllDegrees` to ℚ with no finite places
+inverted gives `QuantitativeSiegelHyp`. The source in `Vendor/Alpoge` is pinned by
+`Verification/external.lock.json`.
 -/
 
 set_option autoImplicit false
@@ -30,7 +29,7 @@ open NumberField Height IsDedekindDomain Real Module MvPolynomial IntermediateFi
 
 namespace Smale5
 
-/-! ### 1. Verbatim Statement Mirror of `EffectiveMordellSharp.Siegel` -/
+/-! ## The Siegel statement in the upstream notation -/
 
 /-- Exact mirror of `EffectiveMordellSharp.AbcStatement.absoluteLogHeight`. -/
 def emsAbsoluteLogHeight {F : Type} [Field F] [NumberField F] (x : F) : ℝ :=
@@ -87,7 +86,7 @@ theorem emsPlace_eq_curvePlace (Ω : Type) [Field Ω] [Algebra AlgebraicNumbers 
 theorem emsGenus_eq_functionFieldGenus (Ω : Type) [Field Ω] [Algebra AlgebraicNumbers Ω] (g : ℕ) :
     emsGenus Ω g = FunctionFieldGenus Ω g := rfl
 
-/-! ### 2. Specialization Lemmas for `K = ℚ` and `S = ∅` -/
+/-! ## Number field terms for `K = ℚ` and `S = ∅` -/
 
 /-- For an integer `a : ℤ`, `emsAbsoluteLogHeight (a : ℚ) = intAbsLogHeight a`. -/
 theorem emsAbsoluteLogHeight_intCast (a : ℤ) :
@@ -148,7 +147,7 @@ theorem toQ_totalDegree_le (f : IntBivPoly) : (toQ f).totalDegree ≤ f.totalDeg
   exact Finset.le_sup (f := fun s : Fin 2 →₀ ℕ => s.sum fun _ k => k)
     (MvPolynomial.mem_support_iff.mpr hne)
 
-/-! ### 3. Variable Swap `(X, Y) ↦ (Y, X)` for `Transcendental AlgebraicNumbers y` -/
+/-! ## Interchanging coordinates when `y` is transcendental -/
 
 /-- The involution `swapFin2 : Fin 2 ≃ Fin 2` swapping `0` and `1`. -/
 def swapFin2 : Fin 2 ≃ Fin 2 := Equiv.swap (0 : Fin 2) (1 : Fin 2)
@@ -241,9 +240,10 @@ theorem emsType'_or_swap_of_hasCurveType {f : IntBivPoly} {g r : ℕ} (ht : HasC
       rw [hset]
       exact hcard
 
-/-! ### 4. Specialization to the rationals. `EffectiveMordellSharpSiegel → QuantitativeSiegelHyp` -/
+/-! ## The height bound over ℚ -/
 
-/-- Helper: apply `EffectiveMordellSharpSiegel` directly when `emsType' (toAlgClosure f) g r` holds. -/
+/-- Specialize the Siegel bound to an integer point on a curve of type `(g, r)` with
+`2g + r > 2`. -/
 private lemma siegel_bound_of_emsType' (hEMS : EffectiveMordellSharpSiegel)
     {f : IntBivPoly} {H : ℝ} {g r : ℕ}
     (ht : emsType' (toAlgClosure f) g r) (hhyp : 2 < 2 * g + r)
@@ -275,9 +275,8 @@ private lemma siegel_bound_of_emsType' (hEMS : EffectiveMordellSharpSiegel)
     Finset.sum_empty, zero_div, add_zero, emsFieldTerm_rat, emsAbsoluteLogHeight_intCast] at h0 h1
   exact ⟨h0, h1⟩
 
-/-- **Specialization to the rationals.**
-The quantitative Siegel theorem `EffectiveMordellSharp.Arithmetic.IntegralPoints.AllDegrees.Siegel`
-(specialized to `K = ℚ`, `S = ∅`, `δ = f.totalDegree`) implies `Smale5.QuantitativeSiegelHyp`. -/
+/-- Specializing the quantitative Siegel theorem to `K = ℚ` and `S = ∅` gives
+`QuantitativeSiegelHyp`. -/
 theorem quantitativeSiegelHyp_of_effectiveMordellSharp (hEMS : EffectiveMordellSharpSiegel) :
     QuantitativeSiegelHyp := by
   intro f H hhyp hcoeff x y hzero
@@ -296,7 +295,7 @@ theorem quantitativeSiegelHyp_of_effectiveMordellSharp (hEMS : EffectiveMordellS
     rw [totalDegree_swapVars] at hbd
     exact ⟨hbd.2, hbd.1⟩
 
-/-! ### 5. Clause 2 of `NonhyperbolicParamHyp` from `QuantitativeSiegelHyp` -/
+/-! ## Infinitely many integer points imply nonhyperbolicity -/
 
 /-- Every integer `a : ℤ` with `intAbsLogHeight a ≤ B` satisfies `a.natAbs ≤ 2 ^ (⌈B / log 2⌉₊ + 1)`. -/
 private lemma natAbs_le_of_intAbsLogHeight_le {a : ℤ} {B : ℝ} (hB : intAbsLogHeight a ≤ B) :
@@ -304,7 +303,7 @@ private lemma natAbs_le_of_intAbsLogHeight_le {a : ℤ} {B : ℝ} (hB : intAbsLo
   have hsz := natAbs_size_le_of_intAbsLogHeight_le hB
   exact le_of_lt ((Nat.size_le).mp hsz)
 
-/-- **Clause 2 of `NonhyperbolicParamHyp` (Qualitative Siegel from Quantitative Siegel)**:
+/-- Clause 2 of `NonhyperbolicParamHyp` (Qualitative Siegel from Quantitative Siegel):
 Any absolutely irreducible `g ∈ ℤ[X, Y]` with infinitely many integer zeros is nonhyperbolic. -/
 theorem clause2_of_quantitativeSiegelHyp (hSiegel : QuantitativeSiegelHyp)
     (g : IntBivPoly) (hirr : IsAbsIrreducible g) (hinf : HasInfinitelyManyIntZeros g) :

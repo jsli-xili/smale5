@@ -97,14 +97,13 @@ lemma gaussVal_unitDiscFactor_eq_one (v : Valuation K Γ₀) {Δ : Polynomial K}
 
 end UnitDiscFactor
 
-/-! ### 1. Rescaling `T ↦ δ_ν * T` Yields a Unit Discriminant Factor -/
+/-! ## Rescaling by the leading discriminant coefficient -/
 
 section RescaleToUnitDisc
 
 variable {K : Type*} [Field K] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
 
-/-- **Rescaling to Unit Discriminant**:
-For any monic `G ∈ O_v[T][Y]` of `Y`-degree `d ≥ 1` whose discriminant `Δ = Res_Y(G, G')`
+/-- For any monic `G ∈ O_v[T][Y]` of `Y`-degree `d ≥ 1` whose discriminant `Δ = Res_Y(G, G')`
 has `T`-order `ν` and leading coefficient `δ := Δ.coeff ν ≠ 0`, the rescaled polynomial
 `G₁ = rescaleT δ G` is monic, `v`-integral, of degree `d`, with:
 - `Δ_{G₁}.coeff k = 0` for all `k < ν`,
@@ -164,14 +163,12 @@ theorem rescaleT_delta_unitDisc (v : Valuation K Γ₀)
 
 end RescaleToUnitDisc
 
-/-! ### 2. Reduction of the local radius bound -/
+/-! ## Reduction of the local radius bound -/
 
 section Theorem2Reduction
 
-/-- **Unit-Discriminant Local Radius Hypothesis**:
-The strengthened-hypothesis version of `LocalRadiusBoundHyp` where the discriminant
-already satisfies the unit-discriminant condition `∀ k, v(Δ.coeff k) ≤ v(Δ.coeff ν)`
-and the radius depends **only** on `d!` (independent of `δ_ν`). -/
+/-- The local radius estimate when the leading discriminant coefficient dominates all the others.
+The radius depends only on `d!`. -/
 def UnitDiscriminantRadiusHyp : Prop :=
   ∃ C e : ℕ,
     ∀ (K : Type) [Field K] [NumberField K]
@@ -190,7 +187,7 @@ def UnitDiscriminantRadiusHyp : Prop :=
           v.valuation K (y n) *
             (v.valuation K ((d.factorial : K) ^ (C * (d + ν + 1) ^ e))) ^ n ≤ B
 
-/-- **Elimination of `δ_ν` from `LocalRadiusBoundHyp`**:
+/-- Elimination of `δ_ν` from `LocalRadiusBoundHyp`:
 `UnitDiscriminantRadiusHyp` implies `LocalRadiusBoundHyp` with `C' = max C 1` and the
 same exponent `e`. -/
 private lemma pow_le_pow_of_le_one_aux {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
@@ -249,13 +246,13 @@ theorem localRadiusBoundHyp_of_unit_discriminant (h : UnitDiscriminantRadiusHyp)
 
 end Theorem2Reduction
 
-/-! ### 3. Gauss's Lemma Unit-Factor Stability and Transformation Invariance -/
+/-! ## Gauss's lemma and stability of unit factors -/
 
 section UnitFactorStability
 
 variable {K : Type*} [Field K] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
 
-/-- **Unit-Factor Stability (Gauss's Lemma at `ρ = 1`)**:
+/-- Unit-Factor Stability (Gauss's Lemma at `ρ = 1`):
 If `P * Q = R` in `K[T]` with `P(0) = Q(0) = 1` and `R ∈ O_v[T]`, then both `P` and `Q`
 have Gauss norm `1` and lie in `O_v[T]`. -/
 theorem unit_poly_factor_of_mul (v : Valuation K Γ₀) {P Q R : Polynomial K}
@@ -298,7 +295,7 @@ theorem unit_poly_factor_of_mul (v : Valuation K Γ₀) {P Q R : Polynomial K}
     rw [one_pow, mul_one, hQ_eq] at hk
     exact hk
 
-/-- **Invariance of Unit Discriminant under Integral `Y`-Shift**:
+/-- Invariance of Unit Discriminant under Integral `Y`-Shift:
 Shifting `Y ↦ Y + c` (`v c ≤ 1`) leaves the discriminant `Δ_G` and hence the
 unit-discriminant condition completely unchanged. -/
 theorem unitDisc_preserved_by_y_shift (v : Valuation K Γ₀)
@@ -326,11 +323,9 @@ theorem unitDisc_preserved_by_y_shift (v : Valuation K Γ₀)
   · intro k hk; rw [hres]; exact hδ_lt k hk
   · intro k; rw [hres]; exact hunit k
 
-/-- **Preservation of Unit Discriminant under Monic `T`-Blowup (`Y = T Z`)**:
-When `X^(d - j) ∣ G.coeff j` for all `j < d`, passing to `G₁(T, Z) = T^(-d) G(T, T Z)`
-preserves the unit-discriminant condition and strictly drops the discriminant order
-from `ν` to `ν - d * (d - 1)` (with the exact same leading coefficient `δ_ν` and
-normalized factor `R*`). -/
+/-- If `X^(d - j) ∣ G.coeff j` for all `j < d`, then `G₁(T, Z) = T^(-d) G(T, T Z)` preserves the
+unit-discriminant condition. The discriminant has order `ν - d * (d - 1)` and the same
+leading coefficient `δ_ν`. -/
 theorem unitDisc_preserved_by_t_blowup (v : Valuation K Γ₀)
     {d ν : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hmon : G.Monic) (hdeg : G.natDegree = d)

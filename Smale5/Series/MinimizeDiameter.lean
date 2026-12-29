@@ -6,11 +6,10 @@ import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.RingTheory.Valuation.Basic
 import Mathlib.Tactic.Abel
 
-/-!
-# Minimizing the weighted coefficient size on the unit circle
+/-! # Minimizing the weighted coefficient size on the unit circle
 
-There is no compactness assumption. A finite list of unit roots plus
-one reference point suffices for the minimization, in any value group.
+It suffices to compare a finite list of roots of absolute value one with a single reference
+point. This argument works in any value group.
 -/
 set_option autoImplicit false
 noncomputable section

@@ -61,7 +61,7 @@ private lemma valuation_add_eq_right_of_lt (v : Valuation QbarFun (WithZero (Mul
       _ ≤ max (v (a + b)) (v a) := v.map_sub (a + b) a
   exact not_lt_of_ge hle (max_lt hlt h)
 
-/-! ### 1. Infinite Place `v_∞` on `ℚ̄(t)` -/
+/-! ## The place at infinity of `ℚ̄(t)` -/
 
 private def infValFun (z : QbarFun) : WithZero (Multiplicative ℤ) :=
   if z = 0 then 0
@@ -181,7 +181,7 @@ lemma ratFuncPlaceInf_toRat (p : Polynomial Qbar) (hp : p ≠ 0) :
 lemma ratFuncPlaceInf_ratT : ratFuncPlaceInf.1 ratT = WithZero.exp 1 := by
   simpa [ratT] using ratFuncPlaceInf_toRat Polynomial.X Polynomial.X_ne_zero
 
-/-! ### 2. Finite Places `v_α` on `ℚ̄(t)` -/
+/-! ## The finite places of `ℚ̄(t)` -/
 
 private def finValFun (α : Qbar) (z : QbarFun) : WithZero (Multiplicative ℤ) :=
   if z = 0 then 0
@@ -373,7 +373,7 @@ lemma ratFuncPlaceFin_injective : Function.Injective ratFuncPlaceFin := by
   have : (-1 : ℤ) = 0 := by simpa using WithZero.exp_injective h1
   omega
 
-/-! ### 3. Classification of All Places of `ℚ̄(t)` -/
+/-! ## Classification of the places of `ℚ̄(t)` -/
 
 private lemma curvePlace_toRat_C (v : CurvePlace QbarFun) (a : Qbar) (ha : a ≠ 0) :
     v.1 (toRat (Polynomial.C a)) = 1 :=
@@ -476,7 +476,7 @@ private lemma curvePlace_toRat_of_linear_lt_one (v : CurvePlace QbarFun) (α : Q
     · have hne' : α ≠ r := Ne.symm hr
       rw [hβ_eq r hr, one_mul, ite_eq_right (fun h => absurd h hne'), add_zero]
 
-/-- **Classification of all places of `ℚ̄(t)`**: every `CurvePlace (RatFunc AlgebraicNumbers)` is
+/-- Every `CurvePlace (RatFunc AlgebraicNumbers)` is
 either `ratFuncPlaceInf` or `ratFuncPlaceFin α` for some `α : AlgebraicNumbers`. -/
 theorem ratFunc_place_eq_inf_or_fin (v : CurvePlace QbarFun) :
     v = ratFuncPlaceInf ∨ ∃ α : Qbar, v = ratFuncPlaceFin α := by
@@ -629,7 +629,7 @@ theorem ratFunc_place_eq_inf_or_fin (v : CurvePlace QbarFun) :
         ratFuncPlaceFin_toRat α _ hwn, ratFuncPlaceFin_toRat α _ hwd]
     rw [← WithZero.exp_nsmul, ← WithZero.exp_nsmul]; simp
 
-/-! ### 4. Riemann–Roch for `ℚ̄(t)`: `FunctionFieldGenus (RatFunc AlgebraicNumbers) 0` -/
+/-! ## Riemann–Roch for the rational function field -/
 
 private lemma finrank_degreeLT_eq (n : ℕ) :
     Module.finrank Qbar (Polynomial.degreeLT Qbar n) = n := by
@@ -727,7 +727,7 @@ private lemma exists_poly_of_no_finite_poles (z : QbarFun)
   refine ⟨p, ?_⟩
   rw [← RatFunc.num_div_denom z, hp, map_mul, mul_div_cancel_left₀ _ (toRat_ne_zero hzd)]
 
-/-- **Riemann–Roch for `ℚ̄(t)`**: `FunctionFieldGenus (RatFunc AlgebraicNumbers) 0`. -/
+/-- Riemann–Roch for `ℚ̄(t)`: `FunctionFieldGenus (RatFunc AlgebraicNumbers) 0`. -/
 theorem functionFieldGenus_ratFunc_zero :
     FunctionFieldGenus (RatFunc AlgebraicNumbers) 0 := by
   refine ⟨0, fun D hDdeg => ?_⟩

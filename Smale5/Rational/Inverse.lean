@@ -5,9 +5,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Rational.Evaluation
 import Smale5.Geometry.AdjointRationalExistence
 
-/-! # Effective adjoint conic with a rational starting point
-Adapted from AdjointToCanonicalParam, AdjointStep34Auto and AdjointRationalExistence.
-Retain the actual birational triple, before conversion to integer certificates.
+/-! # The adjoint conic and its parametrization
+
+The construction retains the three birational forms before converting them to integer
+certificates.
 -/
 set_option autoImplicit false
 noncomputable section
@@ -148,7 +149,7 @@ theorem forms_of_conic
   have hF_ne : homogBiv g d ≠ 0 := homogBiv_ne_zero hg_ne
   have hF_hom : (homogBiv g d).IsHomogeneous d := isHomogeneous_homogBiv hd_le
   have hFH : maxCoeff3 (homogBiv g d) ≤ HF := le_trans (maxCoeff3_homogBiv_le g d) hHF
-  -- 1. Linear independence modulo `g` over `Qbar` from `k < d` and `hli_rat`.
+  -- Linear independence modulo `g` over `Qbar` from `k < d` and `hli_rat`.
   have hli_mod : ∀ c₀ c₁ c₂ : QbarS,
       toAlgClosure g ∣ dehomog3 (MvPolynomial.C c₀ * P₀.map (Int.castRingHom QbarS) +
         MvPolynomial.C c₁ * P₁.map (Int.castRingHom QbarS) +
@@ -156,11 +157,11 @@ theorem forms_of_conic
       c₀ = 0 ∧ c₁ = 0 ∧ c₂ = 0 :=
     linIndep_mod_g_of_linIndep_rat_lt_deg (g := g) (P := ![P₀, P₁, P₂]) (k := k)
       (by omega) (fun i => by fin_cases i <;> assumption) hli_rat
-  -- 2. Effective Step 3 conic implicitization.
+  -- Find an equation for the image conic.
   obtain ⟨a, b, c, d', e, f, R_Q, hQ_ne, _, hQ_rel, hQ_eval, ha, hb, hc, hd', he, hf⟩ :=
     effective_conic_implicitization (homogBiv g d) P₀ P₁ P₂ hF_ne hF_hom hFH
       hP₀_hom hP₁_hom hP₂_hom hHP₀ hHP₁ hHP₂ h2k hrat_Q
-  -- 3. Effective Step 3b birational inverse.
+  -- Construct the birational inverse.
   let q₀ : Fin 3 → ℚ :=
     ![ev3 x₀ y₀ P₀, ev3 x₀ y₀ P₁, ev3 x₀ y₀ P₂]
   obtain ⟨ψ₀, ψ₁, ψ₂, R₀, R₁, hψ₀, hψ₁, hψ₂, _, _, hq₀_ne, hinv0, hinv1, _, hψ₀H, hψ₁H, hψ₂H⟩ :=
@@ -175,7 +176,7 @@ theorem forms_of_conic
     simpa only [ternaryQuadR,pow_two,mul_assoc] using hh
   obtain ⟨p,hp_ne,_,hp_zero,hp_sup⟩ :=
     primitive_small a b c d' e f hP_pt hp₀_zero
-  -- 5. Height bounds on `conicProjectPoly` and `pullback3 ψᵢ U V W`.
+  -- Height bounds on `conicProjectPoly` and `pullback3 ψᵢ U V W`.
   set N_Q : ℕ := 6 + (2 * k - d + 1) ^ 2
   set H_Q : ℕ := (N_Q * max 1 (max HF ((k + 1) ^ 2 * HP ^ 2))) ^ (N_Q - 1)
   have hH_Q_pos : 1 ≤ H_Q := Nat.pow_pos (Nat.mul_pos (by omega) (le_max_left 1 _))
@@ -241,12 +242,12 @@ theorem forms_of_conic
           (3 * (ternMonoms m).card + 2 * (ternMonoms (k * m + 1 - d)).card))
       H_proj hψ₂.totalDegree_le hψ₂H hUdeg hVdeg hWdeg hproj.1 hproj.2.1 hproj.2.2 hH_proj_pos
     simpa [mul_assoc] using h
-  -- 6. Automatic `dehomog C ≠ 0` and `pullback3 F A B C = 0`.
+  -- Automatic `dehomog C ≠ 0` and `pullback3 F A B C = 0`.
   have hC_dehomog := rat_pullback_ne_zero hg hd_le hψ₂ hQ_ne hQ_rel hli_mod
     hp_ne hp_zero hg0 hq₀_ne
   have hpoly := pullback3_homogBiv_eq_zero_of_step3_step3b hg hdegY hd_le hψ₀ hψ₁ hψ₂
     hQ_ne hQ_rel hli_mod hinv0 hinv1 hp_ne hp_zero
-  -- 7. Invoke `forms_of_inverse`.
+  -- Invoke `forms_of_inverse`.
   exact forms_of_inverse hg hdegX hdegY hnh hd hm hψ₀ hψ₁ hψ₂
     hQ_ne hQ_rel hli_mod hinv0 hinv1 hp_ne hp_zero hC_dehomog
     (by rw [hdir]; dsimp only; rw [hcp]; simpa [mul_assoc] using hAH)

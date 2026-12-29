@@ -16,13 +16,13 @@ open NumberField IsDedekindDomain
 
 namespace Smale5
 
-/-! ### 1. `StrictUnitLeading` and Scaling Transformation Laws -/
+/-! ## Rescaling a strictly dominant leading term -/
 
 section StrictUnitLeadingDef
 
 variable {K : Type*} [Field K] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
 
-/-- **Strict Unit-Leading Condition**: `Δ` vanishes below `ν`, is nonzero at `ν`, and has strictly
+/-- Strict Unit-Leading Condition: `Δ` vanishes below `ν`, is nonzero at `ν`, and has strictly
 smaller valuation at every index `k > ν`. -/
 def StrictUnitLeading (v : Valuation K Γ₀) (Δ : ℕ → K) (ν : ℕ) : Prop :=
   Δ ν ≠ 0 ∧ (∀ k < ν, Δ k = 0) ∧ (∀ k, ν < k → v (Δ k) < v (Δ ν))
@@ -35,8 +35,7 @@ lemma StrictUnitLeading.isUnitLeading {v : Valuation K Γ₀} {Δ : ℕ → K} {
   · exact le_rfl
   · exact le_of_lt (h.2.2 k hgt)
 
-/-- Horizontal `T`-scaling by any nonzero `lam` with `v lam < 1` upgrades `IsUnitLeading` into
-`StrictUnitLeading`. -/
+/-- Rescaling `T` by `lam` with `0 < v lam < 1` makes the leading term strictly dominant. -/
 theorem strictUnitLeading_of_seriesScaleT
     (v : Valuation K Γ₀) {d ν : ℕ} {lam : K} {c : ℕ → ℕ → K}
     (hlam_ne : lam ≠ 0) (hlam_lt : v lam < 1)
@@ -104,16 +103,12 @@ lemma isUnitLeading_of_prime_over
 
 end StrictUnitLeadingDef
 
-/-! ### 2. `StrictUnitLeadingCornerModel` and Exact Sub-Polygon Corner Rescaling -/
+/-! ## Rescaling at a corner below the Newton polygon -/
 
 section CornerRescale
 
-/-- **Strict Unit-Leading Non-Homogeneous Corner Model** of degree `d` at a tame finite place:
-a depressed `w`-integral monic series `c₁` of degree `d` over a number field `L` with
-`w (d! : L) = 1`, `StrictUnitLeading w (seriesDiscCoeff c₁ d) ν`, polynomial reduction modulo
-`𝔪_w` of weighted degree `≤ d * a` (slope `a / b` with `Nat.Coprime a b`, `1 ≤ a`, `1 ≤ b ≤ d`),
-at least one `w`-unit on the top weighted face `b * k = (d - j) * a`, at least one `w`-unit
-strictly below the top weighted face `b * k < (d - j) * a`, and an exact formal root `y₁`. -/
+/-- A tame corner with a strictly dominant discriminant coefficient, a unit below the upper face
+and a chosen formal root. -/
 structure StrictUnitLeadingCornerModel (d : ℕ) where
   L : Type
   instField : Field L
@@ -178,8 +173,7 @@ private lemma valToRat_eq_one_iff (x : WithZero (Multiplicative ℤ)) :
         exact ne_of_lt ((valToRat_lt_one_iff x).mpr hlt) h)
   · intro h; rw [h, map_one]
 
-/-- **General-Degree Sub-Polygon Corner Rescaling**:
-given any depressed tame monic `v`-integral series `c` of degree `d ≥ 1` with minimal unit Newton
+/-- Given any depressed tame monic `v`-integral series `c` of degree `d ≥ 1` with minimal unit Newton
 slope `(a, b)` and rational sub-polygon corner radius `ρ_* ∈ (0, 1)` (the `Or.inr` branch of
 `tameSingleClusterCore_dichotomy`), there exists a finite number-field extension `L / K` with
 extended place `w ∣ v` and rescaled corner model `StrictUnitLeadingCornerModel d`. -/
@@ -204,7 +198,7 @@ theorem exists_geometric_corner_rescale
     (hroot : ∀ M, (Polynomial.X : Polynomial K) ^ M ∣ (bivTrunc c M d).eval (seqTrunc y M)) :
     ∃ N : StrictUnitLeadingCornerModel d, N.a = a ∧ N.b = b ∧
       GeometricBound (N.w.valuation N.L) N.c₁ d := by
-  -- Step 1: Write `ρ_star = ratRadius q` with `q = r / s > 0`, `r, s : ℕ`, `1 ≤ r, s`.
+  -- Write `ρ_star = ratRadius q` with `q = r / s > 0`, `r, s : ℕ`, `1 ≤ r, s`.
   obtain ⟨q, hq_pos, hρ_eq_q⟩ := exists_ratRadius_of_pos_lt_one hρ_pos hρ_lt
   have hq_num_pos : 0 < q.num := Rat.num_pos.mpr hq_pos
   let r : ℕ := q.num.toNat
@@ -217,7 +211,7 @@ theorem exists_geometric_corner_rescale
       exact_mod_cast Int.toNat_of_nonneg (le_of_lt hq_num_pos)
     rw [hnum_cast]
     exact (Rat.num_div_den q).symm
-  -- Step 2: Uniformizer `π₀` of `(K, v)` and `(b * s)`-th root `ϖ` in finite extension `(L, w)`.
+  -- Uniformizer `π₀` of `(K, v)` and `(b * s)`-th root `ϖ` in finite extension `(L, w)`.
   obtain ⟨π₀, hπ₀_val⟩ := v.valuation_exists_uniformizer K
   have hπ₀_ne : π₀ ≠ 0 := by
     intro h0; rw [h0, map_zero] at hπ₀_val; exact WithZero.zero_ne_coe hπ₀_val
@@ -225,7 +219,7 @@ theorem exists_geometric_corner_rescale
   obtain ⟨L, _, _, _, w, ϖ, hwv, hϖ_pow⟩ :=
     exists_root_ext_of_prime_over v π₀ hbs_pos
   obtain ⟨e, he_pos, hw_ram⟩ := exists_ramification_index_of_prime_over v w hwv
-  -- Step 3: Set `π_T = ϖ ^ (b * r)` and `π_Y = ϖ ^ (a * r)` so `π_T ^ a = π_Y ^ b`.
+  -- Set `π_T = ϖ ^ (b * r)` and `π_Y = ϖ ^ (a * r)` so `π_T ^ a = π_Y ^ b`.
   let π_T : L := ϖ ^ (b * r)
   let π_Y : L := ϖ ^ (a * r)
   have hϖ_ne : ϖ ≠ 0 := by
@@ -239,7 +233,7 @@ theorem exists_geometric_corner_rescale
     dsimp only [π_T, π_Y]
     rw [← pow_mul, ← pow_mul]
     congr 1; ring
-  -- Step 4: Exact valuation identity `valToRat (w π_T) = ρ_star ^ e`.
+  -- Exact valuation identity `valToRat (w π_T) = ρ_star ^ e`.
   have hval_π₀ : valToRat (v.valuation K π₀) = ratRadius 1 := by
     rw [hπ₀_val]
     rfl
@@ -263,7 +257,7 @@ theorem exists_geometric_corner_rescale
   have hπT_lt : w.valuation L π_T < 1 := by
     rw [← valToRat_lt_one_iff, hval_πT]
     exact pow_lt_one₀ zero_le hρ_lt (by omega)
-  -- Step 5: Construct `c_L → c_T → c₁` and prove the exact termwise `w`-valuation formula.
+  -- Construct `c_L → c_T → c₁` and prove the exact termwise `w`-valuation formula.
   let c_L := seriesMap (algebraMap K L) c
   let c_T := seriesScaleT π_T c_L
   let c₁ := seriesScaleY π_Y d c_T
@@ -330,7 +324,7 @@ theorem exists_geometric_corner_rescale
       (Valuation.ne_zero_iff _).mpr (pow_ne_zero _ hπY_ne)
     have h2 := mul_le_mul_of_nonneg_right hdiv (zero_le : 0 ≤ w.valuation L (π_Y ^ (d - j)))
     rwa [one_mul, inv_mul_cancel_right₀ hw_ne] at h2
-  -- Step 6: Chain `seriesMap → seriesScaleT → seriesScaleY`.
+  -- Chain `seriesMap → seriesScaleT → seriesScaleY`.
   have hcL_mon : IsMonicSeries c_L d := isMonicSeries_seriesMap (algebraMap K L) hc_mon
   have hcL_val : ∀ j k, w.valuation L (c_L j k) ≤ 1 := fun j k =>
     (hwv (c j k)).mpr (hc_val j k)
@@ -351,7 +345,7 @@ theorem exists_geometric_corner_rescale
       hcT_Δul.1 hcT_Δul.2.1 hcT_Δul.2.2 hcT_root
   have hc₁_Δstr : StrictUnitLeading (w.valuation L) (seriesDiscCoeff c₁ d) ν :=
     strictUnitLeading_of_seriesScaleY (w.valuation L) hd hπY_ne hcT_mon hcT_bound hcT_Δstr hcT_root
-  -- Helper expressing `valToRat (w (c₁ j k)) ^ b` directly as a ratio.
+  -- Write `valToRat (w (c₁ j k)) ^ b` as a ratio.
   have hc₁_val_pow : ∀ j < d, ∀ k : ℕ,
       (valToRat (w.valuation L (c₁ j k))) ^ b * (ρ_star ^ ((d - j) * a)) ^ e =
         ((valToRat (v.valuation K (c j k)) * ρ_star ^ k) ^ b) ^ e := by
@@ -362,7 +356,7 @@ theorem exists_geometric_corner_rescale
     have hinv : π_Y⁻¹ ^ (d - j) * π_Y ^ (d - j) = 1 := by
       rw [← mul_pow, inv_mul_cancel₀ hπY_ne, one_pow]
     rw [mul_right_comm, ← mul_pow, ← map_mul, ← map_mul, hinv, map_one, map_one, one_pow, one_mul]
-  -- Step 7: Verify all fields of `StrictUnitLeadingCornerModel d`.
+  -- Verify all fields of `StrictUnitLeadingCornerModel d`.
   have hwfac : w.valuation L (d.factorial : L) = 1 := by
     have hcast : (d.factorial : L) = algebraMap K L (d.factorial : K) :=
       (map_natCast (algebraMap K L) d.factorial).symm
@@ -451,7 +445,7 @@ theorem exists_geometric_corner_rescale
     hroot₁ := hc₁_root
   }, rfl, rfl, hgrowth⟩
 
-/-- Compatibility interface. The full rescaling result also gives geometric decay. -/
+/-- A corner rescaling with the prescribed slope. -/
 theorem exists_corner_rescale_of_subpolygon_with_slope
     {d : ℕ} (hd : 1 ≤ d)
     {K : Type} [Field K] [NumberField K]
@@ -476,7 +470,7 @@ theorem exists_corner_rescale_of_subpolygon_with_slope
     hvfac hc_mon hc_val htr hface_unit hρ_pos hρ_lt hρ_le hρ_eq hΔ_ul hroot
   exact ⟨N, ha', hb'⟩
 
-/-- Original public interface, forgetting the two slope coordinates. -/
+/-- Existence of a corner rescaling. -/
 theorem exists_corner_rescale_of_subpolygon
     {d : ℕ} (hd : 1 ≤ d)
     {K : Type} [Field K] [NumberField K]

@@ -12,7 +12,7 @@ namespace Smale5
 
 open Polynomial IsDedekindDomain NumberField
 
-/-! ### 1. Bivariate Formal Power Series Truncation and Discriminant Sequence -/
+/-! ## Bivariate truncation and the discriminant series -/
 
 section SeriesBasics
 
@@ -198,7 +198,7 @@ lemma polyToSeries_root_iff {G : Polynomial (Polynomial R)} {d : ℕ}
 
 end SeriesBasics
 
-/-! ### 2. Infinite Hensel Lift of Monic Power Series and Unit-Discriminant Preservation -/
+/-! ## Hensel lifting and unit discriminants -/
 
 section SeriesHenselLift
 
@@ -217,14 +217,8 @@ private lemma map_resultant_hom' {R S : Type*} [CommRing R] [CommRing S] (f : R 
   · simp only [Fin.addCases_left, apply_ite f, map_zero, Polynomial.coeff_map]
   · simp only [Fin.addCases_right, apply_ite f, map_zero, Polynomial.coeff_map]
 
-/-- **Infinite `O_v`-Integral Hensel Factorization of Power Series**:
-Given a monic `v`-integral series `c` of degree `m + n` (`1 ≤ m`, `1 ≤ n`) whose `T = 0`
-specialization factors as `F₀ * H₀` with `v (F₀.resultant H₀ m n) = 1`, there exist monic
-`v`-integral series `cF, cH` of degrees `m, n` lifting `F₀, H₀` such that:
-1. For every `M`, `bivTrunc c M (m + n) ≡ bivTrunc cF M m * bivTrunc cH M n (mod X^M)`,
-2. Any formal root `y` of `c` with `F₀.eval (y 0) = 0` is a formal root of `cF`,
-3. If `seriesDiscCoeff c (m + n)` satisfies the unit-discriminant condition at `ν`, then
-   `seriesDiscCoeff cF m` satisfies the unit-discriminant condition at some `ν_F ≤ ν`. -/
+/-- A coprime factorization lifts to integral power series. The discriminant order of the
+selected factor is at most `ν`. -/
 theorem hensel_lift_series
     (v : Valuation K (WithZero (Multiplicative ℤ)))
     {c : ℕ → ℕ → K} {F₀ H₀ : Polynomial K} {y : ℕ → K} {m n ν : ℕ}
@@ -251,7 +245,7 @@ theorem hensel_lift_series
       (∀ k < ν_F, seriesDiscCoeff cF m k = 0) ∧
       (∀ k, v (seriesDiscCoeff cF m k) ≤ v (seriesDiscCoeff cF m ν_F)) := by
   classical
-  -- Step 1: For each `M ≥ 1`, choose a mod-`X^M` Hensel lift `(F_M, H_M)` of `bivTrunc c M (m + n)`.
+  -- For each `M ≥ 1`, choose a mod-`X^M` Hensel lift `(F_M, H_M)` of `bivTrunc c M (m + n)`.
   have hex : ∀ M : ℕ, 1 ≤ M →
       ∃ F H : Polynomial (Polynomial K),
         F.Monic ∧ F.natDegree = m ∧ H.Monic ∧ H.natDegree = n ∧
@@ -279,7 +273,7 @@ theorem hensel_lift_series
       (∀ j, (Polynomial.X : Polynomial K) ^ (M + 1) ∣
         (bivTrunc c (M + 1) (m + n)).coeff j - (Fseq M * Hseq M).coeff j) :=
     fun M => (hex (M + 1) (by omega)).choose_spec.choose_spec
-  -- Step 2: By `hensel_lift_unique_mod_X_pow`, `(Fseq M, Hseq M)` stabilizes mod `X^(M₁ + 1)` for `M₁ ≤ M₂`.
+  -- By `hensel_lift_unique_mod_X_pow`, `(Fseq M, Hseq M)` stabilizes mod `X^(M₁ + 1)` for `M₁ ≤ M₂`.
   have hstab : ∀ M₁ M₂ : ℕ, M₁ ≤ M₂ →
       (∀ j, (Polynomial.X : Polynomial K) ^ (M₁ + 1) ∣ (Fseq M₂).coeff j - (Fseq M₁).coeff j) ∧
       (∀ j, (Polynomial.X : Polynomial K) ^ (M₁ + 1) ∣ (Hseq M₂).coeff j - (Hseq M₁).coeff j) := by
@@ -302,7 +296,7 @@ theorem hensel_lift_series
     exact hensel_lift_unique_mod_X_pow v hm hn hF₀d hH₀d hF₀v hH₀v hres
       hs2.1 hs2.2.1 hs2.2.2.2.2.2.2.1 hs2.2.2.1 hs2.2.2.2.1
       hs1.1 hs1.2.1 hs1.2.2.1 hs1.2.2.2.1 hs1.2.2.2.2.2.2.2.1 hprod_congr
-  -- Step 3: Define the limit power series `cF, cH`.
+  -- Define the limit power series `cF, cH`.
   let cF : ℕ → ℕ → K := fun j k => ((Fseq k).coeff j).coeff k
   let cH : ℕ → ℕ → K := fun j k => ((Hseq k).coeff j).coeff k
   have hcF_eq : ∀ M j k, k ≤ M → ((Fseq M).coeff j).coeff k = cF j k := by
@@ -345,7 +339,7 @@ theorem hensel_lift_series
     simp only [cH]
     rw [← (hspec 0).2.2.2.2.2.2.2.1, Polynomial.coeff_map]
     exact Polynomial.coeff_zero_eq_eval_zero _
-  -- Step 4: `bivTrunc cF (M + 1) m ≡ Fseq M` and `bivTrunc cH (M + 1) n ≡ Hseq M (mod X^(M + 1))`.
+  -- `bivTrunc cF (M + 1) m ≡ Fseq M` and `bivTrunc cH (M + 1) n ≡ Hseq M (mod X^(M + 1))`.
   have hF_trunc_congr : ∀ M j, (Polynomial.X : Polynomial K) ^ (M + 1) ∣
       (bivTrunc cF (M + 1) m).coeff j - (Fseq M).coeff j := by
     intro M j
@@ -388,7 +382,7 @@ theorem hensel_lift_series
           ((bivTrunc cF (M + 1) m * bivTrunc cH (M + 1) n).coeff j - (Fseq M * Hseq M).coeff j) := by ring
     rw [hid]
     exact dvd_sub h1 h2
-  -- Step 5: Formal root descent: `∀ M, X^M ∣ (bivTrunc cF M m).eval (seqTrunc y M)`.
+  -- Formal root descent: `∀ M, X^M ∣ (bivTrunc cF M m).eval (seqTrunc y M)`.
   have hH₀_y0_ne : H₀.eval (y 0) ≠ 0 := by
     obtain ⟨A, B, _, _, _, _, hbez⟩ :=
       univariate_bezout_of_val_resultant_eq_one v hm hn (le_of_eq hF₀d) (le_of_eq hH₀d) hF₀v hH₀v hres
@@ -438,7 +432,7 @@ theorem hensel_lift_series
               rw [Polynomial.coeff_monomial, ite_eq_right (by omega : i ≠ j)]
         rw [hmapH]
       exact X_pow_dvd_left_of_mul_of_coeff_zero_ne hFH_dvd (by rw [hH_c0]; exact hH₀_y0_ne)
-  -- Step 6: Series discriminant factorization `cauchyMul (cauchyMul Δ_F Δ_H) (cauchyMul S S) = Δ_G`.
+  -- Series discriminant factorization `cauchyMul (cauchyMul Δ_F Δ_H) (cauchyMul S S) = Δ_G`.
   let Δ_F : ℕ → K := fun k => ((-1 : K) ^ (m * n)) * seriesDiscCoeff cF m k
   let Δ_H : ℕ → K := seriesDiscCoeff cH n
   let S : ℕ → K := fun k => ((bivTrunc cF (k + 1) m).resultant (bivTrunc cH (k + 1) n) m n).coeff k
@@ -585,7 +579,7 @@ theorem hensel_lift_series
 
 end SeriesHenselLift
 
-/-! ### 3. Constant `Y`-Shift on Monic Formal Power Series -/
+/-! ## Constant translations in `Y` -/
 
 section SeriesYShift
 
@@ -811,13 +805,11 @@ theorem series_y_shift_unitDisc (v : Valuation K Γ₀)
 
 end SeriesYShift
 
-/-! ### 4. Reduction to a single cluster -/
+/-! ## Reduction to a single cluster -/
 
 section SingleClusterReduction
 
-/-- **Power-Series Unit-Discriminant Local Radius Hypothesis**:
-Generalization of `UnitDiscriminantRadiusHyp` from polynomials `O_v[T][Y]` to monic
-`v`-integral formal power series `O_v[[T]][Y]`. -/
+/-- The radius hypothesis for monic equations with integral power series coefficients. -/
 def SeriesUnitDiscRadiusHyp : Prop :=
   ∃ C e : ℕ,
     ∀ (K : Type) [Field K] [NumberField K]
@@ -836,9 +828,7 @@ def SeriesUnitDiscRadiusHyp : Prop :=
           v.valuation K (y n) *
             (v.valuation K ((d.factorial : K) ^ (C * (d + ν + 1) ^ e))) ^ n ≤ B
 
-/-- **Single-Cluster Normalized Power-Series Unit-Discriminant Radius Hypothesis**:
-Restricts `SeriesUnitDiscRadiusHyp` to the single-cluster normalized regime where
-`y 0 = 0` and `∀ j < d, v.valuation K (c j 0) < 1` (equivalently `G(0, Y) ≡ Y^d (mod 𝔪_v)`). -/
+/-- The single-cluster case has `y 0 = 0` and special fiber `Y^d` modulo the maximal ideal. -/
 def SingleClusterSeriesRadiusHyp : Prop :=
   ∃ C e : ℕ,
     ∀ (K : Type) [Field K] [NumberField K]
@@ -872,7 +862,7 @@ private lemma pullback_radius_bound_of_prime_over
         (w.valuation L (algebraMap K L r)) ^ n ≤ B_L) :
     ∃ B : WithZero (Multiplicative ℤ),
       ∀ n : ℕ, v.valuation K (y n) * (v.valuation K r) ^ n ≤ B := by
-  -- Step 1: Order reflection `w (algebraMap x) ≤ w (algebraMap z) ↔ v x ≤ v z`.
+  -- Order reflection `w (algebraMap x) ≤ w (algebraMap z) ↔ v x ≤ v z`.
   have hle_iff : ∀ a b : K, b ≠ 0 →
       (w.valuation L (algebraMap K L a) ≤ w.valuation L (algebraMap K L b) ↔
         v.valuation K a ≤ v.valuation K b) := by
@@ -901,7 +891,7 @@ private lemma pullback_radius_bound_of_prime_over
       rw [div_eq_mul_inv] at hwdiv
       have h' := mul_le_mul_of_nonneg_right hwdiv (zero_le : 0 ≤ w.valuation L (algebraMap K L b))
       rwa [mul_assoc, inv_mul_cancel₀ hwb_ne, mul_one, one_mul] at h'
-  -- Step 2: Pick a nonzero `π ∈ v.asIdeal`, so `0 < w (algebraMap π) < 1`, hence `w (π⁻¹ ^ k)` exceeds `B_L`.
+  -- Pick a nonzero `π ∈ v.asIdeal`, so `0 < w (algebraMap π) < 1`, hence `w (π⁻¹ ^ k)` exceeds `B_L`.
   obtain ⟨π₀, hπ₀_mem, hπ₀_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot v.ne_bot
   let π : K := algebraMap (𝓞 K) K π₀
   have hπ_ne : π ≠ 0 := fun h0 => hπ₀_ne (IsFractionRing.injective (𝓞 K) K (by simpa [π] using h0))
@@ -988,9 +978,7 @@ private lemma linProd_coeff_lt_one {L : Type*} [Field L] {Γ₀ : Type*}
         _ = v a := mul_one _
         _ < 1 := ha
 
-/-- **Single-Cluster Normalization Reduction**:
-`SingleClusterSeriesRadiusHyp` implies `SeriesUnitDiscRadiusHyp` for **all** degrees `d ≥ 1`,
-**all** discriminant orders `ν : ℕ`, and **all** finite places `v` (tame and wild). -/
+/-- The single-cluster radius hypothesis implies the general radius hypothesis. -/
 theorem seriesUnitDiscRadiusHyp_of_single_cluster (h : SingleClusterSeriesRadiusHyp) :
     SeriesUnitDiscRadiusHyp := by
   obtain ⟨C, e, hsc⟩ := h
@@ -1000,7 +988,7 @@ theorem seriesUnitDiscRadiusHyp_of_single_cluster (h : SingleClusterSeriesRadius
   induction d using Nat.strong_induction_on generalizing K with
   | h d ih =>
     intro ν c y hd hc_mon hc_val hΔ_ne hΔ_lt hΔ_unit hroot
-    -- Step 1: Pass to the splitting field `L` of `G₀(Y) = G(0, Y)` and extend `v` to `w ∣ v`.
+    -- Pass to the splitting field `L` of `G₀(Y) = G(0, Y)` and extend `v` to `w ∣ v`.
     let G₀ : Polynomial K := (bivTrunc c 1 d).map (Polynomial.evalRingHom 0)
     let L := G₀.SplittingField
     have : FiniteDimensional K L := inferInstance
@@ -1062,7 +1050,7 @@ theorem seriesUnitDiscRadiusHyp_of_single_cluster (h : SingleClusterSeriesRadius
       refine ⟨(Polynomial.mapRingHom (algebraMap K L)) q, ?_⟩
       rw [hq, map_mul, map_pow]
       simp [Polynomial.coe_mapRingHom]
-    -- Step 2: Analyze the roots of `G₀_L = (bivTrunc cL 1 d).map (evalRingHom 0)` over `L`.
+    -- Analyze the roots of `G₀_L = (bivTrunc cL 1 d).map (evalRingHom 0)` over `L`.
     let G₀L : Polynomial L := (bivTrunc cL 1 d).map (Polynomial.evalRingHom 0)
     have hG₀L_eq : G₀L = G₀.map (algebraMap K L) := by
       ext j
@@ -1129,7 +1117,7 @@ theorem seriesUnitDiscRadiusHyp_of_single_cluster (h : SingleClusterSeriesRadius
         change (seqTrunc yL 1).eval 0 = yL 0
         rw [← Polynomial.coeff_zero_eq_eval_zero, seqTrunc_coeff, ite_eq_left (by omega)]
       rwa [hs1] at h1
-    -- Step 3: Partition `R` into the residue cluster `I` of `yL 0` and complement `J`.
+    -- Partition `R` into the residue cluster `I` of `yL 0` and complement `J`.
     classical
     let I : Multiset L := R.filter (fun a => w.valuation L (a - yL 0) < 1)
     let J : Multiset L := R.filter (fun a => ¬ w.valuation L (a - yL 0) < 1)
@@ -1148,7 +1136,7 @@ theorem seriesUnitDiscRadiusHyp_of_single_cluster (h : SingleClusterSeriesRadius
       have hb_le : w.valuation L (b - yL 0) ≤ 1 :=
         le_trans (Valuation.map_sub _ _ _) (max_le (hR_int b hbR) (hR_int (yL 0) hy0_mem))
       exact le_antisymm hb_le (not_lt.mp hb_nlt)
-    -- Step 4: Obtain the uniform radius bound over `L`, then pull back to `K`.
+    -- Obtain the uniform radius bound over `L`, then pull back to `K`.
     have hbound_L : ∃ B_L : WithZero (Multiplicative ℤ),
         ∀ n : ℕ, w.valuation L (yL n) *
           (w.valuation L (((d.factorial : K) ^ (C * (d + ν + 1) ^ e) |> algebraMap K L))) ^ n ≤ B_L := by

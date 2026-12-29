@@ -22,7 +22,7 @@ namespace Smale5
 
 open MvPolynomial Matrix
 
-/-! ### 1. Effective Cramer Kernel Extraction and Integer Basis Extraction -/
+/-! ## Bounded integer kernel vectors by Cramer's rule -/
 
 /-- If a subspace `W ⊊ (Fin m → ℚ)` is proper, there exists a nonzero vector `g : Fin m → ℚ`
 orthogonal to every `w ∈ W`. -/
@@ -117,7 +117,7 @@ private lemma det_ne_zero_of_linearIndependent_cols {m : ℕ}
 
 /-- Effective Cramer kernel extraction avoiding an arbitrary rational linear functional:
 if an `M × n` integer matrix `A` with entries bounded by `H` has a rational kernel vector `v`
-satisfying `dotProduct c v ≠ 0`, then `A` has an **integer** kernel vector `t` with
+satisfying `dotProduct c v ≠ 0`, then `A` has an integer kernel vector `t` with
 `dotProduct c (fun j => (t j : ℚ)) ≠ 0` and `|(t j)| ≤ n! * (max 1 H) ^ n`. -/
 theorem cramer_int_kernel_avoiding_functional {M n : ℕ}
     (A : Matrix (Fin M) (Fin n) ℤ) (H : ℕ)
@@ -360,7 +360,7 @@ theorem cramer_int_kernel_avoiding_functional {M n : ℕ}
 
 /-- Effective integer basis extraction for rational kernels: if an `M × n` integer matrix `A`
 with entries bounded by `H` admits `k` linearly independent rational kernel vectors, then it
-admits `k` linearly independent **integer** kernel vectors with every entry bounded by
+admits `k` linearly independent integer kernel vectors with every entry bounded by
 `n! * (max 1 H) ^ n`. -/
 theorem cramer_int_kernel_basis {M n k : ℕ}
     (A : Matrix (Fin M) (Fin n) ℤ) (H : ℕ)
@@ -484,7 +484,7 @@ theorem cramer_int_kernel_basis {M n k : ℕ}
       exact Fin.lastCases (motive := fun i => (t i j).natAbs ≤ n.factorial * (max 1 H) ^ n)
         (by simpa [t] using ht_last_bound j) (fun i' => by simpa [t] using ht'_bound i' j) i
 
-/-! ### 2. Ternary Composition and `l1Norm3` Height Bounds -/
+/-! ## Composition of ternary forms and coefficient bounds -/
 
 /-- Compose a ternary integer polynomial `ψ(U₀, U₁, U₂)` with three ternary polynomials
 `(P₀, P₁, P₂)`. -/
@@ -657,7 +657,7 @@ theorem maxCoeff3_monomial_pow_le {P₀ P₁ P₂ : IntTernPoly} {k m HP : ℕ}
     _ = ((k + 1) ^ 2 * HP) ^ (e 0 + e 1 + e 2) := by rw [← pow_add, ← pow_add]
     _ = ((k + 1) ^ 2 * HP) ^ m := by rw [hsum]
 
-/-! ### 3. Effective Birational Inverse Map (Lemma 4, Step 3b) -/
+/-! ## An effective birational inverse -/
 
 /-- Coefficient height of `P * X i` is bounded by `maxCoeff3 P`. -/
 private lemma natAbs_coeff_mul_X_le (P : IntTernPoly) (i : Fin 3) (m : Fin 3 →₀ ℕ) :
@@ -667,29 +667,13 @@ private lemma natAbs_coeff_mul_X_le (P : IntTernPoly) (i : Fin 3) (m : Fin 3 →
   rw [hX]
   exact natAbs_coeff_mul_monomial_one_le P (Finsupp.single i 1) m
 
-/-- **Lemma 4, Step 3b (Effective Birational Inverse Map)**:
-Given a homogeneous ternary curve `F` of degree `d` (height `≤ HF`), homogeneous degree-`k`
-forms `(P₀, P₁, P₂)` (height `≤ HP`), and a target degree `m` with `d ≤ k * m + 1` such that
-some rational homogeneous degree-`m` birational inverse `(ψ₀Q, ψ₁Q, ψ₂Q)` with cofactors
-`(R₀Q, R₁Q)` satisfies the cross-multiplication identities modulo `F` and `ψ₂Q(q₀) ≠ 0` at some
-rational point `q₀ : Fin 3 → ℚ`, there exist **integer** homogeneous degree-`m` forms
-`(ψ₀, ψ₁, ψ₂)` and integer homogeneous degree-`(k * m + 1 - d)` cofactors `(R₀, R₁)` with:
-1. Exact identities over `ℤ`:
-   - `compose3 ψ₀ P₀ P₁ P₂ * X 2 - compose3 ψ₂ P₀ P₁ P₂ * X 0 = F * R₀`
-   - `compose3 ψ₁ P₀ P₁ P₂ * X 2 - compose3 ψ₂ P₀ P₁ P₂ * X 1 = F * R₁`
-2. Guaranteed non-vanishing at `q₀`: `MvPolynomial.eval q₀ (ψ₂.map (Int.castRingHom ℚ)) ≠ 0`.
-3. Exact pointwise recovery on `F = 0`:
-   `evalInt3 F x y z = 0 → evalInt3 ψ₀ u v w * z = evalInt3 ψ₂ u v w * x` and
-   `evalInt3 ψ₁ u v w * z = evalInt3 ψ₂ u v w * y` where `(u, v, w) = (P₀, P₁, P₂)(x, y, z)`.
-4. Explicit height bound independent of `q₀`:
-   `maxCoeff3 ψᵢ ≤ N! * (max 1 H_mat) ^ N`, where
-   `N = 3 * (ternMonoms m).card + 2 * (ternMonoms (k * m + 1 - d)).card` and
-   `H_mat = max (((k + 1) ^ 2 * HP) ^ m) HF`. -/
 private lemma evalInt3_X0 (x y z : ℤ) : evalInt3 (MvPolynomial.X 0) x y z = x := by simp [evalInt3]
 private lemma evalInt3_X1 (x y z : ℤ) : evalInt3 (MvPolynomial.X 1) x y z = y := by simp [evalInt3]
 private lemma evalInt3_X2 (x y z : ℤ) : evalInt3 (MvPolynomial.X 2) x y z = z := by simp [evalInt3]
 
 set_option maxHeartbeats 400000 in
+/-- An integer solution of the inverse equations can be chosen with denominator nonzero at `q₀`.
+The coefficient bound is independent of `q₀`. -/
 theorem effective_birational_inverse
     (F P₀ P₁ P₂ : IntTernPoly) (d k m HF HP : ℕ)
     (hF_hom : F.IsHomogeneous d) (hHF : maxCoeff3 F ≤ HF)
@@ -807,7 +791,7 @@ theorem effective_birational_inverse
       let e := (e_ψ ⟨col.1 - 2 * nψ, by omega⟩).1
       q₀ 0 ^ e 0 * q₀ 1 ^ e 1 * q₀ 2 ^ e 2
     else 0
-  -- Helper: evaluate any homogeneous degree-`m` rational polynomial `ψQ` at `q₀` as a sum over `Fin nψ`.
+  -- evaluate any homogeneous degree-`m` rational polynomial `ψQ` at `q₀` as a sum over `Fin nψ`.
   have heval_q₀ : ∀ (ψQ : MvPolynomial (Fin 3) ℚ), ψQ.IsHomogeneous m →
       MvPolynomial.eval q₀ ψQ =
         ∑ idx : Fin nψ, ψQ.coeff (e_ψ idx).1 *
@@ -824,7 +808,7 @@ theorem effective_birational_inverse
     refine Finset.sum_congr rfl fun idx _ => ?_
     rw [MvPolynomial.eval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _),
       Fin.prod_univ_three]
-  -- Helper: expand `aeval ![P₀Q, P₁Q, P₂Q] ψQ` over `Fin nψ`.
+  -- expand `aeval ![P₀Q, P₁Q, P₂Q] ψQ` over `Fin nψ`.
   let P₀Q := P₀.map (Int.castRingHom ℚ)
   let P₁Q := P₁.map (Int.castRingHom ℚ)
   let P₂Q := P₂.map (Int.castRingHom ℚ)
@@ -864,7 +848,7 @@ theorem effective_birational_inverse
       rw [MvPolynomial.C_mul_monomial, mul_one]
     rw [hmon, mul_left_comm]
     simp [FQ, map_mul, MvPolynomial.map_monomial]
-  -- Helper: split any sum over `Fin N` into its 5 blocks (monomorphic in `Type`).
+  -- split any sum over `Fin N` into its 5 blocks (monomorphic in `Type`).
   have hsum_N : ∀ {α : Type} [AddCommMonoid α] (f : Fin N → α),
       ∑ col : Fin N, f col =
         (∑ idx : Fin nψ, f ⟨idx.1, by omega⟩) +
@@ -1087,7 +1071,7 @@ theorem effective_birational_inverse
     MvPolynomial.IsHomogeneous.sum _ _ _ fun idx _ => isHomogeneous_monomial_of_mem_ternMonoms (e_R idx).2 _
   have hR₁_hom : R₁.IsHomogeneous (k * m + 1 - d) :=
     MvPolynomial.IsHomogeneous.sum _ _ _ fun idx _ => isHomogeneous_monomial_of_mem_ternMonoms (e_R idx).2 _
-  -- Helper for extracting coefficients of `∑ idx, monomial (e_ψ idx).1 (f idx)`.
+  -- Extract the coefficients of `∑ idx, monomial (e_ψ idx).1 (f idx)`.
   have hcoeff_sum_ψ : ∀ (f : Fin nψ → ℤ) (e : Fin 3 →₀ ℕ),
       (∑ idx : Fin nψ, MvPolynomial.monomial (e_ψ idx).1 (f idx)).coeff e =
         if h : e ∈ S_ψ then f (e_ψ.symm ⟨e, h⟩) else 0 := by
@@ -1149,7 +1133,7 @@ theorem effective_birational_inverse
       ring
     rw [← hct_eq]
     exact hct_ne
-  -- Helper: expand `compose3 (∑ idx, monomial (e_ψ idx).1 (f idx)) P₀ P₁ P₂`.
+  -- expand `compose3 (∑ idx, monomial (e_ψ idx).1 (f idx)) P₀ P₁ P₂`.
   have hcomp_sum : ∀ (f : Fin nψ → ℤ),
       compose3 (∑ idx : Fin nψ, MvPolynomial.monomial (e_ψ idx).1 (f idx)) P₀ P₁ P₂ =
         ∑ idx : Fin nψ, MvPolynomial.C (f idx) * B_ψ idx := by
@@ -1326,7 +1310,7 @@ theorem effective_birational_inverse
   · exact hmax_sum_ψ _ _ (fun idx => ht_bound ⟨nψ + idx.1, by omega⟩)
   · exact hmax_sum_ψ _ _ (fun idx => ht_bound ⟨2 * nψ + idx.1, by omega⟩)
 
-/-! ### 4. Explicit Polynomial Bit-Size Bound for Effective Birational Inverse -/
+/-! ## Bit length of the inverse forms -/
 
 private lemma factorial_le_pow_self (N : ℕ) : N.factorial ≤ N ^ N := by
   induction N with

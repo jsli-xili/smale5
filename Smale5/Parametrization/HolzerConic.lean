@@ -21,7 +21,7 @@ noncomputable section
 
 namespace Smale5
 
-/-! ### 1. Cassels's Theorem for Ternary Quadratic Forms -/
+/-! ## Cassels's theorem for ternary quadratic forms -/
 
 /-- Coefficient height `max(|a|, |b|, |c|, |d|, |e|, |f|)` of a ternary quadratic form. -/
 def quadFormHeight (a b c d e f : ℤ) : ℕ :=
@@ -452,7 +452,7 @@ private lemma cassels_descent_first (a b c d e f : ℤ) (x : ℤ × ℤ × ℤ)
       omega
     exact ⟨z, hz_ne, hz_zero, hz_lt⟩
 
-/-- **Cassels's Theorem (1955) / Poulakis Lemma 3.5**:
+/-- Cassels's Theorem (1955) / Poulakis Lemma 3.5:
 If an integral ternary quadratic form `G(X, Y, Z) = a X² + b X Y + c Y² + d X Z + e Y Z + f Z²`
 has any nontrivial integer zero, then it has a nontrivial integer zero `P` with
 `max(|P.1|, |P.2.1|, |P.2.2|) ≤ (5 * quadFormHeight a b c d e f + 1) ^ 2`. -/
@@ -553,7 +553,7 @@ theorem cassels_ternaryQuad_small_zero (a b c d e f : ℤ)
           exact ih (tripleSup x'') (by rw [hx''_sup, ← hsup, ← hq_sup]; exact hx'_lt)
             a b c d e f x'' rfl hx''_ne hx''_zero
 
-/-! ### 2. Lemma 4 for Degree-1 Lines -/
+/-! ## Lemma 4 for lines -/
 
 lemma evalInt_of_totalDegree_le_one {g : IntBivPoly} (hg : g.totalDegree ≤ 1) (x y : ℤ) :
     evalInt g x y = coeffIJ g 0 0 + coeffIJ g 1 0 * x + coeffIJ g 0 1 * y := by
@@ -587,10 +587,9 @@ lemma evalInt_of_totalDegree_le_one {g : IntBivPoly} (hg : g.totalDegree ≤ 1) 
   · intro e _ he
     rw [MvPolynomial.notMem_support_iff.mp he, zero_mul]
 
-/-- **Lemma 4 for Degree-1 Lines**:
-Every `g ∈ ℤ[X, Y]` of total degree `1` with `1 ≤ deg_X g`, `1 ≤ deg_Y g`, and an integer zero
+/-- Every `g ∈ ℤ[X, Y]` of total degree `1` with `1 ≤ deg_X g`, `1 ≤ deg_Y g`, and an integer zero
 admits a `CanonicalParam g` (of type `singleLinear`, degree `m = 1`, `C = V`) whose bit-size is
-linear in `maxCoeff2 g` and whose coprime integer image covers **every** integer zero of `g`. -/
+linear in `maxCoeff2 g` and whose coprime integer image covers every integer zero of `g`. -/
 theorem canonicalParam_of_line (g : IntBivPoly)
     (hdeg : g.totalDegree ≤ 1)
     (hx_deg : 1 ≤ g.degreeOf 0) (hy_deg : 1 ≤ g.degreeOf 1)

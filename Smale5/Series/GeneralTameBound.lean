@@ -75,10 +75,7 @@ lemma val_seriesDerivEval_zero_sub_lt_one (v : Valuation K Γ₀)
   have hpow_j := hpow j
   exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right (hP₀_coeff j) zero_le) (by simpa using hpow_j)
 
-/-- **General-Degree Hensel Simple-Root Integrality**:
-For any degree `d ≥ 1`, any `v`-integral series `c`, and any formal root `y` of `c`:
-if `v (y 0) ≤ 1` and `v (seriesDerivEval c y d 0) = 1`, then `∀ n, v (y n) ≤ 1`.
-Holds unconditionally for all `d`, all `ν`, and all places (including wild primes `p ∣ d!`). -/
+/-- A simple root modulo the maximal ideal lifts to a coefficientwise integral formal root. -/
 theorem hensel_simple_root_integral (v : Valuation K Γ₀)
     {c : ℕ → ℕ → K} {d : ℕ} {y : ℕ → K}
     (hc_val : ∀ j k, v (c j k) ≤ 1)
@@ -232,10 +229,8 @@ theorem general_radius_bound_of_simple_mod_m_root (v : Valuation K Γ₀)
   have hint := hensel_simple_root_integral v hc_val hroot hsimple
   exact ⟨1, fun n => mul_le_one' (hint n) (pow_le_one' hr n)⟩
 
-/-- **General-Degree Balanced Blowup Descent**:
-Wraps `seriesBlowupY_unitDisc` for arbitrary `d ≥ 1`, `a ≥ 1`, transferring both exact
-`v`-integrality and arbitrary `r ≤ 1` radius bounds from `y₁ = fun n => y (n + a)` back
-to `y` while strictly decreasing `ν` to `ν - d * (d - 1) * a`. -/
+/-- A balanced blowup reduces the discriminant order by `d * (d - 1) * a`. Integrality of the
+shifted root implies integrality of the original root. -/
 theorem general_deg_d_balanced_blowup_descent (v : Valuation K Γ₀)
     {d a ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
     (hd : 1 ≤ d)
@@ -276,9 +271,7 @@ theorem general_deg_d_balanced_blowup_descent (v : Valuation K Γ₀)
     radius_bound_of_seriesBlowupY v hr hy_van (fun _ => rfl) hz
   exact ⟨hle, hmon₁, hval₁, hΔ₁_ul, hΔ₁_val, hy_van, hroot₁, hint, hrad⟩
 
-/-- **Blowup + Simple Mod-`𝔪_v` Root Integrality**:
-if blowing up `Y = T^a Z` lands at a simple mod-`𝔪_v` root `z 0` of the blown-up
-polynomial, then `y` is unconditionally `v`-integral. -/
+/-- If the blowup `Y = T^a Z` gives a simple residue root, the original branch is integral. -/
 theorem general_simple_mod_m_root_of_blowup (v : Valuation K Γ₀)
     {d a ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
     (hd : 1 ≤ d)

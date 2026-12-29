@@ -24,9 +24,9 @@ namespace Smale5
 
 private abbrev QbarSing := AlgebraicClosure ℚ
 
-/-! ### 1. Exact Product Discriminant Formula Over Any Commutative Ring -/
+/-! ## The discriminant of a product -/
 
-/-- Helper: adjust the second degree parameter of `resultant f g m _` for monic `f`. -/
+/-- Adjust the second degree parameter of `resultant f g m _` for monic `f`. -/
 private lemma resultant_monic_right_deg {R : Type*} [CommRing R] {f g : R[X]} {m n₁ n₂ : ℕ}
     (hf : f.Monic) (hfm : f.natDegree = m) (h1 : g.natDegree ≤ n₁) (h2 : n₁ ≤ n₂) :
     f.resultant g m n₂ = f.resultant g m n₁ := by
@@ -35,8 +35,7 @@ private lemma resultant_monic_right_deg {R : Type*} [CommRing R] {f g : R[X]} {m
   have hfc : f.coeff m = 1 := by rw [← hfm]; exact hf.leadingCoeff
   rw [hfc, one_pow, one_mul]
 
-/-- **Exact Product Discriminant Formula**:
-For any monic polynomials `F, H : R[X]` over a commutative ring `R` of degrees `m` and `n`
+/-- For any monic polynomials `F, H : R[X]` over a commutative ring `R` of degrees `m` and `n`
 with `1 ≤ m`,
 `Res(F * H, (F * H)', m + n, m + n - 1) = (-1)^(m * n) * Res(F, F', m, m - 1) * Res(H, H', n, n - 1) * Res(F, H, m, n)^2`. -/
 theorem resultant_mul_deriv {R : Type*} [CommRing R] {F H : R[X]} {m n : ℕ}
@@ -92,10 +91,9 @@ theorem resultant_mul_deriv {R : Type*} [CommRing R] {F H : R[X]} {m n : ℕ}
     rw [h1, h2]
     ring
 
-/-! ### 2. Triple-Root Singularity Obstruction (`X^3 ∣ Δ`) for All `d ≥ 3` -/
+/-! ## A singular triple root forces `X^3 ∣ Δ` -/
 
-/-- **Triple-Root Singularity Obstruction**:
-For any `d ≥ 3` and `G : Polynomial (Polynomial K)` with `G.natDegree ≤ d`,
+/-- For any `d ≥ 3` and `G : Polynomial (Polynomial K)` with `G.natDegree ≤ d`,
 `X^2 ∣ G.coeff 0`, `X ∣ G.coeff 1`, and `X ∣ G.coeff 2`, we have
 `X^3 ∣ G.resultant G.derivative d (d - 1)`. -/
 theorem X_cube_dvd_resultant_of_triple {K : Type*} [Field K]
@@ -220,7 +218,7 @@ theorem X_cube_dvd_resultant_of_triple {K : Type*} [Field K]
     rw [h3]
     exact dvd_mul_of_dvd_left (mul_dvd_mul hr0_dvd2 hr1_dvd) _
 
-/-! ### 3. Exact `coeff 2` Formula for Double Roots at `T = 0` (All `d ≥ 2`) -/
+/-! ## The second discriminant coefficient at a double root -/
 
 /-- Congruence of discriminant resultants mod `X^M` when two bivariate polynomials agree mod `X^M`. -/
 lemma resultant_congr_mod_X_pow {K : Type*} [Field K] {G₁ G₂ : Polynomial (Polynomial K)}
@@ -299,8 +297,7 @@ lemma resultant_monic_quadratic_deriv {R : Type*} [CommRing R] (b c : R) :
   rw [Matrix.det_fin_three, hM00, hM01, hM02, hM10, hM11, hM12, hM20, hM21, hM22]
   ring
 
-/-- **Exact `T^2`-Coefficient Formula for Double Roots at `T = 0` (All `d ≥ 2`)**:
-Let `G ∈ K[T][Y]` be monic of degree `d ≥ 2` with `X^2 ∣ G.coeff 0`, `X ∣ G.coeff 1`, and
+/-- Let `G ∈ K[T][Y]` be monic of degree `d ≥ 2` with `X^2 ∣ G.coeff 0`, `X ∣ G.coeff 1`, and
 `b₂ = (G.coeff 2).coeff 0 ≠ 0`. Write `Q₀(Y) = ∑_{j=0}^{d-2} ((G.coeff (j+2)).coeff 0) Y^j`.
 Then:
 `(G.resultant G.derivative d (d - 1)).coeff 2 = -(b₂ ^ 2 * ((G.coeff 1).coeff 1 ^ 2 - 4 * b₂ * (G.coeff 0).coeff 2) * Q₀.resultant Q₀.derivative (d - 2) (d - 3))`. -/
@@ -769,13 +766,13 @@ theorem resultant_coeff_two_of_double_root {K : Type*} [Field K]
     · exfalso; exact hne (Prod.ext rfl (by omega))
   · intro hnot; exact False.elim (hnot (Finset.mem_antidiagonal.mpr (add_zero 2)))
 
-/-! ### 4. `ν = 2` Singular-Root Valuation Bound (All `d ≥ 2`, All `n : ℕ`) -/
+/-! ## Singular branches when `ν = 2` -/
 
 section NuTwoSingular
 
 variable {K Γ₀ : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation K Γ₀)
 
-/-- Helper: if `b₂ * x^2 + b₁ * x + b₀ = 0` with `v b₂, v b₁, v b₀ ≤ 1`, then `v (b₂ * x) ≤ 1`. -/
+/-- If `b₂ * x^2 + b₁ * x + b₀ = 0` with `v b₂, v b₁, v b₀ ≤ 1`, then `v (b₂ * x) ≤ 1`. -/
 private lemma val_mul_le_one_of_quad {b₂ b₁ b₀ x : K}
     (hb2 : v b₂ ≤ 1) (hb1 : v b₁ ≤ 1) (hb0 : v b₀ ≤ 1)
     (heq : b₂ * x ^ 2 + b₁ * x + b₀ = 0) :
@@ -848,7 +845,7 @@ private lemma val_univariate_resultant_le_one {P Q : Polynomial K} {m n : ℕ}
   rw [← hres]
   exact (P₀.resultant Q₀ m n).2
 
-/-- Helper: `ν = 2` singular-root local bound when `y 0 = 0`. -/
+/-- `ν = 2` singular-root local bound when `y 0 = 0`. -/
 private theorem local_nu_two_singular_bound_zero {d : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hd : 2 ≤ d) (hmon : G.Monic) (hdeg : G.natDegree = d)
     (hG : ∀ j k, v ((G.coeff j).coeff k) ≤ 1)
@@ -1102,8 +1099,7 @@ private theorem local_nu_two_singular_bound_zero {d : ℕ} {G : Polynomial (Poly
             (mul_le_mul_of_nonneg_right (pow_le_pow_left' hvδ₂_le_c1 _) zero_le)
       _ ≤ 1 := hmul_b2
 
-/-- **`ν = 2` Singular-Root Local Bound (All `d ≥ 2`, All `n : ℕ`)**:
-For any monic `G ∈ O_v[T][Y]` of degree `d ≥ 2` with `δ₂ = (Res_Y(G, G', d, d-1)).coeff 2 ≠ 0`
+/-- For any monic `G ∈ O_v[T][Y]` of degree `d ≥ 2` with `δ₂ = (Res_Y(G, G', d, d-1)).coeff 2 ≠ 0`
 and any formal root `y : ℕ → K` with `G'(0, y 0) = 0`:
 1. `v (y 0) ≤ 1`,
 2. `v (δ₂ * y 1) ≤ 1`,
@@ -1216,10 +1212,9 @@ theorem local_nu_two_singular_bound {d : ℕ} {G : Polynomial (Polynomial K)} {y
 
 end NuTwoSingular
 
-/-! ### 5. Global Corollary: `ν = 2` Singular Case of `MonicInitialPrefixHyp` (All `d ≥ 2`) -/
+/-! ## Initial coefficients in the singular case `ν = 2` -/
 
-/-- **`ν = 2` Singular-Root Global Prefix Bound (All `d ≥ 2`)**:
-For any monic `Gt ∈ O[T][Y]` of degree `d ≥ 2` whose discriminant resultant `Δ` has
+/-- For any monic `Gt ∈ O[T][Y]` of degree `d ≥ 2` whose discriminant resultant `Δ` has
 `Δ.coeff 2 ≠ 0` with `D_R / Δ.coeff 2 ∈ O`, and any formal root `yt` with `Gt'(0, yt 0) = 0`,
 the integer `D_μ = D_R ^ (d + 1)` clears the denominators of `yt 0, yt 1, yt 2`
 (`∀ n ≤ 2, IsIntegral ℤ ((D_R ^ (d + 1) : QbarSing) * yt n)`). -/

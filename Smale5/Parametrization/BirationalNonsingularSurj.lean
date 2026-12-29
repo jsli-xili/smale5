@@ -18,7 +18,7 @@ open scoped Classical
 private abbrev QbarS : Type := AlgebraicNumbers
 private abbrev QbarFunS : Type := RatFunc QbarS
 
-/-! ### 1. Truncated Taylor Expansion Modulo `X ^ n` in `ℚ̄[X]` -/
+/-! ## Truncated Taylor expansion modulo `X^n` -/
 
 /-- Evaluate a bivariate polynomial `P ∈ ℚ̄[X, Y]` at `(u, v) ∈ ℚ̄[T]²`. -/
 noncomputable def evalPoly2 (P : MvPolynomial (Fin 2) QbarS)
@@ -285,7 +285,7 @@ theorem taylor_poly_unique (P : MvPolynomial (Fin 2) QbarS) (x₀ y₀ : QbarS)
     exact (Polynomial.irreducible_X.coprime_iff_not_dvd).mpr hndvd
   exact hcop.dvd_of_dvd_mul_right hsub_dvd
 
-/-! ### 2. Rational Parameter Recovery and `Y`-Elimination Over `ℚ̄[X]` -/
+/-! ## Recovering the parameter by elimination -/
 
 /-- If `adjoin ℚ̄ {x, y} = ⊤` in `RatFunc ℚ̄`, then `X = R₁(x, y) / R₂(x, y)` for some
 bivariate polynomials `R₁, R₂ ∈ ℚ̄[X, Y]` with `R₂(x, y) ≠ 0`. -/
@@ -519,7 +519,7 @@ theorem exists_elim_Y_of_not_dvd {g : IntBivPoly}
   simp only [map_add, map_mul, bivEquivY.apply_symm_apply, bivEquivY_aeval_X0]
   exact hbezout_Y
 
-/-! ### 3. Order, Homogeneity, and Simple-Root Rationality Lemmas -/
+/-! ## Orders of vanishing, homogeneity and rationality of simple roots -/
 
 private lemma evalQbar_homog_scale {F : IntBivPoly} {N : ℕ} (hF : F.IsHomogeneous N)
     (c u v : QbarS) :
@@ -699,7 +699,7 @@ lemma exists_rat_of_unique_simple_root {h : ℚ[X]} (hh_ne : h ≠ 0) {α : Qbar
   field_simp [hc1Q_ne]
   linear_combination -hroot
 
-/-! ### 4. Denominator-Clearing Congruences Modulo `X ^ n` -/
+/-! ## Clearing denominators modulo `X^n` -/
 
 /-- Homogenized evaluation of `P ∈ ℚ̄[X, Y]` of total degree `≤ M` at `(u, v, w) ∈ ℚ̄[T]³`. -/
 private noncomputable def evalHomPoly (P : MvPolynomial (Fin 2) QbarS) (M : ℕ)
@@ -910,7 +910,7 @@ private lemma Xt_rel_mod_of_ratFunc_eq
     exact (Polynomial.irreducible_X.coprime_iff_not_dvd).mpr hnd
   exact hcop_cs.dvd_of_dvd_mul_left hcomb
 
-/-! ### 5. Full Nonsingular Integer-Point Surjectivity of Base-Point-Free Birational Parametrizations -/
+/-! ## Lifting nonsingular integer points along a birational parametrization -/
 
 /-- Auxiliary identity: for any homogeneous `F ∈ ℤ[u, v]` of degree `N` and `R₁, R₂ ∈ ℚ̄[X, Y]`
 with `t · R₂(x, y) = R₁(x, y)` in `RatFunc ℚ̄`, evaluating `F(R₁, R₂)` at `(x, y)` equals
@@ -1011,7 +1011,7 @@ private theorem birational_basepointFree_surj_on_nonsingular_dY
         evalQbar (MvPolynomial.pderiv 1 g) x₀Q y₀Q := rfl
     rw [h1, evalQbar_intCast]
     exact Int.cast_ne_zero.mpr hdY
-  -- Step 1: Express `t = R₁(x, y) / R₂(x, y)` with `R₂(x, y) ≠ 0`, hence `toAlgClosure g ∤ R₂`.
+  -- Express `t = R₁(x, y) / R₂(x, y)` with `R₂(x, y) ≠ 0`, hence `toAlgClosure g ∤ R₂`.
   obtain ⟨R₁, R₂, hR₂_ne, hXt⟩ := exists_ratFunc_X_eq_div_mvPoly hbirat
   have hndvd : ¬ (toAlgClosure g ∣ R₂) := by
     intro hdvd
@@ -1020,7 +1020,7 @@ private theorem birational_basepointFree_surj_on_nonsingular_dY
       Ideal.mem_span_singleton.mpr hdvd
     rw [← hker] at hmem
     exact hmem
-  -- Step 2: Eliminate `Y` to get `U * g + V * R₂ = D(X₀)` with `D ≠ 0`.
+  -- Eliminate `Y` to get `U * g + V * R₂ = D(X₀)` with `D ≠ 0`.
   obtain ⟨U, V, D, hD_ne, hbez⟩ := exists_elim_Y_of_not_dvd hg hdegY hndvd
   let k : ℕ := D.rootMultiplicity x₀Q
   have hD_shift_ndvd : ¬ (Polynomial.X ^ (k + 1) ∣ D.comp (Polynomial.C x₀Q + Polynomial.X)) := by
@@ -1139,7 +1139,7 @@ private theorem birational_basepointFree_surj_on_nonsingular_dY
       (MvPolynomial.eval₂ (Int.castRingHom (MvPolynomial (Fin 2) QbarS)) ![R₁, R₂] F) = _
     rw [MvPolynomial.hom_eval₂, hhom]
     congr 1; ext i; fin_cases i <;> rfl
-  -- Step 3: Case split on whether `r₁_base` has a nonzero coefficient below `m₂`.
+  -- Case split on whether `r₁_base` has a nonzero coefficient below `m₂`.
   let r₁_base := evalPoly2 R₁ (Polynomial.C x₀Q + Polynomial.X) (Polynomial.C y₀Q + S_base)
   let r₂_base := evalPoly2 R₂ (Polynomial.C x₀Q + Polynomial.X) (Polynomial.C y₀Q + S_base)
   by_cases hr₁_lt : ∃ m < m₂, r₁_base.coeff m ≠ 0
@@ -1744,9 +1744,8 @@ private lemma pderiv_one_swapIntBiv (g : IntBivPoly) :
         MvPolynomial.rename_X, h10, ihp]
       simp
 
-/-- **Full Nonsingular Integer-Point Surjectivity of Base-Point-Free Birational Parametrizations**:
-Every base-point-free birational homogeneous parametrization `(A, B, C)` of degree `N ≥ 1` of an
-absolutely irreducible curve `g ∈ ℤ[X, Y]` (`1 ≤ deg_X g`, `1 ≤ deg_Y g`) attains **every**
+/-- Every base-point-free birational homogeneous parametrization `(A, B, C)` of degree `N ≥ 1` of an
+absolutely irreducible curve `g ∈ ℤ[X, Y]` (`1 ≤ deg_X g`, `1 ≤ deg_Y g`) attains every
 nonsingular integer zero `(x₀, y₀)` of `g` at a coprime integer pair `(u, v)`. -/
 theorem birational_basepointFree_surj_on_nonsingular
     {g A B C : IntBivPoly} {N : ℕ}
@@ -1835,12 +1834,10 @@ theorem birational_basepointFree_surj_on_nonsingular
   · exact birational_basepointFree_surj_on_nonsingular_dY hg hdegX hdegY hN hA hB hC hC_dehomog
       hcop hon hbirat hg0 hdY
 
-/-! ### 6. Upgraded Parametrization with Full Nonsingular Integer-Point Surjectivity -/
+/-! ## Surjectivity after normalization -/
 
-/-- **Arbitrary-Degree Birational Parametrization → Full-Surjective `CanonicalParam g`**:
-Upgrades `canonicalParam_of_birational_param` (`Smale5.Parametrization.NonhyperbolicArbDeg`) so that the produced
-`CanonicalParam g` is unconditionally surjective via coprime `(u, v)` onto **every** nonsingular
-integer zero of `g`, with explicit polynomial bit-size bound. -/
+/-- A bounded birational parametrization gives coprime parameter pairs for every nonsingular
+integer point. -/
 theorem canonicalParam_of_birational_param_full
     {g A B C : IntBivPoly} {d N H : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -1913,10 +1910,8 @@ theorem canonicalParam_of_birational_param_full
   · rw [hAp, hA'uv, Int.mul_ediv_cancel _ hC'uv]
   · rw [hBp, hB'uv, Int.mul_ediv_cancel _ hC'uv]
 
-/-- **Adjoint-Conic Pullback → Full-Surjective `CanonicalParam g`**:
-Upgrades `canonicalParam_of_adjoint_conic_pullback` (`Smale5.Parametrization.ConicProjectionBirat`) to cover
-**every** nonsingular integer zero `(x, y)` of `g` via coprime `(u', v')`, eliminating all
-exceptional-point hypotheses (`B_Q(p, q) ≠ 0`, `ψ₂(q) ≠ 0`). -/
+/-- Every nonsingular integer point lifts to a coprime pair on the pullback from the adjoint
+conic. -/
 theorem canonicalParam_of_adjoint_conic_pullback_full
     {g : IntBivPoly} {d k m H : ℕ}
     {a b c d' e f : ℤ} {p : ℤ × ℤ × ℤ}

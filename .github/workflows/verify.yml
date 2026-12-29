@@ -45,7 +45,7 @@ jobs:
             echo "[Smale’s fifth problem]($url/Smale5/MainTheorems.lean#L58) · [NP formulation]($url/Smale5/MainTheorems.lean#L68) · [Axiom audit]($url/CoreAudit.lean)"
             echo
             echo '```text'
-            grep -E "^'(Smale5\.(main|smale_fifth|feasibility_np|machines)|EffectiveMordellSharpProofB\.theoremProved)' " Verification/LocalLogs/*/axioms.log
+            grep -E "^'(Smale5\.(paper|smale_fifth|feasibility_np|machines|lemma4)|EffectiveMordellSharpProofB\.theoremProved)' " Verification/LocalLogs/*/axioms.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Save verification logs

@@ -6,9 +6,10 @@ import Smale5.Rational.Shear
 import Smale5.Rational.FullY
 import Smale5.Paper.OneCoordinate
 
-/-! # From the branch estimate to the full rational-point Lemma 4
-The shear and its inverse are defined over ℚ. This argument uses neither
-an integral point on the source curve nor a bound for the given rational point.
+/-! # Lemma 4 in degree at least three
+
+The shear and its inverse are defined over ℚ. The bounds are uniform in the nonsingular
+rational point.
 -/
 set_option autoImplicit false
 noncomputable section

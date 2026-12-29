@@ -4,12 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Smale5.Series.ResultantPrecision
 
-/-!
-# An all-degree finite polynomial target for the tame argument
+/-! # Finite truncations of split corners
 
-A cut may be taken beyond any prescribed initial block. It preserves
-the exact order of the resultant and strict dominance even above the cut.
-The finite target has no hypotheses on a formal root.
+Truncation beyond any prescribed initial block preserves the order of the resultant and the
+strict dominance of its leading coefficient.
 -/
 set_option autoImplicit false
 noncomputable section
@@ -29,7 +27,8 @@ structure FiniteSplitCorner {K Γ : Type*} [Field K] [LinearOrderedCommGroupWith
   bottom : ∃ j < d, v ((G.coeff j).coeff 0) = 1
   strict : StrictUnitLeading v (res G d).coeff ν
 
-/-- Sufficient finite target. This definition makes no assertion of its truth. -/
+/-- `FiniteSplitExclusion d` rules out `FiniteSplitCorner` at places where `d!` is a unit. The
+theorem `finiteSplitExclusion_all` establishes this for `d ≥ 2`. -/
 def FiniteSplitExclusion (d : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (w : HeightOneSpectrum (𝓞 K)),
     w.valuation K (d.factorial : K) = 1 →

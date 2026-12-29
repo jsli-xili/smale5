@@ -29,10 +29,8 @@ private lemma val_two_three_of_six_c {v : Valuation K Γ₀} (hv6 : v (6 : K) = 
   · by_contra hlt; push Not at hlt
     exact ne_of_lt (lt_of_le_of_lt (by simpa using mul_le_mul_of_nonneg_right hv2_le zero_le) hlt) hmul
 
-/-- **Exact Rational Double-Root Identity for Tame Balanced-Cancellation Cubics**:
-when `v(6) = 1`, `v(p₀) = 1`, `v(q₀) = 1`, and `v(4 * p₀^3 + 27 * q₀^2) < 1`,
-`α := -(3 * q₀) / (2 * p₀) ∈ K` is a `v`-unit double root mod `𝔪_v`, and `-2 * α` is a
-simple `v`-unit root mod `𝔪_v` — with no field extension needed. -/
+/-- Suppose `v(6) = v(p₀) = v(q₀) = 1` and `v(4 * p₀^3 + 27 * q₀^2) < 1`. Modulo `𝔪_v`, the
+cubic has a double root `α = -(3 * q₀) / (2 * p₀)` and a simple root `-2 * α`, both units. -/
 theorem tame_cubic_double_root_unit
     (v : Valuation K Γ₀) {p₀ q₀ : K}
     (hv6 : v (6 : K) = 1)
@@ -92,12 +90,10 @@ theorem tame_cubic_double_root_unit
     rw [v.map_add_eq_of_lt_right (by rwa [hv9]), hv9]
   exact ⟨hvα, hderiv_lt, hval_lt, h3α, hsimple_val_lt, hsimple_deriv_val⟩
 
-/-- **Balanced-Cancellation Shift Theorem**:
-shifting a monic `v`-integral depressed cubic with `v(p 0) = 1`, `v(q 0) = 1`, and
-`v(4 (p 0)^3 + 27 (q 0)^2) < 1` by the constant series `α = -(3 * q 0) / (2 * p 0)`
-produces a monic `v`-integral cubic `W^3 + b₂(T) W^2 + b₁(T) W + b₀(T)` with exact same
-`seriesDiscCoeff` and `IsUnitLeading` order `ν`, `v(b₂ 0) = 1`, `v(b₁ 0) < 1`, `v(b₀ 0) < 1`,
-and exact `v`-integrality / `r ≤ 1` radius-bound transfer. -/
+/-- Translating a tame depressed cubic by `α = -(3 * q₀) / (2 * p₀)` at a double residue root
+preserves the discriminant series. In the shifted cubic `W³ + b₂ W² + b₁ W + b₀`, only `b₂`
+among the lower coefficients has unit constant term. Integrality and radius bounds for
+`r ≤ 1` transfer back to the original root. -/
 theorem tame_cubic_balanced_cancel_shift
     (v : Valuation K Γ₀)
     {ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
@@ -206,9 +202,7 @@ theorem tame_cubic_balanced_cancel_shift
   exact ⟨hvα, hmon₁, hval₁, hdisc_eq, hΔ₁_ul,
     by rwa [hc₁_2], by rwa [hc₁_1], by rwa [hc₁_0], hroot₁, hint.mp, hrad'⟩
 
-/-- **Balanced-Cancellation Simple-Root Branch Integrality**:
-if `y 0` is congruent modulo `𝔪_v` to the simple root `-2 * α`, then `y` is
-unconditionally `v`-integral (for all `ν`, without needing `v(Δ_ν) = 1`). -/
+/-- The branch reducing to the simple root `-2 * α` is integral. -/
 theorem tame_cubic_balanced_cancel_simple_root_integral
     (v : Valuation K Γ₀)
     {c : ℕ → ℕ → K} {y : ℕ → K}
@@ -261,10 +255,8 @@ theorem tame_cubic_balanced_cancel_simple_root_integral
     rw [heq, add_comm, v.map_add_eq_of_lt_right (by rwa [hsimple_deriv]), hsimple_deriv]
   exact hensel_simple_root_integral v hc_val hroot ⟨hy0_int, hderiv_unit⟩
 
-/-- **Balanced-Cancellation Root Dichotomy**:
-for any `v`-integral root `y` of a tame balanced-cancellation depressed cubic,
-either `y 0 ≡ -2 * α (mod 𝔪_v)` (in which case `y` is unconditionally `v`-integral)
-or `y 0 ≡ α (mod 𝔪_v)` (in which case `y - α` lies in the unit-`b₂(0)` double-root branch). -/
+/-- The balanced cancellation case separates into the simple branch at `-2 * α` and the double
+branch at `α`. -/
 theorem tame_cubic_balanced_cancel_dichotomy
     (v : Valuation K Γ₀)
     {c : ℕ → ℕ → K} {y : ℕ → K}

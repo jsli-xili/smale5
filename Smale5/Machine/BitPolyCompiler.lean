@@ -3,8 +3,6 @@ Copyright (c) 2026 Jiashuo Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiashuo Li
 -/
--- Based on MMN/BitPolyCompiler.lean from Jiashuo Li’s matching-mimicking-networks (Apache 2.0).
-
 import Smale5.Machine.BitStackMachine
 import Mathlib.Tactic.DeriveFintype
 
@@ -444,7 +442,7 @@ theorem CleanPolyTM.comp {f g : List Bool → List Bool}
     rw [hc4out .tmp (fun _ h => by cases h)]
     exact hS3_nonright .tmp (fun _ h => by cases h)
 
-/-! ## Tuple encoding and Cobham soundness interface -/
+/-! ## Tuple encoding for bitstring functions -/
 
 /-- Pack a fixed-arity tuple of bitstrings into a single bitstring via `packPair`. -/
 def packTuple : ∀ {m : ℕ}, (Fin m → List Bool) → List Bool

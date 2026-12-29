@@ -114,18 +114,18 @@ private lemma adjoin_singleton_eq_div_local {u : QbarFunP} (hu : Transcendental 
     exact ⟨Polynomial.X, 1, one_ne_zero, by simp⟩
   exact hle z.2
 
-/-! ### 1. Both Coordinates Are Transcendental on an Absolutely Irreducible Curve -/
+/-! ## Transcendence of both coordinates when both variables occur -/
 
 /-- On an absolutely irreducible curve `g` with `1 ≤ deg_X g` and `1 ≤ deg_Y g`, if
 `(x, y)` in `RatFunc ℚ̄` satisfies `g(x, y) = 0` and at least one of `x, y` is transcendental
-over `ℚ̄`, then **both** `x` and `y` are transcendental over `ℚ̄`. -/
+over `ℚ̄`, then both `x` and `y` are transcendental over `ℚ̄`. -/
 theorem transcendental_both_of_isAbsIrreducible
     {g : IntBivPoly} (hg : IsAbsIrreducible g)
     (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
     {x y : QbarFunP} (htrans : Transcendental QbarP x ∨ Transcendental QbarP y)
     (hon : MvPolynomial.aeval ![x, y] (toAlgClosure g) = 0) :
     Transcendental QbarP x ∧ Transcendental QbarP y := by
-  -- Helper: if `x` is algebraic over `ℚ̄` (which is algebraically closed), then `x ∈ ℚ̄`,
+  -- If `x` is algebraic over `ℚ̄` (which is algebraically closed), then `x ∈ ℚ̄`,
   -- forcing `(X - c) ∣ toAlgClosure g`, impossible since `g` is abs. irreducible with `deg_Y ≥ 1`.
   have hnot_alg_first : ∀ {g' : IntBivPoly} {u v : QbarFunP},
       IsAbsIrreducible g' → 1 ≤ g'.degreeOf 1 → Transcendental QbarP v →
@@ -270,7 +270,7 @@ theorem transcendental_both_of_isAbsIrreducible
     exact hnot_alg_first hg' hdegY' hx hon'
   · exact ⟨hnot_alg_first hg hdegY hy hon, hy⟩
 
-/-! ### 2. Coprime Polynomial Representation and Degree Bound via Linear Independence -/
+/-! ## Coprime polynomial coordinates and the degree bound -/
 
 /-- Any rational function `u : RatFunc ℚ̄` admits a coprime polynomial representation
 `u = algebraMap p / algebraMap q` with `q ≠ 0` and `IsCoprime p q`. -/
@@ -305,8 +305,7 @@ theorem exists_coprime_rep_ratFunc (u : QbarFunP) :
     (map_ne_zero_iff _ (RatFunc.algebraMap_injective QbarP)).mpr hg_ne
   rw [mul_div_mul_left _ _ hg_rf]
 
-/-- **Lower Bound on Field Extension Degree**:
-If `u = p / q ∈ RatFunc ℚ̄` with `q ≠ 0`, `IsCoprime p q`, and `Transcendental ℚ̄ u`, then
+/-- If `u = p / q ∈ RatFunc ℚ̄` with `q ≠ 0`, `IsCoprime p q`, and `Transcendental ℚ̄ u`, then
 `{1, X, ..., X^(M-1)}` (where `M = max p.natDegree q.natDegree`) is linearly independent over
 the intermediate field `ℚ̄(u)`. Consequently `max p.natDegree q.natDegree ≤ finrank ℚ̄(u) (RatFunc ℚ̄)`. -/
 theorem max_natDegree_le_finrank_of_isCoprime
@@ -567,8 +566,7 @@ theorem max_natDegree_le_finrank_of_isCoprime
       omega
   simpa using hli.fintype_card_le_finrank
 
-/-- **Upper Bound on Field Extension Degree**:
-If `g(x, y) = 0` with `1 ≤ g.degreeOf 1`, `Transcendental ℚ̄ x`, and `adjoin ℚ̄ {x, y} = ⊤`,
+/-- If `g(x, y) = 0` with `1 ≤ g.degreeOf 1`, `Transcendental ℚ̄ x`, and `adjoin ℚ̄ {x, y} = ⊤`,
 then `Module.finrank ℚ̄(x) (RatFunc ℚ̄) ≤ g.degreeOf 1`. -/
 theorem finrank_le_degreeOf_one_of_adjoin_eq_top
     {g : IntBivPoly} (hdegY : 1 ≤ g.degreeOf 1)
@@ -698,8 +696,7 @@ theorem finrank_le_degreeOf_one_of_adjoin_eq_top
   rw [heq_rank, hfin]
   exact hmin_le
 
-/-- **Coprime Polynomial Parametrization of Degree `≤ 2 * d`**:
-Every nonhyperbolic absolutely irreducible curve `g` (`1 ≤ deg_X g`, `1 ≤ deg_Y g`, `d = g.totalDegree`)
+/-- Every nonhyperbolic absolutely irreducible curve `g` (`1 ≤ deg_X g`, `1 ≤ deg_Y g`, `d = g.totalDegree`)
 admits coprime polynomials `A, B, C ∈ ℚ̄[t]` with `1 ≤ max(deg A, deg B, deg C) ≤ 2 * d`,
 `C ≠ 0`, no common root in `ℚ̄`, `adjoin ℚ̄ {A/C, B/C} = ⊤`, and `g(A/C, B/C) = 0`. -/
 theorem nonhyperbolic_exists_coprime_poly_param
@@ -849,7 +846,7 @@ theorem nonhyperbolic_exists_coprime_poly_param
   · rw [hx_AC, hy_BC]; exact hadj
   · rw [hx_AC, hy_BC]; exact hon
 
-/-! ### 3. Möbius Shift and Finite Nonsingular Point Lifting -/
+/-! ## A Möbius transformation making a lift finite -/
 
 /-- Degree-`m` Möbius shift `p(c + 1/s) * s^m = ∑_{j ≤ m} p_j (c s + 1)^j s^{m - j}`. -/
 noncomputable def mobiusShiftPoly (p : Polynomial QbarP) (m : ℕ) (c : QbarP) : Polynomial QbarP :=
@@ -1183,7 +1180,7 @@ private lemma eval_zero_homogPolyEval_v0 (p : Polynomial QbarP) (m : ℕ)
     simp [hv0, zero_pow (Nat.sub_ne_zero_of_lt hjm)]
   · intro hnot; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self m)) hnot
 
-/-- Helper: Lifting a nonsingular point `(x₀, y₀)` with `∂_Y g(x₀, y₀) ≠ 0` to a finite
+/-- Lifting a nonsingular point `(x₀, y₀)` with `∂_Y g(x₀, y₀) ≠ 0` to a finite
 `t₀ ∈ ℚ̄` under a basepoint-free birational parametrization `(A, B, C)` that avoids `(x₀, y₀)`
 at `∞` (meaning `A.coeff m ≠ x₀ * C.coeff m`). -/
 private theorem exists_finite_param_root_of_dY_ne_zero
@@ -1474,12 +1471,8 @@ private theorem exists_finite_param_root_of_dY_ne_zero
     exact hbp t₀ ⟨hAt₀, hBt₀, h0⟩
   exact ⟨t₀, hCt₀, hAt₀, hBt₀⟩
 
-/-- **Polynomial Parametrization with Finite Nonsingular Point Lift**:
-Given an absolutely irreducible nonhyperbolic curve `g` (`1 ≤ deg_X g`, `1 ≤ deg_Y g`,
-`d = g.totalDegree`) and a nonsingular integer zero `(x₀, y₀)` of `g`, unconditionally
-constructs a basepoint-free birational polynomial parametrization `(A, B, C)` of degree
-`1 ≤ m ≤ 2 * d` over `ℚ̄` together with a **finite** parameter `t₀ ∈ ℚ̄` such that
-`C.eval t₀ ≠ 0`, `A.eval t₀ / C.eval t₀ = x₀`, and `B.eval t₀ / C.eval t₀ = y₀`. -/
+/-- Choose a polynomial triple for the parametrization so that the prescribed nonsingular point
+lifts to a finite parameter. -/
 theorem nonhyperbolic_exists_poly_param_with_point
     {g : IntBivPoly} (hg : IsAbsIrreducible g)
     (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)

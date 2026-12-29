@@ -1,7 +1,7 @@
 import Smale5.Rational.Conclusions
 import Statements.EffectiveMordellSharp
 
--- Check the conversion against the original statement. The theorem itself is imported by Smale5.MainTheorems.
+-- Compare the local Siegel statement with the upstream statement.
 set_option autoImplicit false
 namespace Smale5.BridgeCheck
 

@@ -5,13 +5,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Series.MinimumCorner
 import Smale5.Series.Transformations
 
-/-!
-# Making the upper slope an integer while splitting the constant fiber
+/-! # Integral slopes and the constant fiber
 
-If the old upper and lower slopes are A/B and a/b, respectively, ramify
-by e = bB, then divide Y by the parameter to order t = aB. The new upper
-slope is the positive integer A b - a B. A lower-face unit becomes a
-constant unit. All statements in this file use the original number field.
+For slopes `A/B` and `a/b`, ramify by `bB` and divide `Y` by the parameter to order `aB`. The
+upper slope becomes `A b - a B`, and a lower-face unit becomes a constant unit.
 -/
 
 namespace Smale5.ResidueNewton

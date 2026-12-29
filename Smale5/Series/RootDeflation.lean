@@ -264,8 +264,7 @@ theorem val_seriesDerivEval_le_one {Γ₀ : Type*} [LinearOrderedCommGroupWithZe
     | succ n ih => intro m; rw [pow_succ]; exact val_poly_mul_le_one v ih ha_val m
   exact val_poly_mul_le_one v hd_val (hpow_val j) k
 
-/-- **Multiplicative Power-Series Discriminant Identity under Root Deflation**:
-for any monic series `c` of degree `d + 1` and formal root `y`, letting
+/-- For any monic series `c` of degree `d + 1` and formal root `y`, letting
 `q = seriesDeflateRoot c y d` and `P = seriesDerivEval c y (d + 1)`, we have for every `k : ℕ`:
 `seriesDiscCoeff c (d + 1) k = (-1) ^ d * cauchyMul (cauchyPow P 2) (seriesDiscCoeff q d) k`. -/
 theorem seriesDiscCoeff_seriesDeflateRoot {d : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
@@ -358,8 +357,7 @@ section DeflationUnitDiscAndRoots
 
 variable {K : Type*} [Field K]
 
-/-- **Unit-Discriminant Preservation under Root Deflation**:
-for any discrete valuation `v : Valuation K (WithZero (Multiplicative ℤ))`, if a monic
+/-- For any discrete valuation `v : Valuation K (WithZero (Multiplicative ℤ))`, if a monic
 `v`-integral series `c` of degree `d + 1` satisfies the unit-discriminant condition at order `ν`
 and `y` is a `v`-integral formal root of `c`, then the deflated degree-`d` series
 `q = seriesDeflateRoot c y d` is monic, `v`-integral, and satisfies the unit-discriminant
@@ -407,8 +405,7 @@ theorem seriesDeflateRoot_unitDisc
     unitDisc_preserved_by_two_series_product v hF_int hH_int hmul hΔ_ne hΔ_lt hΔ_unit
   exact ⟨ν_H, by omega, hH_ne, hH_lt, hH_unit⟩
 
-/-- **Other Formal Roots Transfer to the Deflated Series**:
-if `y` and `z` are distinct formal roots of a monic series `c` of degree `d + 1`
+/-- If `y` and `z` are distinct formal roots of a monic series `c` of degree `d + 1`
 (meaning `∃ m, z m ≠ y m`), then `z` is a formal root of `seriesDeflateRoot c y d`. -/
 theorem seriesDeflateRoot_other_root {d : ℕ} {c : ℕ → ℕ → K} {y z : ℕ → K}
     (hc_mon : IsMonicSeries c (d + 1))
@@ -518,12 +515,8 @@ theorem seriesDeflateRoot_other_root {d : ℕ} {c : ℕ → ℕ → K} {y z : �
   rw [hrew2]
   exact dvd_sub (dvd_sub hQser_N htrunc1) htrunc2
 
-/-- **Cubic Radius Bound from Any Single `v`-Integral Root** (all `ν`, all places
-including wild primes `p = 2, 3`):
-if a monic `v`-integral unit-discriminant cubic `c` admits at least one `v`-integral formal
-root `y₀`, then **every** formal root `y` of `c` satisfies the unconditional degree-2 radius
-bound: `∀ n, v (y n) * v (2 : K) ^ (2 * n) ≤ 1` (in particular, exact `v`-integrality at
-every odd prime `v 2 = 1`, and radius `≥ |2|_v ^ 2` at `p = 2`). -/
+/-- An integral root of a monic cubic reduces the radius bound for the remaining roots to the
+quadratic estimate. -/
 theorem series_deg_three_radius_bound_of_integral_root
     [CharZero K]
     (v : Valuation K (WithZero (Multiplicative ℤ)))

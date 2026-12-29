@@ -50,7 +50,7 @@ theorem formResValid_base (D M : ℤ) :
   refine ⟨1, 0, 0, 1, by ring, by ring, by ring, by ring,
     by simp, by simp, by simp, by simp⟩
 
-/-- Helper: congruence preservation under multiplication. -/
+/-- Congruence preservation under multiplication. -/
 private theorem dvd_sub_mul_of_dvd_sub {M x x' y y' : ℤ}
     (hx : M ∣ (x - x')) (hy : M ∣ (y - y')) :
     M ∣ (x * y - x' * y') := by
@@ -127,7 +127,7 @@ theorem formResValid_compose (D M : ℤ) (st₁ st₂ st₃ : FormResState)
   -- Product α₁ * α₂ = X + Y √D
   set X : ℤ := u1 * u2 + D * v1 * v2
   set Y : ℤ := u1 * v2 + v1 * u2
-  -- Step 1: Prove g ∣ X and g ∣ Y using the unimodular determinant u1 * s1 - v1 * r1 = 1
+  -- Prove g ∣ X and g ∣ Y using the unimodular determinant u1 * s1 - v1 * r1 = 1
   have hYu1 : Y * u1 - X * v1 = v2 * st₁.a := by
     rw [← hUa1]; dsimp only [X, Y]; ring
   have hYr1 : Y * r1 - X * s1 = u2 * (st₁.beta + st₂.beta) - s2 * st₁.a - r2 * (u1 * s1 - v1 * r1) * 0 +
@@ -273,8 +273,8 @@ theorem formResValid_compose (D M : ℤ) (st₁ st₂ st₃ : FormResState)
         (dvd_sub_mul_of_dvd_sub hds1 hdr2)) w3)) hs3
   exact ⟨u3, v3, r3, s3, hdet3, hnorm3, hbeta3, hc3_eq, hdu3, hdv3, hdr3, hds3⟩
 
-/-- Final extraction: a valid `FormResState` with `g₀^2 * st.a = lam` and
-`(g₀ * st.uBar, g₀ * st.vBar) ≡ (a, b) (mod M)` yields an integer solution `(z, w)` of
+/-- A valid `FormResState` with `g₀^2 * st.a = lam` and
+`(g₀ * st.uBar, g₀ * st.vBar) ≡ (a, b) (mod M)` gives an integer solution of
 `(M * z + a)^2 - D * (M * w + b)^2 = lam`. -/
 theorem exists_pellCongruence_of_formResValid (D M a b lam g0 : ℤ) (st : FormResState)
     (hvalid : FormResValid D M st)

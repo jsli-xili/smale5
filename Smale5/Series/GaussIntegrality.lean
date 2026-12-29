@@ -15,7 +15,7 @@ open NumberField IsDedekindDomain
 
 namespace Smale5
 
-/-! ### 1. Horizontal `T`-Scaling (`T ↦ λ * T`) -/
+/-! ## Rescaling by `T ↦ λ T` -/
 
 section SeriesScaleT
 
@@ -153,11 +153,11 @@ theorem seriesScaleT_unitDisc {K : Type*} [Field K] {Γ₀ : Type*}
 
 end SeriesScaleT
 
-/-! ### 2. Radius-`≥ 1` Implies Exact `v`-Integrality -/
+/-! ## Integrality from a radius of at least one -/
 
 section RadiusGeOneIntegrality
 
-/-- **Radius-`≥ 1` Implies Exact `v`-Integrality** (all `d ≥ 1`, all places including wild):
+/-- Radius-`≥ 1` Implies Exact `v`-Integrality (all `d ≥ 1`, all places including wild):
 if `y` is a formal power series root of a monic `v`-integral series `c` over a number field `K`,
 and for every `N ≥ 1` the sequence `v (y n) ^ N * (ofAdd (-1 : ℤ)) ^ n` is bounded, then
 `∀ n, v (y n) ≤ 1`. -/
@@ -277,7 +277,7 @@ theorem series_radius_ge_one_implies_integral
 
 end RadiusGeOneIntegrality
 
-/-! ### 3. Minimal Unit-Index Lemmas for Cauchy Powers -/
+/-! ## Minimal unit indices in Cauchy powers -/
 
 section CauchyPowUnitIndex
 
@@ -394,7 +394,7 @@ theorem val_cauchyPow_eq_one_at_minUnit (v : Valuation K Γ₀) {f : ℕ → K} 
 
 end CauchyPowUnitIndex
 
-/-! ### 4. Exact Depressed-Cubic Discriminant and Trichotomy -/
+/-! ## Discriminant cases for a depressed cubic -/
 
 section DepressedCubic
 
@@ -480,13 +480,8 @@ theorem seriesDiscCoeff_depressed_cubic {K : Type*} [Field K]
   rw [h4, h27, coeff_pow_seqTrunc_eq (c 1) 3 (Nat.lt_succ_self k),
     coeff_pow_seqTrunc_eq (c 0) 2 (Nat.lt_succ_self k)]
 
-/-- **Unit-Discriminant Order Trichotomy for Tame Depressed Cubics (`v 6 = 1`)**:
-for any monic `v`-integral depressed cubic (`IsMonicSeries c 3`, `∀ k, c 2 k = 0`) at a tame
-place `v 6 = 1` with `∃ j < 3, ∃ k, v (c j k) = 1` and unit-discriminant order `ν`, either:
-1. `v (seriesDiscCoeff c 3 ν) = 1`, OR
-2. `v (seriesDiscCoeff c 3 ν) < 1`, both `c 1` and `c 0` have `v`-unit coefficients whose minimal
-   unit indices satisfy `a_p = 2 * m` and `a_q = 3 * m` for some `m : ℕ`, and every discriminant
-   coefficient lies strictly in the maximal ideal (`∀ k, v (seriesDiscCoeff c 3 k) < 1`). -/
+/-- The unit orders of the two lower coefficients determine the possible discriminant orders of a
+tame depressed cubic. Cancellation can occur when the orders are in the ratio two to three. -/
 theorem tame_depressed_cubic_unit_disc_trichotomy
     {K : Type*} [Field K] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
     (v : Valuation K Γ₀) {ν : ℕ} {c : ℕ → ℕ → K}
@@ -614,8 +609,7 @@ theorem tame_depressed_cubic_unit_disc_trichotomy
     · have : 3 * (a_q - a_p) = a_q := by omega
       rwa [this]
 
-/-- **Exact Radius-1 Integrality for Clean-Weierstrass Tame Depressed Cubics**:
-if `c` is a monic `v`-integral depressed cubic at a tame place `v 6 = 1` (`p ≥ 5`) with
+/-- If `c` is a monic `v`-integral depressed cubic at a tame place `v 6 = 1` (`p ≥ 5`) with
 `c 1 0 = 0`, `c 0 0 = 0`, and both `c 1` and `c 0` vanish below their minimal unit indices
 (`∀ j < 3, ∀ k, c j k ≠ 0 → ∃ k' ≤ k, v (c j k') = 1`), then every formal power series root
 `y` is globally `v`-integral (`∀ n, v (y n) ≤ 1`). -/
@@ -645,7 +639,7 @@ theorem tame_deg_three_clean_weierstrass_radius_one
     have h6 : v.valuation K (2 : K) * v.valuation K (3 : K) = 1 := by
       rw [← map_mul]; norm_num; exact hv6
     rw [hv2, one_mul] at h6; exact h6
-  -- Helper: given `(a, b)` with `b ≥ 1`, vanishing below `(3 - j) * a` for `seriesRamifyT b c`,
+  -- Given `(a, b)` with `b ≥ 1`, vanishing below `(3 - j) * a` for `seriesRamifyT b c`,
   -- and a `v`-unit at `(j₀, 0)` of the blowup, conclude `∀ m, v (y m) ≤ 1`.
   have hfinish : ∀ (a b : ℕ), 1 ≤ b →
       (∀ j < 3, ∀ k < (3 - j) * a, seriesRamifyT b c j k = 0) →

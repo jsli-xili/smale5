@@ -20,7 +20,7 @@ noncomputable section
 
 namespace Smale5
 
-/-! ### 1. Unimodular Shear `x = X + k Y, y = X + (k + 1) Y` -/
+/-! ## The unimodular shear `x = X + k Y`, `y = X + (k + 1) Y` -/
 
 /-- Unimodular shear transformation of `g ∈ ℤ[X, Y]`:
 `(shearPoly k g)(u, v) = g(u + k v, u + (k + 1) v)`. -/
@@ -97,7 +97,7 @@ theorem totalDegree_shearPoly_le (k : ℤ) (g : IntBivPoly) :
     max_le le_rfl (max_le hX hY)
   exact le_trans h1 (by simpa using Nat.mul_le_mul_left g.totalDegree hmax)
 
-/-! ### 2. Projective Conic Parametrization `G(W) · P - B_G(P, W) · W` -/
+/-! ## Conic projection from a rational point -/
 
 /-- General ternary quadratic form `G(X, Y, Z) = a X² + b X Y + c Y² + d X Z + e Y Z + f Z²`. -/
 def ternaryQuad (a b c d e f : ℤ) (p : ℤ × ℤ × ℤ) : ℤ :=
@@ -129,27 +129,16 @@ theorem ternaryQuad_conicProject (a b c d e f : ℤ) (p w : ℤ × ℤ × ℤ)
     ring
   rw [hid, hp, mul_zero]
 
-/-! ### 3. Section 2 (Lemma 4) Interface for Nonhyperbolic Curves -/
+/-! ## Parametrizations of nonhyperbolic curves -/
 
 /-- A point `(x, y) ∈ ℤ²` is a nonsingular integer zero of `g ∈ ℤ[X, Y]`. -/
 def IsNonsingularIntZero (g : IntBivPoly) (x y : ℤ) : Prop :=
   evalInt g x y = 0 ∧
   (evalInt (MvPolynomial.pderiv 0 g) x y ≠ 0 ∨ evalInt (MvPolynomial.pderiv 1 g) x y ≠ 0)
 
-/-- **Section 2 (Lemma 4) Hypothesis (`NonhyperbolicParamHyp`)**:
-Encapsulates the algebraic-geometry parametrization theorem (Lemma 4 of the paper, built on
-Poulakis's effective Riemann–Roch `L(E)` basis and projective conic parametrization), together
-with the curve-type trichotomy and qualitative Siegel finiteness for hyperbolic curves:
-there exist uniform polynomial constants `Cp, Dp` such that for every absolutely irreducible
-`g ∈ ℤ[X, Y]` genuinely depending on both variables (`1 ≤ deg_X g`, `1 ≤ deg_Y g`):
-1. `g` is either nonhyperbolic (`2g + r ≤ 2`) or hyperbolic (`2g + r > 2`);
-2. if `g` has infinitely many integer zeros, then `g` is nonhyperbolic (qualitative Siegel);
-3. if `g` is nonhyperbolic and admits a nonsingular integer zero, then `g` admits a
-   `CanonicalParam g` of polynomial bit-size `≤ Cp * (|encodeDense g| + 1) ^ Dp` whose
-   coprime integer image covers every nonsingular integer zero of `g`.
-
-Notice that `NonhyperbolicParamHyp` is independent of `QuantitativeSiegelHyp`
-(Alpöge's quantitative height bound for hyperbolic curves). -/
+/-- The geometric input to the certificate construction consists of the curve-type dichotomy,
+qualitative finiteness in the hyperbolic case and a polynomially bounded parametrization
+covering every nonsingular integer point in the nonhyperbolic case. -/
 def NonhyperbolicParamHyp : Prop :=
   ∃ Cp Dp : ℕ, ∀ g : IntBivPoly,
     IsAbsIrreducible g →

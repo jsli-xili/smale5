@@ -27,14 +27,10 @@ namespace Smale5
 
 private abbrev QbarVal := AlgebraicClosure ℚ
 
-/-! ### 1. Local Single-Prime Valuation Hypothesis -/
+/-! ## Valuations at a single prime -/
 
-/-- **Local Single-Prime Initial-Prefix Valuation Hypothesis**:
-Over any number field `K` and any finite place `v : HeightOneSpectrum (NumberField.RingOfIntegers K)`,
-for a monic bivariate polynomial `G ∈ O_v[T][Y]` of `Y`-degree `d ≥ 1` whose discriminant
-resultant `Δ = Res_Y(G, G')` has `T`-order `ν` and leading coefficient `δ_ν = Δ.coeff ν ≠ 0`,
-and any formal power series root `y : ℕ → K` of `G`, the `v`-valuation of `y n` (`n ≤ ν`) is
-bounded by a polynomial-in-`(d, ν)` power of `(v(δ_ν * d!))⁻¹`. -/
+/-- At one finite place, the first `ν + 1` coefficients are bounded by a power of the inverse
+valuation of `δ_ν * d!`. The exponent is polynomial in `d` and `ν`. -/
 def LocalPrefixValuationHyp : Prop :=
   ∃ C e : ℕ,
     ∀ (K : Type) [Field K] [NumberField K]
@@ -51,7 +47,7 @@ def LocalPrefixValuationHyp : Prop :=
           (((G.resultant G.derivative d (d - 1)).coeff ν * (d.factorial : K)) ^
             (C * (d + ν + 1) ^ e) * y n) ≤ 1
 
-/-! ### 2. Polynomial Taylor Expansion and Subfield Descent of Formal Roots -/
+/-! ## Taylor expansion and descent of formal roots -/
 
 /-- Exact quadratic Taylor identity `P(a + b) = P(a) + P'(a) * b + b^2 * Q` over any
 commutative ring. -/
@@ -155,9 +151,8 @@ private lemma deriv_biv_coeff_mem_subring {R : Type*} [CommRing R] (S : Subring 
     Polynomial.coeff_mul_natCast]
   exact S.mul_mem (hG (j + 1) k) (natCast_mem S (j + 1))
 
-/-- **Subfield Descent of Formal Power Series Roots**:
-If `K` is a subfield of `QbarVal` containing all coefficients of `Gt` and the initial prefix
-`yt 0, …, yt ν`, and `ord_T(Res_Y(Gt, Gt')) = ν`, then **every** coefficient `yt m` (`m : ℕ`)
+/-- If `K` is a subfield of `QbarVal` containing all coefficients of `Gt` and the initial prefix
+`yt 0, …, yt ν`, and `ord_T(Res_Y(Gt, Gt')) = ν`, then every coefficient `yt m` (`m : ℕ`)
 belongs to `K`. -/
 theorem formal_root_mem_subfield_of_prefix
     (K : IntermediateField ℚ QbarVal)
@@ -282,7 +277,7 @@ theorem formal_root_mem_subfield_of_prefix
           (deriv_biv_coeff_mem_subring K.toSubring hG_mem) hy_prev_mem r
       exact K.div_mem (K.neg_mem hnum_mem) hden_mem
 
-/-! ### 3. Bit-Size Bounds for `((D_R * d!) ^ E).size` -/
+/-! ## Bit length of `(D_R * d!) ^ E` -/
 
 private lemma nat_size_pow_le_bridge (a k : ℕ) : (a ^ k).size ≤ k * a.size + 1 := by
   induction k with
@@ -305,7 +300,7 @@ private lemma nat_size_factorial_le (d : ℕ) : (d.factorial).size ≤ d * d + 1
       _ ≤ (d + 1) + (d * d + 1) := by omega
       _ ≤ (d + 1) * (d + 1) + 1 := by nlinarith
 
-/-! ### 4. Number Field Extraction and Local-to-Global Reduction -/
+/-! ## From local valuations to a global denominator -/
 
 /-- Lift a bivariate polynomial over `QbarVal` whose coefficients all lie in an intermediate
 field `K` to a bivariate polynomial over `K`. -/
@@ -359,7 +354,7 @@ private lemma valuation_le_one_of_isIntegral_val
   rw [← hxr]
   exact v.valuation_le_one r
 
-/-- **Local-to-Global Reduction (`LocalPrefixValuationHyp → MonicInitialPrefixHyp`)**:
+/-- Local-to-Global Reduction (`LocalPrefixValuationHyp → MonicInitialPrefixHyp`):
 Extracts a number field `K ⊆ AlgebraicClosure ℚ` containing all coefficients of `Gt` and
 `yt`, applies `LocalPrefixValuationHyp` at every finite place `v` of `𝓞 K`, and concludes
 global algebraic integrality of `((D_R * d!) ^ E : QbarVal) * yt n` via
@@ -370,7 +365,7 @@ theorem monicInitialPrefixHyp_of_local_valuation (hloc : LocalPrefixValuationHyp
   refine ⟨2 * C + 3, e + 3, ?_⟩
   intro d ν D_R Gt yt hd hDR hmon hdeg hint hΔ_ne hΔ_lt hinv hroot
   classical
-  -- 1. Build the finite generating set `S` of coefficients of `Gt` and `yt 0, …, yt ν`.
+  -- Build the finite generating set `S` of coefficients of `Gt` and `yt 0, …, yt ν`.
   let S_G : Finset QbarVal :=
     (Finset.range (Gt.natDegree + 1)).biUnion fun j =>
       (Finset.range ((Gt.coeff j).natDegree + 1)).image fun k => (Gt.coeff j).coeff k
@@ -381,7 +376,7 @@ theorem monicInitialPrefixHyp_of_local_valuation (hloc : LocalPrefixValuationHyp
     refine IntermediateField.finiteDimensional_adjoin fun x _ => ?_
     exact (Algebra.IsAlgebraic.isAlgebraic x).isIntegral
   have : NumberField K := { to_finiteDimensional := hK_fin }
-  -- 2. Verify all coefficients of `Gt` and all `yt m` belong to `K`.
+  -- Verify all coefficients of `Gt` and all `yt m` belong to `K`.
   have hG_mem : ∀ j k, (Gt.coeff j).coeff k ∈ K := by
     intro j k
     by_cases hj : j ≤ Gt.natDegree
@@ -407,7 +402,7 @@ theorem monicInitialPrefixHyp_of_local_valuation (hloc : LocalPrefixValuationHyp
     exact ⟨i, Finset.mem_range.mpr (by omega), rfl⟩
   have hy_all : ∀ m : ℕ, yt m ∈ K :=
     formal_root_mem_subfield_of_prefix K hd hdeg hG_mem hy_pre hΔ_ne hroot
-  -- 3. Lift `Gt` and `yt` to `G : Polynomial (Polynomial K)` and `y : ℕ → K`.
+  -- Lift `Gt` and `yt` to `G : Polynomial (Polynomial K)` and `y : ℕ → K`.
   let G : Polynomial (Polynomial K) := liftBivPoly K Gt hG_mem
   let y : ℕ → K := fun m => ⟨yt m, hy_all m⟩
   have hmapG : mapBivPoly K.val.toRingHom G = Gt := mapBivPoly_liftBivPoly K Gt hG_mem
@@ -448,7 +443,7 @@ theorem monicInitialPrefixHyp_of_local_valuation (hloc : LocalPrefixValuationHyp
     change K.val.toRingHom ((G.eval (seqTrunc y M)).coeff k) = K.val.toRingHom 0
     rw [map_zero, ← Polynomial.coeff_map, ← mapBivPoly_eval, hmapG, seqTrunc_map]
     exact (Polynomial.X_pow_dvd_iff.mp (hroot M)) k hk
-  -- 4. Apply `LocalPrefixValuationHyp` at every finite place `v` of `𝓞 K`.
+  -- Apply `LocalPrefixValuationHyp` at every finite place `v` of `𝓞 K`.
   set E : ℕ := C * (d + ν + 1) ^ e
   set δ_K : K := (G.resultant G.derivative d (d - 1)).coeff ν
   have hval_DR_le_δ : ∀ v : HeightOneSpectrum (NumberField.RingOfIntegers K),
@@ -466,7 +461,7 @@ theorem monicInitialPrefixHyp_of_local_valuation (hloc : LocalPrefixValuationHyp
     rw [map_div₀] at hle1
     have hmul := mul_le_mul_of_nonneg_right hle1 (zero_le (a := v.valuation K δ_K))
     rwa [div_mul_cancel₀ _ hδ_pos, one_mul] at hmul
-  -- 5. Assemble the global denominator `D_μ = (D_R * d!) ^ E`.
+  -- Assemble the global denominator `D_μ = (D_R * d!) ^ E`.
   set D_μ : ℕ := (D_R * d.factorial) ^ E
   refine ⟨D_μ, ?_, ?_, ?_⟩
   · exact Nat.one_le_pow E _ (Nat.mul_pos (by omega) (Nat.factorial_pos d))

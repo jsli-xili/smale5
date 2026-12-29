@@ -8,13 +8,12 @@ import Smale5.Definitions
 import Smale5.DenseEncoding
 import Smale5.Arithmetic.BezoutDivisibility
 import Smale5.SiegelBridge
-import Smale5.Complexity.Theorem12
+import Smale5.Complexity.Theorems1And2
 
-/-! # Statements and complexity reductions
+/-! # Integer feasibility and infinitude
 
-These propositions fix the meanings of Theorems 1 and 2 and Corollary 3. The reductions
-derive the complexity bounds from certificate bounds. Smale5.MainTheorems supplies the
-mathematical inputs.
+Theorem 1 concerns infinitude of the integer zero set. Theorem 2 treats feasibility under
+a geometric promise. Corollary 3 removes the promise.
 -/
 
 set_option autoImplicit false
@@ -22,33 +21,28 @@ set_option relaxedAutoImplicit false
 
 namespace Smale5
 
-/-! ### Statements of the decision problems -/
+/-! ## Statements of the decision problems -/
 
-/-- **Theorem 1 (Infinitude in NP / Finitude in coNP)**:
-Deciding whether a densely encoded `f ∈ ℤ[X, Y]` has infinitely many integer zeros belongs to `NP`,
-and deciding whether it has finitely many integer zeros belongs to `coNP` (on valid encodings). -/
+/-- Theorem 1. Infinitude is in NP and finiteness is in coNP on valid dense encodings. -/
 def Theorem1Statement : Prop :=
   InNP InfinitudeLang ∧
   InCoNP (fun x => ∀ f : IntBivPoly, decodeDense x = some f → HasFinitelyManyIntZeros f)
 
-/-- **Theorem 2 (Nonhyperbolic feasibility in promise-NP)**:
-Under the promise that `f ∈ ℤ[X, Y]` is absolutely irreducible and nonhyperbolic (`2g - 2 + r ≤ 0`),
-deciding whether `f(x, y) = 0` has an integer solution belongs to `promise-NP`. -/
+/-- Theorem 2. Integer feasibility for absolutely irreducible nonhyperbolic curves is in
+promise-NP. -/
 def Theorem2Statement : Prop :=
   InPromiseNP NonhyperbolicPromise FeasibilityLang
 
-/-- **Corollary 3 (General feasibility in NP and deterministic `2^{poly(s(f))}` time)**:
-For an arbitrary densely encoded `f ∈ ℤ[X, Y]`, deciding integer feasibility belongs to `NP`
-and admits a deterministic `2^{poly(s(f))}` bit-time algorithm. -/
+/-- Corollary 3. Integer feasibility on arbitrary dense inputs is in NP and decidable in
+deterministic exponential time. -/
 def Corollary3Statement : Prop :=
   InNP FeasibilityLang ∧ InExpTime FeasibilityLang
 
-/-- **Conditional Corollary 3**: reduction from `QuantitativeSiegelHyp` (Alpöge–Anonymous–Claude's
-`EffectiveMordellSharp.AllDegrees.Siegel` specialized to `K = ℚ, S = ∅`) to `Corollary3Statement`. -/
+/-- The reduction of Corollary 3 to `QuantitativeSiegelHyp`. -/
 def ConditionalCorollary3Statement : Prop :=
   QuantitativeSiegelHyp → Corollary3Statement
 
-/-! ### Foundation theorems -/
+/-! ## Encoding and certificate lemmas -/
 
 /-- Canonical dense encoding round-trip and linear equivalence with `denseSize f`. -/
 theorem dense_encoding_faithful (f : IntBivPoly) :
@@ -98,7 +92,7 @@ theorem section3_pell_conic_sound (f P Q : IntBivPoly)
     HasInfinitelyManyIntZeros f :=
   pellConic_cert_implies_infinite f P Q D r s u₀ v₀ lam hD hr hs hlam hunit hbase hzero hfiber
 
-/-- Bridge from `QuantitativeSiegelHyp` to the paper's `logHeight` and bit-length bounds. -/
+/-- Convert the quantitative Siegel bound to `logHeight` and binary lengths. -/
 theorem siegel_height_and_bit_length_bridge (hSiegel : QuantitativeSiegelHyp)
     (f : IntBivPoly) (H : ℝ) (hhyp : IsHyperbolic f)
     (hcoeff : ∀ e : Fin 2 →₀ ℕ, intAbsLogHeight (f.coeff e) ≤ H)
@@ -111,22 +105,18 @@ theorem siegel_height_and_bit_length_bridge (hSiegel : QuantitativeSiegelHyp)
          natAbs_size_le_of_intAbsLogHeight_le hx,
          natAbs_size_le_of_intAbsLogHeight_le hy⟩
 
-/-! ### Main Complexity Theorems (Theorems 1–2 and Corollary 3) -/
+/-! ## Complexity bounds from the parametrization and height hypotheses -/
 
-/-- **Theorem 1** (see `Smale5.Complexity.Theorem12`):
-Under `NonhyperbolicParamHyp`, infinitude of integer zeros is in `NP` and finitude on valid
-dense encodings is in `coNP`. -/
+/-- The parametrization hypothesis implies Theorem 1. -/
 theorem theorem1_of_paramHyp (hParam : NonhyperbolicParamHyp) : Theorem1Statement :=
   ⟨theorem1_infinitude_inNP_of_paramHyp hParam,
    theorem1_finitude_valid_inCoNP_of_paramHyp hParam⟩
 
-/-- **Theorem 2** (see `Smale5.Complexity.Theorem12`):
-Under `NonhyperbolicParamHyp`, feasibility on nonhyperbolic absolutely irreducible plane curves
-is in `promise-NP`. -/
+/-- The parametrization hypothesis implies Theorem 2. -/
 theorem theorem2_of_paramHyp (hParam : NonhyperbolicParamHyp) : Theorem2Statement :=
   theorem2_nonhyperbolic_inPromiseNP_of_paramHyp hParam
 
-/-- Helper: bit-length bound for an integer zero on a hyperbolic irreducible factor `g ∣ f`
+/-- Bit-length bound for an integer zero on a hyperbolic irreducible factor `g ∣ f`
 from `QuantitativeSiegelHyp`. -/
 private lemma hyperbolic_factor_zero_size_le (hSiegel : QuantitativeSiegelHyp)
     {g f : IntBivPoly} (hdvd : g ∣ f) (hf0 : f ≠ 0) (hgd_le : g.totalDegree ≤ f.totalDegree)
@@ -355,9 +345,8 @@ theorem feasibility_witness_completeness_of_paramHyp_and_siegel
             omega
           exact le_trans (by omega) (le_trans hbig (Nat.mul_le_mul_right _ (by omega)))
 
-/-- **Corollary 3 (Conditional on `NonhyperbolicParamHyp` and `QuantitativeSiegelHyp`)**:
-General integer feasibility for densely encoded `f ∈ ℤ[X, Y]` lies in `NP` and in deterministic
-`2^{poly(s(f))}` bit-time (`InExpTime`). -/
+/-- The parametrization and quantitative Siegel bounds give an NP verifier and a deterministic
+exponential-time decision procedure. -/
 theorem corollary3_of_paramHyp_and_siegel
     (hParam : NonhyperbolicParamHyp) : ConditionalCorollary3Statement := by
   intro hSiegel

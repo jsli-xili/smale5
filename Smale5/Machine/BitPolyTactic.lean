@@ -3,16 +3,13 @@ Copyright (c) 2026 Jiashuo Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiashuo Li
 -/
--- Based on MMN/BitPolyTactic.lean from Jiashuo Li’s matching-mimicking-networks (Apache 2.0).
 import Lean
 import Smale5.Machine.BitPolyListCombinators
 
-/-! # Automated proof-producing tactic for `BitPoly` membership
+/-! # The `bitpoly` tactic
 
-Provides the `@[bitpoly]` attribute and the `bitpoly` tactic to discharge
-`BitPoly (fun v => ...)` goals automatically by head-indexed structural recursion,
-handling `let`-bindings linearly via `BitPoly.let_bind`, `Fin.tail` lifting via
-`BitPoly.lift1`, and `buildRow`/`concatRows`/`firstIdxAux`/`fixedLoop` binders directly.
+The tactic indexes `@[bitpoly]` lemmas by their head symbol. It handles `let` bindings with
+`BitPoly.let_bind` and lifts functions through `Fin.tail` with `BitPoly.lift1`.
 -/
 
 namespace Smale5.Machine
@@ -303,12 +300,12 @@ private partial def solveBitPoly (depth : Nat) (extra : Array Name)
       throwError "bitpoly: cannot solve non-lambda BitPoly goal:\n{tgt}"
     let .lam varName varType body bi := fn | unreachable!
     let body := body.headBeta
-    -- 1. Constant function
+    -- Constant function
     if !body.hasLooseBVar 0 then
       if let some sgs ← tryApplyConst g ``Smale5.Machine.BitPolyAlgebra.BitPoly.const then
         for sg in sgs do solveBitPoly (depth - 1) extra ruleMap false sg
         return
-    -- 2. Direct projection `v i`
+    -- Direct projection `v i`
     if body.isApp && body.appFn! == .bvar 0 && !body.appArg!.hasLooseBVar 0 then
       if let some sgs ← tryApplyConst g ``Smale5.Machine.BitPolyAlgebra.BitPoly.proj then
         for sg in sgs do solveBitPoly (depth - 1) extra ruleMap false sg
@@ -350,7 +347,7 @@ private partial def solveBitPoly (depth : Nat) (extra : Array Name)
             return
         restoreState s
       catch _ => restoreState s
-    -- 5. Special binder combinators: `buildRow`, `concatRows`, `firstIdxAux`, `fixedLoop`, `ite`, `cond`
+    -- Special binder combinators: `buildRow`, `concatRows`, `firstIdxAux`, `fixedLoop`, `ite`, `cond`
     let head := body.getAppFn
     let args := body.getAppArgs
     if let .const cName _ := head then
@@ -475,7 +472,7 @@ private partial def solveBitPoly (depth : Nat) (extra : Array Name)
               for sg in sgs do solveBitPoly (depth - 1) extra ruleMap false sg
               return
           catch _ => restoreState s
-      -- 6. Head-indexed rule lookup (O(1))
+      -- Head-indexed rule lookup (O(1))
       let candidates := extra ++ (ruleMap.getD cName #[])
       for c in candidates do
         let s ← saveState
@@ -488,7 +485,7 @@ private partial def solveBitPoly (depth : Nat) (extra : Array Name)
             allOk := false
             restoreState s
           if allOk then return
-      -- 7. Unfold the head constant of `body` when it remains opaque.
+      -- Unfold the head constant of `body` when it remains opaque.
       if !unfoldedTop then
         let s ← saveState
         try

@@ -27,7 +27,7 @@ open scoped Classical
 
 private abbrev QbarS := AlgebraicNumbers
 
-/-! ### 1. Curve Type and Nonhyperbolicity Invariance under `shearPoly` -/
+/-! ## Invariance of curve type and nonhyperbolicity -/
 
 theorem hasCurveType_shearPoly (k : ℤ) {g : IntBivPoly} {γ r : ℕ}
     (h : HasCurveType g γ r) :
@@ -144,7 +144,7 @@ theorem isNonhyperbolic_shearPoly (k : ℤ) {g : IntBivPoly} (h : IsNonhyperboli
   rcases h with ⟨γ, r, hct, hle⟩
   exact ⟨γ, r, hasCurveType_shearPoly k hct, hle⟩
 
-/-! ### 2. Small Shear with Nonzero `Y^d` Coefficient -/
+/-! ## A small shear with nonzero coefficient of `Y^d` -/
 
 private noncomputable def topShearPoly (g : IntBivPoly) : ℤ[X] :=
   ∑ e ∈ g.support.filter (fun e => e 0 + e 1 = g.totalDegree),
@@ -309,7 +309,7 @@ theorem exists_shear_coeff_Y_pow_ne_zero {g : IntBivPoly} (hg : g ≠ 0) :
   rw [coeff_Y_pow_shearPoly_eq_eval_topShearPoly]
   exact hk_ne
 
-/-! ### 3. Constant Leading Coefficient in `Y` and Positive `X`-Degree -/
+/-! ## Constant leading coefficient in `Y` and positive degree in `X` -/
 
 theorem bivToPolyYHom_leadingCoeff_eq_C_of_full_Y_deg {h : IntBivPoly} {d : ℕ}
     (htd : h.totalDegree = d)
@@ -517,7 +517,7 @@ theorem degX_pos_of_isAbsIrreducible_of_deg_ge_two {h : IntBivPoly}
       · intro hnot; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self _)) hnot
     exact hq_lc (hcoeff2.symm.trans hzero2)
 
-/-! ### 4. Dense Bit-Size Bound for `shearPoly k g` (`k ≤ g.totalDegree`) -/
+/-! ## Dense length after a shear with `k ≤ g.totalDegree` -/
 
 private lemma denseSize_le_deg_sq_mul_size (h : IntBivPoly) :
     denseSize h ≤ (h.totalDegree + 1) ^ 2 * (1 + (maxCoeff2 h).size) := by
@@ -611,14 +611,10 @@ theorem encodeDense_shearPoly_length_le {g : IntBivPoly} {k : ℕ} (hk : k ≤ g
   have hL4 : 1 ≤ L ^ 4 := one_le_pow₀ hL_pos
   omega
 
-/-! ### 5. Unimodular Shear to Full `Y`-Degree + `CanonicalParam` Pullback -/
+/-! ## Reduction to maximal degree in `Y` and recovery of the parametrization -/
 
-/-- **Unimodular Shear Reduction to Constant Leading `Y`-Coefficient (`d ≥ 2`)**:
-Given an absolutely irreducible nonhyperbolic `g ∈ ℤ[X, Y]` of total degree `d ≥ 2`, there exists
-`k ≤ d` such that `g₀ = shearPoly (k : ℤ) g` is absolutely irreducible, nonhyperbolic, of the
-same total degree `d`, has `1 ≤ g₀.degreeOf 0`, `g₀.degreeOf 1 = d`, constant nonzero leading
-coefficient in `Y`, polynomial dense bit-size, and transfers any polynomial-bit-size
-`CanonicalParam g₀` back to `CanonicalParam g` with full nonsingular integer-point surjectivity. -/
+/-- A shear with `k ≤ d` gives a constant leading coefficient in `Y` and preserves polynomial
+size bounds and lifts of nonsingular integer points. -/
 theorem exists_monicY_shear_reduction {g : IntBivPoly}
     (hg : IsAbsIrreducible g) (hd2 : 2 ≤ g.totalDegree) (hnh : IsNonhyperbolic g) :
     ∃ k : ℕ, k ≤ g.totalDegree ∧

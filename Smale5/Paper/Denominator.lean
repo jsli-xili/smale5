@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Smale5.Paper.FormsChange
 
-/-! # The three coordinate substitutions on page 3 of the manuscript -/
+/-! # The three denominator substitutions in Section 2 -/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper

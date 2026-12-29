@@ -16,9 +16,9 @@ namespace Smale5
 
 open Polynomial
 
-/-! ### 1. Cauchy root bounds and complex Sylvester resultant bounds -/
+/-! ## Cauchy root bounds and complex Sylvester resultant bounds -/
 
-/-- **Cauchy's Root Bound over `ℂ`**:
+/-- Cauchy's Root Bound over `ℂ`:
 Every root `z : ℂ` of a monic polynomial `p : ℂ[X]` of degree `d` whose non-leading coefficients
 satisfy `‖p.coeff i‖ ≤ M` (`0 ≤ M`) satisfies `‖z‖ ≤ 1 + M`. -/
 theorem cauchy_root_bound_complex {p : ℂ[X]} {M : ℝ} (hM : 0 ≤ M)
@@ -59,7 +59,7 @@ theorem cauchy_root_bound_complex {p : ℂ[X]} {M : ℝ} (hM : 0 ≤ M)
     have hle : ‖z‖ - 1 ≤ M := by nlinarith
     linarith
 
-/-- **Cauchy's Lower Bound on Nonzero Roots over `ℂ`**:
+/-- Cauchy's Lower Bound on Nonzero Roots over `ℂ`:
 If `R = X ^ ν * R*` with `R*.eval 0 = r₀ ≠ 0` and `∀ k, ‖R*.coeff k‖ ≤ M_R` (`0 ≤ M_R`),
 then for every `s : ℂ` with `0 < ‖s‖ < ‖r₀‖ / (‖r₀‖ + M_R)`, we have `R.eval s ≠ 0`. -/
 theorem cauchy_nonzero_root_lower_bound_complex {R Rstar : ℂ[X]} {ν : ℕ} {M_R : ℝ}
@@ -211,7 +211,7 @@ lemma complexPolyL1Norm_prod_le {ι : Type*} (s : Finset ι) (f : ι → ℂ[X])
     exact le_trans (complexPolyL1Norm_mul_le _ _)
       (mul_le_mul_of_nonneg_left ih (complexPolyL1Norm_nonneg _))
 
-/-- **Sylvester Resultant Coefficient & Degree Bound over `ℂ[s][Y]`**:
+/-- Sylvester Resultant Coefficient & Degree Bound over `ℂ[s][Y]`:
 If `G : Polynomial (Polynomial ℂ)` has `Y`-degree `≤ d` (`1 ≤ d`), `s`-degree `≤ D_s` on every
 coefficient, and `∀ i l, ‖(G.coeff i).coeff l‖ ≤ H` (`0 ≤ H`), then the Sylvester resultant
 `R = G.resultant G.derivative d (d - 1) : ℂ[X]` satisfies:
@@ -343,7 +343,7 @@ theorem complex_resultant_coeff_bound {d D_s : ℕ} (hd : 1 ≤ d) {H : ℝ} (hH
           rw [Fintype.card_perm, Fintype.card_fin, hdim]
 
 
-/-! ### 2. Hensel simple-root convergence and general positive radius of convergence -/
+/-! ## Convergence of a simple algebraic branch -/
 
 section HenselConvergence
 
@@ -673,8 +673,7 @@ lemma henselSimpleCoeff_succ (H : Polynomial (Polynomial ℂ)) (n : ℕ) :
     ite_true]
   rw [henselSimplePoly_coeff_ge H (n + 1) (n + 1) (le_refl _), zero_add]
 
-/-- **Simple-root formal series existence, uniqueness, and geometric coefficient bound**:
-If `(H.coeff 0).coeff 0 = 0` and `(H.coeff 1).coeff 0 ≠ 0`, then `b = henselSimpleCoeff H`
+/-- If `(H.coeff 0).coeff 0 = 0` and `(H.coeff 1).coeff 0 ≠ 0`, then `b = henselSimpleCoeff H`
 satisfies `b 0 = 0`, `∀ M, X ^ M ∣ H.eval (seqTrunc b M)`, is unique among such sequences,
 and obeys an explicit geometric bound `∃ ε > 0, ∃ B ≥ 1, ∀ n ≥ 1, ‖b n‖ ≤ ε * B^n / (n + 1)^2`. -/
 theorem hensel_simple_root_convergent (H : Polynomial (Polynomial ℂ))
@@ -1068,7 +1067,7 @@ theorem hensel_simple_root_convergent (H : Polynomial (Polynomial ℂ))
 
 end HenselConvergence
 
-/-- **Polynomial division by `X ^ k` on coefficients** (`shiftDivX k p`):
+/-- Polynomial division by `X ^ k` on coefficients (`shiftDivX k p`):
 extracts the quotient `(p / X^k)` via `p.coeff (i + k)`. -/
 noncomputable def polyDivXPow {K : Type*} [Semiring K] (k : ℕ) (p : K[X]) : K[X] :=
   ∑ i ∈ Finset.range (p.natDegree + 1), Polynomial.C (p.coeff (i + k)) * Polynomial.X ^ i
@@ -1099,7 +1098,7 @@ lemma X_pow_mul_polyDivXPow {K : Type*} [CommRing K] {k : ℕ} {p : K[X]}
   · simp [hkn]
     exact (X_pow_dvd_iff_coeff_eq_zero.mp hdvd n (by omega)).symm
 
-/-- **Taylor expansion of a polynomial `G : K[X][X]` at `p + t * Y`**:
+/-- Taylor expansion of a polynomial `G : K[X][X]` at `p + t * Y`:
 `G.comp (C p + C t * X)` satisfies `(G.comp (C p + C t * X)).eval v = G.eval (p + t * v)`,
 and its `j`-th coefficient is divisible by `t ^ j` (with `j = 0` equal to `G.eval p`
 and `j = 1` equal to `t * G.derivative.eval p`). -/
@@ -1157,8 +1156,7 @@ lemma poly_comp_linear_coeffs {K : Type*} [CommRing K] (G : Polynomial (Polynomi
       exact dvd_zero _
   exact ⟨hev, hH0, hH1, hHdvd⟩
 
-/-- **General Positive Radius of Convergence for Formal Branches**:
-If `G : ℂ[X][X]` has `Y`-degree `d ≥ 1` (`G.natDegree ≤ d`), nonzero `Y`-discriminant
+/-- If `G : ℂ[X][X]` has `Y`-degree `d ≥ 1` (`G.natDegree ≤ d`), nonzero `Y`-discriminant
 `R := G.resultant G.derivative d (d - 1) ≠ 0`, and `a : ℕ → ℂ` is a formal power-series root
 (`∀ M, X^M ∣ G.eval (seqTrunc a M)`), then `a` has a positive radius of convergence:
 `∃ r₀ > 0, ∃ C > 0, ∀ n, ‖a n‖ * r₀ ^ n ≤ C`. -/
@@ -1347,7 +1345,7 @@ theorem hensel_general_positive_radius {d : ℕ} (hd : 1 ≤ d)
     have hroot_big := hroot (N + (ν + 2))
     rw [← hseq_shift (ν + 2) (by omega), ← hH_raw.1, ← hH_mul] at hroot_big
     have h1 : Polynomial.X ^ (3 * ν + 2) ∣ H_raw.coeff 0 := by
-      -- Already shown above: `H_raw.coeff 0` is divisible by `X^(3*ν + 2)`
+      -- We have `X^(3*ν + 2) ∣ H_raw.coeff 0`.
       have hroot_32 : Polynomial.X ^ (3 * ν + 2) ∣ Polynomial.X ^ (3 * ν + 1) * H.eval (seqTrunc b' (ν + 2)) :=
         dvd_trans (pow_dvd_pow Polynomial.X (by omega)) hroot_big
       rw [hH_mul] at hroot_32
@@ -1447,7 +1445,7 @@ theorem hensel_general_positive_radius {d : ℕ} (hd : 1 ≤ d)
         Finset.sum_nonneg (fun _ _ => by positivity)
       linarith
 
-/-! ### 3. Power-series differentiation and elementary discrete Fourier coefficient bound -/
+/-! ## Coefficient estimates by differentiation and Fourier sums -/
 
 section DiscreteFourier
 
@@ -1499,8 +1497,7 @@ lemma summable_norm_deriv_pow_of_geom {a : ℕ → ℂ} {R C : ℝ} (hR : 0 < R)
     _ ≤ (C / R) * (((n + 1 : ℕ) : ℝ) * (r ^ n / R ^ n)) := by
         gcongr; exact hbound (n + 1)
 
-/-- **Power-series differentiation on an open disk**:
-If `∀ n, ‖a n‖ * R^n ≤ C` (`0 < R`), then `f(z) = ∑' n, a n * z^n` has complex derivative
+/-- If `∀ n, ‖a n‖ * R^n ≤ C` (`0 < R`), then `f(z) = ∑' n, a n * z^n` has complex derivative
 `f'(z) = ∑' n, ((n + 1 : ℕ) : ℂ) * a (n + 1) * z^n` at every `‖z‖ < R`, and `f'` is continuous on `{z | ‖z‖ < R}`. -/
 theorem hasDerivAt_tsum_pow {a : ℕ → ℂ} {R C : ℝ} (hR : 0 < R) (hC : 0 ≤ C)
     (hbound : ∀ n, ‖a n‖ * R ^ n ≤ C) :
@@ -1508,7 +1505,7 @@ theorem hasDerivAt_tsum_pow {a : ℕ → ℂ} {R C : ℝ} (hR : 0 < R) (hC : 0 �
       HasDerivAt (fun w => ∑' n, a n * w ^ n)
         (∑' n, (((n + 1 : ℕ) : ℂ) * a (n + 1)) * z ^ n) z) ∧
     ContinuousOn (fun w => ∑' n, (((n + 1 : ℕ) : ℂ) * a (n + 1)) * w ^ n) {z : ℂ | ‖z‖ < R} := by
-  -- Helper: algebraic bound `‖((z + h)^n - z^n) - n * z^(n-1) * h‖ ≤ ‖h‖^2 * n * (n - 1) * ρ^(n - 2)`
+  -- algebraic bound `‖((z + h)^n - z^n) - n * z^(n-1) * h‖ ≤ ‖h‖^2 * n * (n - 1) * ρ^(n - 2)`
   -- whenever `‖z‖ ≤ ρ` and `‖z + h‖ ≤ ρ`.
   have hpow_quad : ∀ (n : ℕ) (z h : ℂ) {ρ : ℝ}, ‖z‖ ≤ ρ → ‖z + h‖ ≤ ρ →
       ‖(z + h) ^ n - z ^ n - (n : ℂ) * z ^ (n - 1) * h‖ ≤
@@ -1957,7 +1954,7 @@ theorem eval_tsum_eq_zero_of_formal_root {G : Polynomial (Polynomial ℂ)} {a : 
     exact squeeze_zero (fun _ => norm_nonneg _) heval_le h0
   exact tendsto_nhds_unique htend_eval htend_zero
 
-/-- **Mean-Value Bound for `ℝ → ℂ` Functions** (elementary, via `Re` and `Im`):
+/-- Mean-Value Bound for `ℝ → ℂ` Functions (elementary, via `Re` and `Im`):
 If `∀ t ∈ [a, b], HasDerivAt f (f' t) t` and `‖f' t‖ ≤ M`, then `‖f b - f a‖ ≤ 2 * M * (b - a)`. -/
 lemma real_mvt_complex_bound {f f' : ℝ → ℂ} {a b M : ℝ} (hab : a ≤ b) (hM : 0 ≤ M)
     (hderiv : ∀ t ∈ Set.Icc a b, HasDerivAt f (f' t) t)
@@ -2111,7 +2108,7 @@ private lemma hasDerivAt_exp_complex (z : ℂ) : HasDerivAt Complex.exp (Complex
   rw [mul_div_cancel₀ _ (ne_of_gt hM)] at h2
   exact lt_of_le_of_lt h1 h2
 
-/-- **Elementary Discrete Fourier Coefficient Bound across an Annulus**:
+/-- Elementary Discrete Fourier Coefficient Bound across an Annulus:
 If `F` has continuous complex derivative `F'` on the closed annulus `r₁ ≤ ‖z‖ ≤ r₂` (`0 < r₁ < r₂`),
 agrees with the absolutely convergent power series `∑' n, a n * z^n` on `‖z‖ = r₁`, and satisfies
 `‖F z‖ ≤ M` on `‖z‖ = r₂`, then `∀ j, ‖a j‖ * r₂ ^ j ≤ M`. -/
@@ -2491,9 +2488,7 @@ theorem discrete_fourier_coeff_bound {r₁ r₂ M : ℝ} (hr₁ : 0 < r₁) (hr�
 
 end DiscreteFourier
 
-/-!
-### Section 3c: Global Analytic Continuation and Cauchy Bound (`complex_branch_archimedean_bound`)
--/
+/-! ## Analytic continuation and the Cauchy estimate -/
 
 section GlobalContinuation
 
@@ -2814,7 +2809,7 @@ lemma local_branches_unique_clopen (G : Polynomial (Polynomial ℂ))
   exact hwne hweq
 
 set_option maxHeartbeats 800000 in
-/-- **Global Analytic Continuation and Cauchy Coefficient Bound for Algebraic Power Series**:
+/-- Global Analytic Continuation and Cauchy Coefficient Bound for Algebraic Power Series:
 If `G ∈ ℂ[s][Y]` is monic in `Y` of degree `d ≥ 1`, has `s`-degree `≤ D_s` and coefficient norms `≤ H`,
 has nonzero `Y`-discriminant `R = Res_Y(G, G_Y)` with no zeros on the punctured disk `0 < ‖z‖ < ρ`
 (`0 < ρ ≤ 1`), and `a : ℕ → ℂ` is a formal power-series root of `G`, then for every `j : ℕ`:
@@ -2847,7 +2842,7 @@ theorem complex_branch_archimedean_bound {d D_s : ℕ} (hd : 1 ≤ d) {H ρ : �
     rw [hr_max_eq]; exact lt_of_lt_of_le (lt_min hr₀_pos hρ_pos) (le_csSup hS_bdd hmin_mem)
   have hr_max_le : r_max ≤ ρ := by
     rw [hr_max_eq]; exact csSup_le hS_ne (fun _ hr => hr.2.1)
-  -- Helper: for any `0 < r < r_max`, `∀ j, ‖a j‖ * r^j ≤ M_root`.
+  -- For any `0 < r < r_max`, `∀ j, ‖a j‖ * r^j ≤ M_root`.
   have hbound_lt : ∀ r : ℝ, 0 < r → r < r_max → ∀ j : ℕ, ‖a j‖ * r ^ j ≤ M_root := by
     intro r hr_pos hr_lt
     obtain ⟨r', hr'_mem, hr_lt_r'⟩ := exists_lt_of_lt_csSup hS_ne (hr_max_eq ▸ hr_lt)
@@ -2913,7 +2908,7 @@ theorem complex_branch_archimedean_bound {d D_s : ℕ} (hd : 1 ≤ d) {H ρ : �
     intro z hz
     have hzn : ‖z‖ < r_max := by simpa [Metric.mem_ball, dist_zero_right] using hz
     exact eval_tsum_eq_zero_of_formal_root hr_max_pos (le_of_lt hM_pos) hbound_rmax hroot hzn
-  -- Step 1: For every `z₀` on the sphere `‖z₀‖ = r_max`, build a local extension `(δ, g, g')`
+  -- For every `z₀` on the sphere `‖z₀‖ = r_max`, build a local extension `(δ, g, g')`
   -- agreeing with `f` on `Metric.ball z₀ δ ∩ Metric.ball 0 r_max`.
   have hlocal : ∀ z₀ ∈ Metric.sphere (0 : ℂ) r_max,
       ∃ (δ : ℝ) (g g' : ℂ → ℂ),
@@ -3045,7 +3040,7 @@ theorem complex_branch_archimedean_bound {d D_s : ℕ} (hd : 1 ≤ d) {H ρ : �
       hg'_cont.mono hball_sub,
       fun z hz => hg_root z (hball_sub hz),
       hgf_eq⟩
-  -- Step 2: Choose `(δ, g, g')` for each `z₀ ∈ sphere 0 r_max` and extract a finite subcover `T`.
+  -- Choose `(δ, g, g')` for each `z₀ ∈ sphere 0 r_max` and extract a finite subcover `T`.
   classical
   choose δ_fn g_fn g'_fn hδ_pos hδ_half hδ_gap hg_deriv hg'_cont hg_root hgf_eq using hlocal
   -- Define totalized functions on all `ℂ` via `dite` so `elim_nhds_subcover` has a clean type
@@ -3085,7 +3080,7 @@ theorem complex_branch_archimedean_bound {d D_s : ℕ} (hd : 1 ≤ d) {H ρ : �
   have hr_new_gt : r_max < r_new := lt_min (by linarith) (by linarith)
   have hr_new_lt_open : r_new < r_open := lt_of_le_of_lt (min_le_left _ _) (by dsimp only [r_open]; linarith)
   have hr_new_lt_ρ : r_new < ρ := lt_of_le_of_lt (min_le_right _ _) (by linarith)
-  -- Step 3: Compatibility of local branches `g_fn` on pairwise overlaps inside `ball 0 r_open`.
+  -- Compatibility of local branches `g_fn` on pairwise overlaps inside `ball 0 r_open`.
   have hoverlap : ∀ (z₁ : ℂ) (hz₁ : z₁ ∈ T) (z₂ : ℂ) (hz₂ : z₂ ∈ T) (z : ℂ),
       z ∈ Metric.ball z₁ (3 * rad z₁ / 4) →
       z ∈ Metric.ball z₂ (3 * rad z₂ / 4) →
@@ -3172,7 +3167,7 @@ theorem complex_branch_archimedean_bound {d D_s : ℕ} (hd : 1 ≤ d) {H ρ : �
       exact local_branches_unique_clopen G hV_open hV_conn hg1_cont hg2_cont
         (fun w hw => hg_root z₁ hS1 w hw.1) (fun w hw => hg_root z₂ hS2 w hw.2)
         hg1_dne ⟨hz'_b1, hz'_b2⟩ heq_z' z ⟨h1_ball, h2_ball⟩
-  -- Step 4: Every point `z` with `r_max ≤ ‖z‖ < r_open` lies in `ball z₀ (3 * rad z₀ / 4)` for some `z₀ ∈ T`.
+  -- Every point `z` with `r_max ≤ ‖z‖ < r_open` lies in `ball z₀ (3 * rad z₀ / 4)` for some `z₀ ∈ T`.
   have hcov_ann : ∀ z : ℂ, r_max ≤ ‖z‖ → ‖z‖ < r_open →
       ∃ z₀ ∈ T, z ∈ Metric.ball z₀ (3 * rad z₀ / 4) := by
     intro z hge hlt
@@ -3201,7 +3196,7 @@ theorem complex_branch_archimedean_bound {d D_s : ℕ} (hd : 1 ≤ d) {H ρ : �
     have htri : ‖z - z₀‖ ≤ ‖z - z_rad‖ + ‖z_rad - z₀‖ := by
       simpa [sub_add_sub_cancel] using norm_add_le (z - z_rad) (z_rad - z₀)
     linarith
-  -- Step 5: Patch `f` and `{g_fn z₀ | z₀ ∈ T}` into global `F, F'` on `ball 0 r_open`.
+  -- Patch `f` and `{g_fn z₀ | z₀ ∈ T}` into global `F, F'` on `ball 0 r_open`.
   let F : ℂ → ℂ := fun z =>
     if ‖z‖ < r_max then f z
     else if h : ∃ z₀ ∈ T, z ∈ Metric.ball z₀ (3 * rad z₀ / 4) then
@@ -3344,7 +3339,7 @@ theorem complex_branch_archimedean_bound {d D_s : ℕ} (hd : 1 ≤ d) {H ρ : �
       have hcg' : ContinuousAt (g'_fn z₀ hS0) z :=
         (hg'_cont z₀ hS0).continuousAt (Metric.isOpen_ball.mem_nhds hz_b')
       exact hcg'.congr hev'.symm
-  -- Step 6: Apply `discrete_fourier_coeff_bound` on `[r_max / 2, r_new]`.
+  -- Apply `discrete_fourier_coeff_bound` on `[r_max / 2, r_new]`.
   have hsum_half : Summable (fun n => ‖a n‖ * (r_max / 2) ^ n) := by
     have h := summable_norm_pow_of_geom hr_max_pos (le_of_lt hM_pos) hbound_rmax
       (z := ((r_max / 2 : ℝ) : ℂ))
@@ -3377,24 +3372,12 @@ theorem complex_branch_archimedean_bound {d D_s : ℕ} (hd : 1 ≤ d) {H ρ : �
 
 end GlobalContinuation
 
-/-!
-### Section 4: Explicit Polynomial-Bit-Size Archimedean Bound and Integer `Y`-Discriminant
--/
+/-! ## Archimedean bounds and the discriminant in `Y` -/
 
 section ExplicitArchimedeanBound
 
-/-- **Explicit Archimedean Bound for Constant-Leading-Coefficient Algebraic Power Series**:
-Combines `complex_resultant_coeff_bound`, `cauchy_nonzero_root_lower_bound_complex`, and
-`complex_branch_archimedean_bound` into a single explicit exponential-in-`n` (polynomial-bit-size)
-bound on the power-series coefficients `a n`.
-
-Given `G ∈ ℂ[s][Y]` with `Y`-degree `≤ d` (`d ≥ 1`), constant leading coefficient `G.coeff d = C c`
-with `1 ≤ ‖c‖`, `s`-degree `≤ D_s`, coefficient norms `≤ H` (`1 ≤ H`), nonzero `Y`-discriminant
-`R := G.resultant G.derivative d (d - 1) ≠ 0`, and a lower bound `0 < c_low ≤ ‖R.coeff ν‖` on the
-lowest nonzero coefficient of `R` (e.g., `c_low = 1` when `R` has integer coefficients), every
-formal power-series root `a : ℕ → ℂ` of `G` obeys:
-`‖a n‖ ≤ (1 + (D_s + 1) * H) * (1 + M_R / c_low) ^ n`,
-where `M_R = (2 * d - 1)! * (d * (D_s + 1) * H) ^ (2 * d - 1)`. -/
+/-- The coefficient bound for the resultant and Cauchy's root bound give a common radius estimate
+for the complex branches. -/
 theorem complex_branch_archimedean_bound_explicit {d D_s : ℕ} (hd : 1 ≤ d)
     {H c_low : ℝ} (hH : 1 ≤ H) (hc_low_pos : 0 < c_low)
     (G : Polynomial (Polynomial ℂ)) (hdeg : G.natDegree ≤ d)

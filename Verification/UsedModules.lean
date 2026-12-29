@@ -1,9 +1,9 @@
 import Lean
 
-/-!
-Report syntactic dependencies of selected declarations in compiled proof terms.
-Trace the local and proof B libraries, stopping at Lean and Mathlib imports.
-A shorter list does not imply that the other source imports can be removed.
+/-! # Dependencies of compiled proofs
+
+Trace declarations in Smale5 and the bundled Siegel proof up to imports from Lean and
+Mathlib.
 -/
 open Lean
 

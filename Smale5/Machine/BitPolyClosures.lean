@@ -3,8 +3,6 @@ Copyright (c) 2026 Jiashuo Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiashuo Li
 -/
--- Based on MMN/BitPolyClosures.lean from Jiashuo Li’s matching-mimicking-networks (Apache 2.0).
-
 import Smale5.Machine.BitPolyCompiler
 import Mathlib.Tactic.DeriveFintype
 
@@ -29,7 +27,7 @@ private def setOptBit (_ : OptBit) (o : Option Bool) : OptBit := o
 private def isSomeBit : OptBit → Bool | none => false | some _ => true
 private def getOptBit : OptBit → Bool | none => false | some b => b
 
-/-! ## Additional linear-time stack gadgets -/
+/-! ## Linear-time stack operations -/
 
 /-- Pop `src`, pushing each bit onto `dst` and `true` onto `cnt`. -/
 def revMoveCountStmt {K Λ σ : Type} (src dst cnt : K) (self next : Λ)

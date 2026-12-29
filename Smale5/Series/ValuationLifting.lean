@@ -267,20 +267,8 @@ private lemma le_of_pow_le_pow {Γ₀ : Type*} [LinearOrderedCommGroupWithZero �
   push Not at hlt
   exact not_lt_of_ge h (pow_lt_pow_left₀ hlt zero_le (by omega))
 
-/-- **One-Shot Maximal-Ideal Scaling Descent**:
-Given a monic `v`-integral power series `c` of degree `d ≥ 1` whose non-leading coefficients all
-lie strictly in the maximal ideal (`∀ j < d, ∀ k, v (c j k) < 1`), with unit-normalized
-discriminant of order `ν` and formal root `y`, there exists a finite number-field extension
-`L / K`, an extended place `w ∣ v`, and a nonzero scalar `ϖ : L` with `w ϖ < 1` such that
-`c_sc := seriesScaleY ϖ d (seriesMap (algebraMap K L) c)` and
-`y_sc := fun n => ϖ⁻¹ * algebraMap K L (y n)` satisfy:
-1. `IsMonicSeries c_sc d` and `∀ j k, w (c_sc j k) ≤ 1`,
-2. **`∃ j < d, ∃ k, w (c_sc j k) = 1`** (achieves a `w`-unit coefficient in one step),
-3. `seriesDiscCoeff c_sc d ν ≠ 0`, `∀ k < ν, seriesDiscCoeff c_sc d k = 0`, and
-   `∀ k, w (seriesDiscCoeff c_sc d k) ≤ w (seriesDiscCoeff c_sc d ν)`,
-4. `y_sc` is a formal power series root of `c_sc`,
-5. any constant `y 0 = 0` is preserved (`y_sc 0 = 0`), and any vanishing `c j 0 = 0` is preserved
-   (`c_sc j 0 = 0`). -/
+/-- Rescaling when all lower coefficients lie in the maximal ideal preserves vanishing of the
+constant terms. -/
 theorem series_maximal_ideal_scale_descent
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -308,7 +296,7 @@ theorem series_maximal_ideal_scale_descent
         w.valuation L (seriesDiscCoeff c_sc d ν)) ∧
       (∀ M, (Polynomial.X : Polynomial L) ^ M ∣ (bivTrunc c_sc M d).eval (seqTrunc y_sc M)) := by
   classical
-  -- Step 1: Some non-leading coefficient `c j k` (`j < d`) is nonzero, otherwise `Δ_G = 0`.
+  -- Some non-leading coefficient `c j k` (`j < d`) is nonzero, otherwise `Δ_G = 0`.
   have hex_nz : ∃ j < d, ∃ k, c j k ≠ 0 := by
     by_contra hall
     push Not at hall
@@ -347,7 +335,7 @@ theorem series_maximal_ideal_scale_descent
           · rfl
       rw [hres0, Polynomial.coeff_zero]
     exact hΔ_ne hΔ0
-  -- Step 2: For any nonzero `x : K` with `v x < 1`, define its positive integer additive valuation
+  -- For any nonzero `x : K` with `v x < 1`, define its positive integer additive valuation
   -- `addOrd x : ℕ` so that `v x = WithZero.coe (Multiplicative.ofAdd (-(addOrd x : ℤ)))`.
   let addOrd : K → ℕ := fun x =>
     match v.valuation K x with
@@ -368,7 +356,7 @@ theorem series_maximal_ideal_scale_descent
       have heq : (-( (- Multiplicative.toAdd a).toNat : ℤ)) = Multiplicative.toAdd a := by omega
       refine ⟨by simpa [addOrd, hvx] using hpos, ?_⟩
       simp only [addOrd, hvx, heq, ofAdd_toAdd]
-  -- Step 3: Minimize the scaled integer slope `s(j, k) = addOrd (c j k) * (d! / (d - j))`
+  -- Minimize the scaled integer slope `s(j, k) = addOrd (c j k) * (d! / (d - j))`
   -- over all `(j, k)` with `j < d` and `c j k ≠ 0` using `Nat.find`.
   let P_slope : ℕ → Prop := fun s =>
     ∃ j < d, ∃ k, c j k ≠ 0 ∧ addOrd (c j k) * (d.factorial / (d - j)) = s
@@ -382,7 +370,7 @@ theorem series_maximal_ideal_scale_descent
     intro j hj k hnz
     rw [hs₀]
     exact Nat.find_min' hP_ex ⟨j, hj, k, hnz, rfl⟩
-  -- Step 4: Extract a `b`-th root `ϖ` of `c j₀ k₀` where `b = d - j₀ ≥ 1`.
+  -- Extract a `b`-th root `ϖ` of `c j₀ k₀` where `b = d - j₀ ≥ 1`.
   let b : ℕ := d - j₀
   have hb_pos : 1 ≤ b := by omega
   obtain ⟨L, hFL, hNFL, hAlg, w, ϖ, hwv, hϖ_pow⟩ :=
@@ -400,7 +388,7 @@ theorem series_maximal_ideal_scale_descent
     push Not at hge
     have h1 : (1 : WithZero (Multiplicative ℤ)) ≤ (w.valuation L ϖ) ^ b := one_le_pow₀ hge
     exact not_lt_of_ge h1 hlt_pow
-  -- Step 5: Base-change `c` to `L` and verify the scaling condition `w (cL j k) ≤ w ϖ ^ (d - j)`.
+  -- Base-change `c` to `L` and verify the scaling condition `w (cL j k) ≤ w ϖ ^ (d - j)`.
   have hc_val : ∀ j k, v.valuation K (c j k) ≤ 1 := by
     intro j k
     by_cases hj : j < d
@@ -463,7 +451,7 @@ theorem series_maximal_ideal_scale_descent
       have hint : (addOrd (c j₀ k₀) : ℤ) * (d - j : ℕ) ≤ (addOrd (c j k) : ℤ) * (b : ℕ) := by
         exact_mod_cast hnat
       linarith
-  -- Step 6: Apply `seriesScaleY_unitDisc` and check `w (c_sc j₀ k₀) = 1`.
+  -- Apply `seriesScaleY_unitDisc` and check `w (c_sc j₀ k₀) = 1`.
   obtain ⟨hcsc_mon, hcsc_val, _, hΔsc_ne, hΔsc_lt, hΔsc_unit, hroot_sc⟩ :=
     seriesScaleY_unitDisc (w.valuation L) (by omega) hϖ_ne hcL_mon hscale_cond
       hΔL_ne hΔL_lt hΔL_unit hrootL

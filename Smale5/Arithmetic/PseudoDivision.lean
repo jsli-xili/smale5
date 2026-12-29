@@ -540,7 +540,7 @@ theorem exists_pseudoDiv_pellPoly (D M a b lam : ℤ) (F : IntBivPoly) :
     dsimp only [A1, QZ, res]
     ring
 
-/-! ### Zero-remainder and non-constancy lemmas on infinite Pell conics -/
+/-! ## Remainders on infinite Pell conics -/
 
 /-- If `D > 0` is non-square, `M ≠ 0`, `S ⊆ ℤ × ℤ` is an infinite set of solutions to
 `(M z + a)^2 - D (M w + b)^2 = lam`, and `A0(w) + (M z + a) * A1(w) = 0` for all `(z, w) ∈ S`,

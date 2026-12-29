@@ -54,8 +54,7 @@ theorem no_corner_iff_exclude_clean :
     obtain ⟨N, hc⟩ := exists_clean_corner M
     exact h N hc
 
-/-- The existing characteristic-zero blowup and splitting apply at the
-minimum corner. Integrality here concerns that corner alone. -/
+/-- Apply the characteristic-zero blowup and splitting to the minimum corner. -/
 theorem clean_corner_integral (hd : 3 ≤ d)
     (hIH : ∀ n : ℕ, 1 ≤ n → n < d → TameIntegralityForDeg n)
     (M : StrictUnitLeadingCornerModel d) (hc : CleanCorner M) :
@@ -145,8 +144,8 @@ theorem no_corner_iff_exclude_split :
     obtain ⟨N, hn⟩ := split_corner_of_clean M hc
     exact h N hn
 
-/-- Under the degree induction hypothesis the new root is integral, by
-characteristic-zero Hensel splitting. This alone does not exclude the model. -/
+/-- Hensel splitting and the induction hypothesis in smaller degrees give an integral root at a
+split corner. -/
 theorem split_corner_integral (hd : 2 ≤ d)
     (hIH : ∀ n : ℕ, 1 ≤ n → n < d → TameIntegralityForDeg n)
     (M : StrictUnitLeadingCornerModel d) (hs : SplitCorner M) :
@@ -157,8 +156,9 @@ theorem split_corner_integral (hd : 2 ≤ d)
   exact tameIntegralityForDeg_of_unit_const hd hIH M.w M.hwfac M.hc₁_mon
     M.hc₁_val ht hs.2 M.hΔ₁_str.isUnitLeading M.hroot₁
 
-/-- Historical reduction. The premise fails already in degree three.
-Use tame_core_of_exclude_decaying_integral_split instead. -/
+/-- The exclusion hypothesis here fails in degree three. The degree induction uses
+`tame_core_of_exclude_decaying_integral_split`, which only requires exclusion for corners
+with geometric decay. -/
 theorem tame_core_of_exclude_integral_split (hd : 3 ≤ d)
     (hexclude : ∀ M : StrictUnitLeadingCornerModel d, SplitCorner M →
       (∀ n, M.w.valuation M.L (M.y₁ n) ≤ 1) → False) :
@@ -170,8 +170,8 @@ theorem tame_core_of_exclude_integral_split (hd : 3 ≤ d)
     exact hexclude M hs (split_corner_integral (by omega) hIH M hs)
   exact tameSingleClusterCore_of_no_corner_model hd hno hIH
 
-/-- In the minimum-corner reduction the characteristic-zero split yields
-an honest base-field power series and a proper coprime constant cluster. -/
+/-- The characteristic-zero splitting at the minimum corner gives a power series over the base
+field and a proper coprime cluster in the constant fiber. -/
 theorem exists_integral_split_reduction (hd : 2 ≤ d)
     (hIH : ∀ n : ℕ, 1 ≤ n → n < d → TameIntegralityForDeg n)
     (M : StrictUnitLeadingCornerModel d) :
@@ -194,9 +194,8 @@ theorem exists_integral_split_reduction (hd : 2 ≤ d)
     (cornerModel_all_coeffs_eventuallyValLt_one_explicit N)
   exact ⟨N, G, hy, hs, hg, baseRoot_eval N hg hy, baseRoot_split N hg hs hy⟩
 
-/-- The actual corner furnished by the dichotomy satisfies geometric decay.
-The sole exclusion here is for a decaying, split model with an integral root.
-In particular no decay or extra integrality has been assumed of the input. -/
+/-- Rescaling supplies geometric decay, so it suffices to exclude decaying split corners with an
+integral root. -/
 theorem tame_core_of_exclude_decaying_integral_split (hd : 3 ≤ d)
     (hexclude : ∀ M : StrictUnitLeadingCornerModel d, Decaying M → SplitCorner M →
       (∀ n, M.w.valuation M.L (M.y₁ n) ≤ 1) → False) :

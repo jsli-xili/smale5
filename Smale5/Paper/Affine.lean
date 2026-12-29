@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Paper.Clearing
 import Smale5.Complexity.SingularCompleteness
 
-/-! # The two rational functions immediately before homogenization in Lemma 4 -/
+/-! # Affine coordinates of a rational parametrization -/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper

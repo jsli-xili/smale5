@@ -163,8 +163,8 @@ theorem isDiskBounded_iff_exists_int_bound
     rw [← valToRat_pow, ← map_mul]
     exact (valToRat_le_iff _ _).mpr (hB n)
 
-/-- Forward helper from `IsDiskBounded v (valToRat r)` to a uniform `WithZero (Multiplicative ℤ)`
-radius bound. -/
+/-- Disk boundedness at `valToRat r` gives a uniform bound on `v (f n) * r ^ n` in
+`WithZero (Multiplicative ℤ)`. -/
 theorem exists_int_bound_of_isDiskBounded
     (v : Valuation K (WithZero (Multiplicative ℤ)))
     {r : WithZero (Multiplicative ℤ)} {f : ℕ → K}
@@ -242,7 +242,7 @@ theorem radius_bound_of_seriesShiftY
     _ ≤ max Bz Ba := max_le_max (hBz n) (hBa n)
 
 /-- Tschirnhaus shift `Y = Z - c_{d-1} / d` preserves every radius bound `r ≤ 1` whenever
-`c_{d-1}` is `v`-integral — **valid even at wild primes where `v(d) < 1`** because `(v d)⁻¹`
+`c_{d-1}` is `v`-integral — valid even at wild primes where `v(d) < 1` because `(v d)⁻¹`
 is absorbed into the uniform constant `B`. -/
 theorem radius_bound_of_seriesTschirnhaus
     (v : Valuation K Γ₀) {d : ℕ} {r : Γ₀} (hr : r ≤ 1)
@@ -280,9 +280,8 @@ theorem radius_bound_of_integral_scaled_root
   rw [map_mul, map_pow, pow_mul, mul_comm] at h
   exact h
 
-/-- Direct packaging lemma for `NormalizedSingleClusterHyp`: any `IsDiskBounded` bound at
-radius `valToRat (v ((d! : K) ^ (C * (d + ν + 1) ^ e)))` immediately yields the exact
-`WithZero (Multiplicative ℤ)` conclusion required by `NormalizedSingleClusterHyp`. -/
+/-- Convert the disk estimate at the factorial radius to the valuation bound in
+`NormalizedSingleClusterHyp`. -/
 theorem normalized_radius_bound_of_diskBounded
     (v : Valuation K (WithZero (Multiplicative ℤ)))
     {d ν C e : ℕ} {y : ℕ → K}

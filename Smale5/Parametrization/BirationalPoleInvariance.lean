@@ -20,7 +20,7 @@ open Polynomial MvPolynomial
 private abbrev QbarB := AlgebraicNumbers
 private abbrev QbarFunB := RatFunc AlgebraicNumbers
 
-/-! ### 1. Bivariate Equivalence `ℚ̄[X, Y] ≃ₐ[ℚ̄] (ℚ̄[X])[Y]` and Gauss's Lemma over `ℚ̄[X]` -/
+/-! ## Iterated polynomial rings and Gauss's lemma -/
 
 /-- `ℚ̄[X₀, X₁] ≃ₐ[ℚ̄] (ℚ̄[X₁])[X₀]`, viewing `X₀` as the outer variable and `X₁` as the inner. -/
 noncomputable def bivEquivQbar :
@@ -253,8 +253,7 @@ private lemma degreeOf_zero_swapEquivQbar (f : MvPolynomial (Fin 2) QbarB) :
   rw [← h01]
   exact MvPolynomial.degreeOf_rename_of_injective (Equiv.swap (0 : Fin 2) 1).injective 1
 
-/-- **Kernel of Generic Evaluation on an Absolutely Irreducible Curve**:
-If `g ∈ ℤ[X, Y]` is absolutely irreducible with `deg_X g ≥ 1` and `deg_Y g ≥ 1`, and `(x, y)` in
+/-- If `g ∈ ℤ[X, Y]` is absolutely irreducible with `deg_X g ≥ 1` and `deg_Y g ≥ 1`, and `(x, y)` in
 a field extension `Ω / ℚ̄` satisfies `g(x, y) = 0` with at least one of `x, y` transcendental over
 `ℚ̄`, then `ker(MvPolynomial.aeval ![x, y]) = Ideal.span {toAlgClosure g}`. -/
 theorem ker_aeval_eq_span_of_isAbsIrreducible {g : IntBivPoly}
@@ -290,7 +289,7 @@ theorem ker_aeval_eq_span_of_isAbsIrreducible {g : IntBivPoly}
   · rw [Ideal.span_singleton_le_iff_mem, RingHom.mem_ker]
     exact hon
 
-/-! ### 2. Birational Function-Field Isomorphism and Pole-Count Invariance -/
+/-! ## Birational invariance of the pole count -/
 
 /-- The quotient ring `ℚ̄[X, Y] / (g)` embedded into `Ω` via `aeval ![x, y]` generates `Ω` as its
 fraction field whenever `IntermediateField.adjoin ℚ̄ {x, y} = ⊤`. -/
@@ -344,8 +343,7 @@ private lemma exists_div_of_adjoin_pair_eq_top {g : IntBivPoly}
   have hz : z ∈ IntermediateField.adjoin QbarB ({x, y} : Set Ω) := hadj.symm ▸ trivial
   exact hle hz
 
-/-- **Birational Function-Field Isomorphism**:
-Any two birational parametrizations `(x₁, y₁)` in `Ω₁` and `(x₂, y₂)` in `Ω₂` of an absolutely
+/-- Any two birational parametrizations `(x₁, y₁)` in `Ω₁` and `(x₂, y₂)` in `Ω₂` of an absolutely
 irreducible curve `g` (`deg_X g ≥ 1`, `deg_Y g ≥ 1`) are intertwined by a `ℚ̄`-algebra isomorphism
 `e : Ω₁ ≃ₐ[ℚ̄] Ω₂` sending `x₁ ↦ x₂` and `y₁ ↦ y₂`. -/
 theorem algEquiv_of_birational_param {g : IntBivPoly}
@@ -511,9 +509,8 @@ theorem placesAtInf_encard_eq_of_algEquiv {Ω₁ Ω₂ : Type}
   change S₂.encard = S₁.encard
   rw [← hbij.image_eq, hbij.injOn.encard_image]
 
-/-- **Birational Invariance of Places at Infinity for Nonhyperbolic Curves**:
-If `g ∈ ℤ[X, Y]` is absolutely irreducible (`deg_X g ≥ 1`, `deg_Y g ≥ 1`) and nonhyperbolic,
-then **every** birational parametrization `(x, y)` of `g` in `RatFunc AlgebraicNumbers` has
+/-- If `g ∈ ℤ[X, Y]` is absolutely irreducible (`deg_X g ≥ 1`, `deg_Y g ≥ 1`) and nonhyperbolic,
+then every birational parametrization `(x, y)` of `g` in `RatFunc AlgebraicNumbers` has
 at most 2 places at infinity. -/
 theorem placesAtInf_le_two_of_birational_param {g : IntBivPoly}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -536,7 +533,7 @@ theorem placesAtInf_le_two_of_birational_param {g : IntBivPoly}
   · exact le_of_lt (by norm_num : (1 : ℕ∞) < 2)
   · exact le_rfl
 
-/-! ### 3. Birationality Criterion and Homogeneous Pullback Curve Equation in `RatFunc ℚ̄` -/
+/-! ## The function field and the homogeneous curve equation -/
 
 /-- The generator `X` in `RatFunc AlgebraicNumbers`. -/
 noncomputable abbrev ratFuncX : QbarFunB :=
@@ -600,8 +597,7 @@ theorem transcendental_or_of_adjoin_eq_top {x y : QbarFunB}
   rw [hev p] at hp
   exact hp0 (RatFunc.algebraMap_injective QbarB (hp.trans (map_zero _).symm))
 
-/-- **Homogeneous Pullback Implies `RatFunc ℚ̄` Curve Equation**:
-If `pullback3 (homogBiv g d) A B C = 0` in `ℤ[u, v]` with `g.totalDegree ≤ d` and `C ≠ 0`,
+/-- If `pullback3 (homogBiv g d) A B C = 0` in `ℤ[u, v]` with `g.totalDegree ≤ d` and `C ≠ 0`,
 then `x = dehomog A / dehomog C` and `y = dehomog B / dehomog C` satisfy
 `MvPolynomial.aeval ![x, y] (toAlgClosure g) = 0` in `RatFunc AlgebraicNumbers`. -/
 theorem aeval_toAlgClosure_eq_zero_of_pullback3 {g A B C : IntBivPoly} {d : ℕ}
@@ -687,17 +683,10 @@ theorem aeval_toAlgClosure_eq_zero_of_pullback3 {g A B C : IntBivPoly} {d : ℕ}
   rw [hpull_eval] at hscale
   exact (mul_eq_zero.mp hscale).resolve_left (pow_ne_zero d hc_ne)
 
-/-! ### 4. Birational Parametrization → `CanonicalParam g` Bridge -/
+/-! ## Normalization of birational parametrizations -/
 
-/-- **Birational Parametrization → `CanonicalParam g` Bridge**:
-Given an absolutely irreducible nonhyperbolic curve `g ∈ ℤ[X, Y]` (`deg_X g ≥ 1`, `deg_Y g ≥ 1`,
-`totalDegree ≤ d`) and any degree-`N` homogeneous integer parametrization `(A, B, C)` with
-`maxCoeff2 ≤ H`, `pullback3 (homogBiv g d) A B C = 0`, `dehomog C ≠ 0`, and birationality
-`IntermediateField.adjoin ℚ̄ {A/C, B/C} = ⊤`, if the base-point-free degree `N'` produced by
-`remove_basepoints_homog` is even (`N' = 2 * m`), then there exists `p : CanonicalParam g` with:
-1. explicit polynomial bit-size bound `p.bitSize ≤ canonicalParamBitSizeBound m H'`, where
-   `H' = (N + 1)^2 * (2 * N + 2)^(2 * N) * H`, and
-2. coprime preimage lifting for every non-base-point integer evaluation of `(A, B, C)`. -/
+/-- Normalize a birational parametrization of even degree while preserving coprime lifts of
+evaluations away from the base points. -/
 theorem canonicalParam_of_birational_even_param
     {g A B C : IntBivPoly} {d N H : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)

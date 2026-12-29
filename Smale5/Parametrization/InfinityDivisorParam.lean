@@ -25,12 +25,9 @@ open scoped Classical
 private abbrev QbarI := AlgebraicNumbers
 private abbrev QbarFunI := RatFunc AlgebraicNumbers
 
-/-! ### 1. General Non-Squarefree Divisor → Polynomial Bit-Size `CanonicalParam g` -/
+/-! ## Parametrization with a divisor of arbitrary multiplicities -/
 
-/-- **General Non-Squarefree Adjoint Matrix → Polynomial Bit-Size `CanonicalParam g`**:
-Upgrades `effective_adjoint_matrix_to_canonicalParam` directly with the uniform polynomial bit-size
-collapse `canonicalParamBitSizeBoundArb_adjoint_le`, accepting any nonzero divisor `D ∈ ℚ̄[t]`
-(not necessarily squarefree) with `D.eval t₀ ≠ 0` and `(d - 1) * m ≤ D.natDegree + 2`. -/
+/-- An adjoint divisor avoiding the chosen parameter may have repeated factors. -/
 theorem effective_adjoint_matrix_to_poly_canonicalParam
     {g : IntBivPoly} {d m M H_A C_A e_A : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -97,7 +94,7 @@ theorem effective_adjoint_matrix_to_poly_canonicalParam
     hd3 hm hmd hdL hHF_size hH_A_size hN'_le
   exact ⟨cp, le_trans hbit hcollapse, hsurj⟩
 
-/-! ### 2. Denominator Root Count `≤ 2` for Nonhyperbolic Parametrizations -/
+/-! ## At most two denominator roots in the nonhyperbolic case -/
 
 private lemma ratFuncPlaceFin_pole_of_root_and_ne {α : QbarI} {P C : Polynomial QbarI}
     (hC_ne : C ≠ 0) (hC_root : C.eval α = 0) (hP_ne : P.eval α ≠ 0) :
@@ -155,7 +152,7 @@ theorem roots_toFinset_card_le_two_of_placesAtInf_le_two
       _ ≤ 2 := hinf
   exact_mod_cast henc
 
-/-! ### 3. Canonical Infinity Divisor `D_∞` of Degree `2 * m - 4` -/
+/-! ## The divisor at infinity of degree `2 * m - 4` -/
 
 private lemma multiset_eq_replicate_of_toFinset_eq_singleton {α : Type*} [DecidableEq α]
     (s : Multiset α) (a : α) (h : s.toFinset = {a}) :
@@ -193,8 +190,7 @@ private lemma multiset_eq_add_replicate_of_toFinset_eq_pair {α : Type*} [Decida
       · exact hxa rfl
       · exact hxb (Finset.mem_singleton.mp hmem')
 
-/-- **Canonical Infinity Divisor Construction (`r ∈ {1, 2}`)**:
-Given any polynomial `C ∈ ℚ̄[t]` of degree `m ≥ 1` with at most `2` distinct roots in `ℚ̄` and
+/-- Given any polynomial `C ∈ ℚ̄[t]` of degree `m ≥ 1` with at most `2` distinct roots in `ℚ̄` and
 `C.eval t₀ ≠ 0`, there exists a nonzero polynomial `D_∞ ∈ ℚ̄[t]` supported on the roots of `C`
 such that:
 - `D_∞ ∣ C ^ 2`,
@@ -310,14 +306,10 @@ theorem exists_infinity_divisor_of_roots_card_le_two
         Polynomial.natDegree_pow, Polynomial.natDegree_X_sub_C, mul_one]
       omega
 
-/-! ### 4. Master Nonhyperbolic Parametrization + Full Divisor `D_adj * D_∞` -/
+/-! ## Parametrization with the divisor `D_adj * D_∞` -/
 
-/-- **Exact-Degree Parametrization with Full Adjoint + Infinity Divisor**:
-For any nonhyperbolic absolutely irreducible `g ∈ ℤ[X, Y]` with `1 ≤ deg_X g`, `1 ≤ deg_Y g`,
-and a nonsingular integer point `(x₀, y₀)`, produces an exact-degree (`1 ≤ m ≤ d`) basepoint-free
-birational parametrization `(A, B, C)` with `C.natDegree = m`, finite lift `t₀` of `(x₀, y₀)`,
-Wronskian conductor `D_adj`, and canonical infinity divisor `D_∞ ∣ C ^ 2` such that `D = D_adj * D_∞`
-avoids `t₀` and satisfies `(d - 1) * m ≤ (D_adj * D_∞).natDegree + 2`. -/
+/-- Adding a divisor supported at infinity leaves at most two degrees after division by the
+adjoint divisor and preserves nonvanishing at `t₀`. -/
 theorem nonhyperbolic_exists_exact_deg_param_and_full_divisor
     {g : IntBivPoly} (hg : IsAbsIrreducible g)
     (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -370,11 +362,8 @@ theorem nonhyperbolic_exists_exact_deg_param_and_full_divisor
     hC_ne, hD_adj_ne, hD_inf_ne, hbp, htr, hadj, hon, hCt₀, hx₀, hy₀,
     hD_adj_t₀, hD_inf_t₀, hD_inf_dvd, hD_adj_dvd, hfull_deg⟩
 
-/-- **Full-Divisor Matrix → `NonhyperbolicParamHyp` Clause 3 Bridge (`d ≥ 3`)**:
-If an integer constraint matrix `A_mat` of polynomial entry bit-size has rational kernel
-dimension `≥ 3` and enforces `D_adj * D_inf ∣ P(A, B, C)` on degree-`(d - 1)` ternary forms,
-then `g` admits a `CanonicalParam g` with uniform polynomial bit-size and full nonsingular
-integer-point surjectivity. -/
+/-- An integer matrix encoding the full divisor gives a parametrization of polynomial bit size
+covering the nonsingular integer points. -/
 theorem nonhyperbolic_full_divisor_matrix_to_poly_canonicalParam
     {g : IntBivPoly} {d m M H_A C_A e_A : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)

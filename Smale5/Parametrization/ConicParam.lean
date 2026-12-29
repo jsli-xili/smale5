@@ -22,7 +22,7 @@ noncomputable section
 
 namespace Smale5
 
-/-! ### 1. Degree-2 Evaluation and Hessian Nondegeneracy -/
+/-! ## Evaluation and Hessian nondegeneracy for conics -/
 
 /-- Hessian determinant `det [[2a, b, d], [b, 2c, e], [d, e, 2f]]` of a ternary quadratic form. -/
 def hessDet {R : Type*} [CommRing R] (a b c d e f : R) : R :=
@@ -114,7 +114,7 @@ lemma not_isotropic_plane_of_hessDet_ne_zero {R : Type*} [CommRing R] [IsDomain 
     exact absurd ((mul_eq_zero.mp h).resolve_right hdet) (pow_ne_zero 2 h2)
 
 
-/-- Helper: `C c * X 0 ^ i * X 1 ^ j = monomial (monomialExp i j) c`. -/
+/-- `C c * X 0 ^ i * X 1 ^ j = monomial (monomialExp i j) c`. -/
 private lemma C_mul_X_pow_eq_monomial {R : Type*} [CommRing R] (c : R) (i j : ℕ) :
     (MvPolynomial.C c * MvPolynomial.X 0 ^ i * MvPolynomial.X 1 ^ j : MvPolynomial (Fin 2) R) =
       MvPolynomial.monomial (monomialExp i j) c := by
@@ -278,8 +278,7 @@ private lemma quad_splits_algClosed {K : Type*} [Field K] [IsAlgClosed K]
   simp only [map_neg, map_sub, map_mul]
   ring
 
-/-- **Nondegeneracy of Absolutely Irreducible Conics**:
-If `g ∈ ℤ[X, Y]` has total degree `2` and is absolutely irreducible over `ℚ̄`, then
+/-- If `g ∈ ℤ[X, Y]` has total degree `2` and is absolutely irreducible over `ℚ̄`, then
 the Hessian determinant of its homogenization is nonzero. -/
 theorem hessDet_ne_zero_of_absIrred {g : IntBivPoly}
     (hdeg : g.totalDegree = 2) (hirr : IsAbsIrreducible g) :
@@ -500,7 +499,7 @@ theorem hessDet_ne_zero_of_absIrred {g : IntBivPoly}
         ring
       exact contra_factor _ _ _ _ _ _ (Or.inr hC0) (Or.inr one_ne_zero) hfac
 
-/-! ### 2. Homogeneous Quadratic Parametrization via Conic Projection -/
+/-! ## Quadratic forms from conic projection -/
 
 /-- The `i`-th coordinate (`i ∈ {0, 1, 2}`) of a triple. -/
 private def tripleCoord {R : Type*} (i : Fin 3) (p : R × R × R) : R :=
@@ -1049,9 +1048,9 @@ lemma conicProject_nonconst {a b c d e f : ℤ} (hdet : hessDet a b c d e f ≠ 
     have hC2_ne : C₂ ≠ 0 := by rw [show C₂ = evalInt ABC.2.2 t₂ 1 from rfl, hC_eval]; simpa using hC2
     exact mul_ne_zero (mul_ne_zero hC2_ne hL1) (sub_ne_zero.mpr htne) hfinal
 
-/-! ### 3. Lemma 4 for Degree-2 Conics -/
+/-! ## Lemma 4 for conics -/
 
-/-- Helper: for `quadEvenSum` / `quadOddSum` at `m = 2`, evaluating `A'(δ, 1)` over `ℚ̄`
+/-- For `quadEvenSum` / `quadOddSum` at `m = 2`, evaluating `A'(δ, 1)` over `ℚ̄`
 where `δ² = D` gives `quadEvenSum A' 2 D + δ * quadOddSum A' 2 D`. -/
 private lemma eval_homog2_algClosed_eq_quadSum {A : IntBivPoly} (hA : A.IsHomogeneous 2)
     (D : ℤ) (δ : AlgebraicNumbers) (hδ : δ ^ 2 = (D : AlgebraicNumbers)) :
@@ -1094,7 +1093,7 @@ private lemma eval_homog2_algClosed_eq_quadSum {A : IntBivPoly} (hA : A.IsHomoge
   push_cast
   ring
 
-/-- Helper: `eval ![u, v] (toAlgClosure (linSubst p q r s P)) = eval ![p u + q v, r u + s v] (toAlgClosure P)`. -/
+/-- `eval ![u, v] (toAlgClosure (linSubst p q r s P)) = eval ![p u + q v, r u + s v] (toAlgClosure P)`. -/
 private lemma eval_toAlgClosure_linSubst (p q r s : ℤ) (P : IntBivPoly) (u v : AlgebraicNumbers) :
     MvPolynomial.eval ![u, v] (toAlgClosure (linSubst p q r s P)) =
       MvPolynomial.eval ![(p : AlgebraicNumbers) * u + (q : AlgebraicNumbers) * v,
@@ -1115,7 +1114,7 @@ private lemma eval_toAlgClosure_linSubst (p q r s : ℤ) (P : IntBivPoly) (u v :
       simp [MvPolynomial.aeval_X, varX, varY, MvPolynomial.map_C, MvPolynomial.map_X,
         MvPolynomial.eval_C, MvPolynomial.eval_X, Int.coe_castRingHom]
 
-/-- Helper: `maxCoeff2 (C s * P) ≤ s.natAbs * maxCoeff2 P`. -/
+/-- `maxCoeff2 (C s * P) ≤ s.natAbs * maxCoeff2 P`. -/
 private lemma maxCoeff2_C_mul_le (s : ℤ) (P : IntBivPoly) :
     maxCoeff2 (MvPolynomial.C s * P) ≤ s.natAbs * maxCoeff2 P := by
   change (MvPolynomial.C s * P).support.sup (fun e => ((MvPolynomial.C s * P).coeff e).natAbs) ≤ _
@@ -1124,7 +1123,7 @@ private lemma maxCoeff2_C_mul_le (s : ℤ) (P : IntBivPoly) :
   rw [MvPolynomial.coeff_C_mul, Int.natAbs_mul]
   exact Nat.mul_le_mul_left _ (natAbs_coeff_le_maxCoeff2 P e)
 
-/-- Helper: for homogeneous degree-2 `P`, `(evalInt P 1 0).natAbs ≤ maxCoeff2 P` and
+/-- For homogeneous degree-2 `P`, `(evalInt P 1 0).natAbs ≤ maxCoeff2 P` and
 `(evalInt P 0 1).natAbs ≤ maxCoeff2 P`. -/
 private lemma natAbs_evalInt_10_le_maxCoeff2 {P : IntBivPoly} (hP : P.IsHomogeneous 2) :
     (evalInt P 1 0).natAbs ≤ maxCoeff2 P := by
@@ -1138,7 +1137,7 @@ private lemma natAbs_evalInt_01_le_maxCoeff2 {P : IntBivPoly} (hP : P.IsHomogene
   simp [Finset.sum_range_succ, coeffIJ]
   exact natAbs_coeff_le_maxCoeff2 P _
 
-/-- Helper: bit-size bound on `maxCoeff2 (linSubst p q r s P)` for homogeneous degree-2 `P`. -/
+/-- Bit-size bound on `maxCoeff2 (linSubst p q r s P)` for homogeneous degree-2 `P`. -/
 private lemma size_maxCoeff2_linSubst_quad_le {P : IntBivPoly} (hP : P.IsHomogeneous 2)
     (p q r s : ℤ) :
     (maxCoeff2 (linSubst p q r s P)).size ≤
@@ -1161,7 +1160,7 @@ private lemma size_maxCoeff2_linSubst_quad_le {P : IntBivPoly} (hP : P.IsHomogen
   have h9 : (9 : ℕ).size = 4 := by decide
   omega
 
-/-- Helper: coverage transfer across `linSubst p q r s` for homogeneous degree-2 `(A, B, C)`. -/
+/-- Coverage transfer across `linSubst p q r s` for homogeneous degree-2 `(A, B, C)`. -/
 private lemma cover_of_linSubst_quad {A B C : IntBivPoly}
     (hA : A.IsHomogeneous 2) (hB : B.IsHomogeneous 2) (hC : C.IsHomogeneous 2)
     {p q r s : ℤ} (hdet : p * s - q * r ≠ 0)
@@ -1183,10 +1182,9 @@ private lemma cover_of_linSubst_quad {A B C : IntBivPoly}
   · rw [hqB, hBy, Int.mul_ediv_cancel _ hCv]
 
 set_option maxHeartbeats 1200000 in
-/-- **Lemma 4 for Degree-2 Conics**:
-Every absolutely irreducible `g ∈ ℤ[X, Y]` of total degree `2` admitting an integer zero
+/-- Every absolutely irreducible `g ∈ ℤ[X, Y]` of total degree `2` admitting an integer zero
 admits a `CanonicalParam g` of linear bit-size `≤ 120 * (maxCoeff2 g).size + 600` whose
-coprime integer image covers **every** integer zero of `g`. -/
+coprime integer image covers every integer zero of `g`. -/
 theorem canonicalParam_of_conic (g : IntBivPoly)
     (hdeg : g.totalDegree = 2)
     (hirr : IsAbsIrreducible g)
@@ -1217,11 +1215,11 @@ theorem canonicalParam_of_conic (g : IntBivPoly)
   rcases hzero with ⟨x₀, y₀, hxy0⟩
   have hQ0 : ternaryQuad a b c d e f (x₀, y₀, 1) = 0 := by
     rw [← evalInt_of_totalDegree_le_two (le_of_eq hdeg)]; exact hxy0
-  -- Step 1: Cassels's small-zero theorem gives `P ≠ 0` with `G(P) = 0` and `tripleSup P ≤ (5 H + 1)²`
+  -- Cassels's small-zero theorem gives `P ≠ 0` with `G(P) = 0` and `tripleSup P ≤ (5 H + 1)²`
   obtain ⟨P, hP_ne, hP_zero, hP_sup⟩ :=
     cassels_ternaryQuad_small_zero a b c d e f (x₀, y₀, 1)
       (by intro h; have := congrArg (fun p : ℤ × ℤ × ℤ => p.2.2) h; norm_num at this) hQ0
-  -- Step 2: Choose complementary basis `(W₁, W₂)` with `tripleSup W₁, W₂ ≤ 1` and `det [P, W₁, W₂] ≠ 0`
+  -- Choose complementary basis `(W₁, W₂)` with `tripleSup W₁, W₂ ≤ 1` and `det [P, W₁, W₂] ≠ 0`
   let W₁ : ℤ × ℤ × ℤ :=
     if P.2.2 ≠ 0 then (1, 0, 0) else if P.1 ≠ 0 then (0, 1, 0) else (1, 0, 0)
   let W₂ : ℤ × ℤ × ℤ :=
@@ -1241,7 +1239,7 @@ theorem canonicalParam_of_conic (g : IntBivPoly)
       have hp1 : P.2.1 ≠ 0 := by
         intro h1; apply hP_ne; rcases P with ⟨p0, p1, p2⟩; simp_all
       simpa using neg_ne_zero.mpr hp1
-  -- Step 3: Build raw homogeneous degree-2 parametrization `(A, B, C)` via conic projection
+  -- Build raw homogeneous degree-2 parametrization `(A, B, C)` via conic projection
   let ABC := conicProjectPolys a b c d e f P W₁ W₂
   let A : IntBivPoly := ABC.1
   let B : IntBivPoly := ABC.2.1
@@ -1272,7 +1270,7 @@ theorem canonicalParam_of_conic (g : IntBivPoly)
       · ring
     rw [heq_t, hproj] at hsc
     exact (mul_eq_zero.mp hsc.symm).resolve_left (pow_ne_zero 2 hCv)
-  -- Step 4: Every integer zero `(x, y)` of `g` is covered by `(A, B, C)`
+  -- Every integer zero `(x, y)` of `g` is covered by `(A, B, C)`
   have hcover : ∀ x y : ℤ, evalInt g x y = 0 →
       ∃ u v : ℤ, evalInt C u v ≠ 0 ∧
         evalInt A u v = x * evalInt C u v ∧
@@ -1399,7 +1397,7 @@ theorem canonicalParam_of_conic (g : IntBivPoly)
           have hC_eq : evalInt C u v = sc * 1 := congrArg (fun p => p.2.2) hev
           refine ⟨u, v, by rw [hC_eq, mul_one]; exact hsc, by rw [hA_eq, hC_eq]; ring,
             by rw [hB_eq, hC_eq]; ring⟩
-  -- Step 5: Extract coefficients of `C(U, V) = α U² + β U V + γ V²`, non-constancy, and size bounds
+  -- Extract coefficients of `C(U, V) = α U² + β U V + γ V²`, non-constancy, and size bounds
   have hC_nz : ∃ u₀ v₀ : ℤ, evalInt C u₀ v₀ ≠ 0 := by
     obtain ⟨u₀, v₀, hC0, _, _⟩ := hcover x₀ y₀ hxy0
     exact ⟨u₀, v₀, hC0⟩
@@ -1468,7 +1466,7 @@ theorem canonicalParam_of_conic (g : IntBivPoly)
     · exact Or.inl (by rw [h1]; exact h)
     · exact Or.inr (by rw [h2]; exact h)
     · exact absurd (by rw [← h3]; exact hCv) h
-  -- Step 6: Classify `C(U, V) = α U² + β U V + γ V²` by discriminant `Δ = β² - 4 α γ`
+  -- Classify `C(U, V) = α U² + β U V + γ V²` by discriminant `Δ = β² - 4 α γ`
   set Δ : ℤ := β ^ 2 - 4 * α * γ
   have hΔ_le : Δ.natAbs ≤ 5 * M ^ 2 := by
     have t1 := Int.natAbs_sub_le (β ^ 2) (4 * α * γ)
@@ -1490,7 +1488,7 @@ theorem canonicalParam_of_conic (g : IntBivPoly)
         nlinarith
       nlinarith
     by_cases hδ0 : δ = 0
-    · -- **Case 1: `Δ = 0` → `singleLinear`**
+    · -- Case 1: `Δ = 0` → `singleLinear`
       have hΔ0 : Δ = 0 := by rw [hδ, hδ0]; ring
       by_cases hα0 : α = 0
       · -- Case 1a: `α = 0, β = 0, γ ≠ 0`, `C(U, V) = γ * (0 * U + 1 * V)²`
@@ -1706,7 +1704,7 @@ theorem canonicalParam_of_conic (g : IntBivPoly)
             (by rw [hevC₁]; exact mul_ne_zero hs0 hCv)
             (by rw [hevA₁, hevC₁, hAx]; ring)
             (by rw [hevB₁, hevC₁, hBy]; ring)
-    · -- **Case 2: `Δ = δ² ≠ 0` → `splitLinear`**
+    · -- Case 2: `Δ = δ² ≠ 0` → `splitLinear`
       by_cases hα0 : α = 0
       · -- Case 2a: `α = 0, β ≠ 0`: `C(U, V) = 1 * (0 * U + 1 * V)^1 * (β * U + γ * V)^1`
         have hβ0 : β ≠ 0 := by
@@ -1918,7 +1916,7 @@ theorem canonicalParam_of_conic (g : IntBivPoly)
             (by rw [hevC₁]; exact mul_ne_zero hs0 hCv)
             (by rw [hevA₁, hevC₁, hAx]; ring)
             (by rw [hevB₁, hevC₁, hBy]; ring)
-  · -- **Case 3: `¬ IsSquare Δ` → `imagQuad` / `realQuad`**
+  · -- Case 3: `¬ IsSquare Δ` → `imagQuad` / `realQuad`
     have hα0 : α ≠ 0 := by
       intro h0
       apply hΔsq

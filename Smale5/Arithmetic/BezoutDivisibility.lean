@@ -22,7 +22,7 @@ set_option relaxedAutoImplicit false
 
 namespace Smale5
 
-/-! ### 1. Homogeneous Bézout / Sylvester divisibility -/
+/-! ## Divisibility from homogeneous Bézout identities -/
 
 /-- Pointwise Bézout divisibility lemma (Section 3):
 if `S₁ A + T₁ L = K u^{m+1}` and `S₂ A + T₂ L = K v^{m+1}` at coprime `(u, v)` with
@@ -74,7 +74,7 @@ theorem dvd_of_homog_bezout
       MvPolynomial.eval_X] using this
   exact dvd_of_bezout_eval hcop he1 he2 hdivA
 
-/-! ### 2. Congruence lifting and linear denominator divisibility -/
+/-! ## Congruence lifting and linear denominators -/
 
 /-- General evaluation congruence for bivariate integer polynomials:
 if `M ∣ (a₁ - a₂)` and `M ∣ (b₁ - b₂)`, then `M ∣ (A(a₁, b₁) - A(a₂, b₂))`. -/
@@ -217,7 +217,7 @@ theorem dvd_eval_one_zero_of_homog_coprime
   have hcopPow : IsCoprime (u ^ m) v := hcop.pow_left
   exact hcopPow.symm.dvd_of_dvd_mul_left hv0
 
-/-! ### 3. Affine-line certificate soundness (Section 3) -/
+/-! ## Soundness of affine-line certificates -/
 
 /-- Any non-constant univariate integer polynomial `P ∈ ℤ[T]` has finite fibers over `ℤ`. -/
 theorem finite_fiber_of_natDegree_pos (P : Polynomial ℤ) (hdeg : 1 ≤ P.natDegree) (c : ℤ) :
@@ -262,7 +262,7 @@ theorem affineLine_cert_implies_infinite (f : IntBivPoly) (P Q : Polynomial ℤ)
       exact congrArg Prod.snd ht
   exact Set.infinite_univ hZfin
 
-/-! ### 4. Pell conic unit action and certificate soundness (Section 3) -/
+/-! ## Pell units and soundness of conic certificates -/
 
 /-- The `n`-th step of the Pell unit action `(r + s √D)^n (u₀ + v₀ √D)` on `ℤ²`. -/
 def pellOrbit (D r s u₀ v₀ : ℤ) : ℕ → ℤ × ℤ

@@ -4,12 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Smale5.Rational.Lift
 import Smale5.Paper.ConicPoint
-import Smale5.Geometry.AdjointStep34Auto
+import Smale5.Geometry.AdjointConicPullback
 
-/-! # Evaluation at a rational point on the source curve
-The two evaluations needed in the effective adjoint argument are over ℚ.
-No bound on the rational point, including its denominator, is used.
--/
+/-! # Evaluating adjoint forms at a rational point -/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper

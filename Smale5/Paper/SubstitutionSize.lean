@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Paper.Affine
 import Smale5.Arithmetic.PseudoDivision
 
-/-! # Polynomial cost of clearing q(T) in a coefficient of I(X,p(T)/q(T)) -/
+/-! # Coefficient bounds after clearing denominators -/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper

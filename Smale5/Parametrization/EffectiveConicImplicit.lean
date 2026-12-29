@@ -22,7 +22,7 @@ namespace Smale5
 
 open MvPolynomial Matrix
 
-/-! ### 1. Rank-Deficient Effective Siegel's Lemma -/
+/-! ## Siegel's lemma for a rank-deficient system -/
 
 /-- Rank-deficient effective Siegel's Lemma: if an `M × n` integer matrix `A` with entries
 bounded by `H` has a nontrivial rational kernel vector, then it has a nonzero integer kernel
@@ -169,7 +169,7 @@ theorem siegel_int_kernel_of_exists_rat_ne_zero {M n : ℕ}
         Nat.pow_le_pow_right (by omega) (by omega)
       exact le_trans hle1 (le_trans (ht_pow j) hle2)
 
-/-! ### 2. Homogeneous Ternary Monomial Indexing and Product Bounds -/
+/-! ## Ternary monomials and product bounds -/
 
 /-- Construct a ternary exponent vector `(a, b, c) : Fin 3 →₀ ℕ`. -/
 noncomputable def ternMonom (a b c : ℕ) : Fin 3 →₀ ℕ :=
@@ -321,22 +321,14 @@ lemma natAbs_coeff_mul_monomial_one_le (F : IntTernPoly) (m e : Fin 3 →₀ ℕ
     rw [hcoeff]
     simp
 
-/-! ### 3. Effective Conic Implicitization (Lemma 4, Step 3) -/
+/-! ## An equation for the image conic -/
 
 private lemma cast_intTernPoly_coeff (P : IntTernPoly) (e : Fin 3 →₀ ℕ) :
     (MvPolynomial.map (Int.castRingHom ℚ) P).coeff e = (P.coeff e : ℚ) := by
   simp [MvPolynomial.coeff_map]
 
-/-- **Effective Conic Implicitization (Lemma 4, Step 3)**:
-Suppose `F ∈ ℤ[X₀, X₁, X₂]` is a nonzero homogeneous polynomial of degree `d` with
-`maxCoeff3 F ≤ HF`, and `P₀, P₁, P₂ ∈ ℤ[X₀, X₁, X₂]` are homogeneous polynomials of degree `k`
-(`2 * k ≥ d`) with `maxCoeff3 Pᵢ ≤ HP`. If `(P₀, P₁, P₂)` satisfies a nontrivial homogeneous
-quadratic relation modulo `F` over `ℚ`, then it satisfies a nontrivial **integer** ternary conic
-relation
-  `a P₀² + b P₀ P₁ + c P₁² + d' P₀ P₂ + e P₁ P₂ + f P₂² = F * R`
-with explicit coefficient height bound
-  `max(|a|, |b|, |c|, |d'|, |e|, |f|) ≤ (N * max 1 H_mat) ^ (N - 1)`,
-where `N = 6 + (2 * k - d + 1) ^ 2` and `H_mat = max HF ((k + 1) ^ 2 * HP ^ 2)`. -/
+/-- A nontrivial rational conic relation gives an integer conic equation with coefficients
+bounded by the size of the linear system. -/
 theorem effective_conic_implicitization
     (F P₀ P₁ P₂ : IntTernPoly) {d k HF HP : ℕ}
     (hF_ne : F ≠ 0) (hF_hom : F.IsHomogeneous d) (hFH : maxCoeff3 F ≤ HF)

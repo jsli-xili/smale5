@@ -7,9 +7,8 @@ import Smale5.Local.BranchBounds
 
 /-! # Lemma 4 from the branch estimates
 
-The bound on the initial coefficients of a branch supplies the denominator estimate in
-the adjoint construction. The proof of Lemma 4 uses a rational point without bounding
-its height.
+Bounds on the initial coefficients of each branch control the denominators in the adjoint
+construction.
 -/
 set_option autoImplicit false
 noncomputable section

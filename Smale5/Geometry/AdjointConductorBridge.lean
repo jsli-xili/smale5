@@ -23,7 +23,7 @@ open MvPolynomial Polynomial Matrix
 private abbrev QbarB := AlgebraicNumbers
 private abbrev QbarFunB := RatFunc AlgebraicNumbers
 
-/-! ### 1. Polynomial Root Divisibility and Coprime Conductor Product -/
+/-! ## Roots and coprime conductor factors -/
 
 /-- Evaluating `MvPolynomial.aeval ![A, B, C] F` at a point `r ∈ ℚ̄` equals evaluating `F` at
 `![A.eval r, B.eval r, C.eval r]`. -/
@@ -144,8 +144,7 @@ theorem eval_prod_X_sub_C_ne_zero {S : Finset QbarB} {t₀ : QbarB} (ht₀ : t�
   simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
   exact sub_ne_zero.mpr (fun h => ht₀ (h ▸ hr))
 
-/-- **Coprime Conductor-Times-Basepoints Divisibility**:
-If `D_adj ∣ Q`, `D_adj.eval r ≠ 0` for all `r ∈ S`, and `(X - C r) ∣ Q` for all `r ∈ S`, then
+/-- If `D_adj ∣ Q`, `D_adj.eval r ≠ 0` for all `r ∈ S`, and `(X - C r) ∣ Q` for all `r ∈ S`, then
 `D_adj * (∏ r ∈ S, (X - C r)) ∣ Q`. -/
 theorem mul_prod_X_sub_C_dvd_of_conductor_and_roots
     (D_adj Q : Polynomial QbarB) (S : Finset QbarB)
@@ -161,7 +160,7 @@ theorem mul_prod_X_sub_C_dvd_of_conductor_and_roots
     exact isCoprime_of_eval_ne_zero D_adj r (hD_avoid r hr)
   exact hcop.mul_dvd hD_dvd hprod_dvd
 
-/-! ### 2. Vertical Matrix Stacking and Kernel Dimension Counting -/
+/-! ## Stacked matrices and kernel dimensions -/
 
 /-- Vertically stack two integer matrices `A₁ : Matrix (Fin M₁) (Fin N) ℤ` and
 `A₂ : Matrix (Fin M₂) (Fin N) ℤ` into a single `(M₁ + M₂) × N` integer matrix. -/
@@ -289,7 +288,7 @@ theorem exists_kernel_dim_three_of_stackTwoMatrices {M₁ M₂ N : ℕ}
   have hge := finrank_ker_stackTwoMatrices_ge A₁ A₂
   exact exists_linIndep_kernel_of_finrank_ge (stackTwoMatrices A₁ A₂) (by omega)
 
-/-! ### 3. Rational-Point Evaluation Block -/
+/-! ## Evaluation at rational points -/
 
 /-- Explicit integer matrix enforcing vanishing of homogeneous degree-`k` ternary forms at
 `R` projective integer points `pts i = (u_i, v_i, w_i)`. -/
@@ -388,20 +387,10 @@ theorem X_sub_C_dvd_of_rationalPointEvalMatrix_ker
   apply X_sub_C_dvd_aeval_of_eval_eq_zero
   rw [hA, hB, hC, eval_tern_scale _ (hP.map (Int.castRingHom QbarB)), hzero_qbar, mul_zero]
 
-/-! ### 4. Parametrization (`d ≥ 3`, `k = d - 1`): Conductor + Basepoints → `CanonicalParam g` -/
+/-! ## Parametrization from conductor and base point conditions -/
 
-/-- **Parametrization (Conductor + General Basepoint Matrix → `CanonicalParam g`)**:
-For any absolutely irreducible nonhyperbolic curve `g` of total degree `d ≥ 3` with
-`1 ≤ deg_X(g)`, `1 ≤ deg_Y(g)`, and `maxCoeff2 g ≤ HF`, given:
-- an exact-degree parametrization `(m, A, B, C, D_adj, t₀)` (e.g. from
-  `nonhyperbolic_exists_exact_deg_param_and_conductor`),
-- a degree-`(d - 1)` integer conductor matrix `A_cond` (entry height `≤ H_cond`) enforcing
-  `D_adj ∣ P(A, B, C)`, and
-- an integer basepoint matrix `A_base` (entry height `≤ H_base`) enforcing vanishing at a finite
-  set `S ⊆ ℚ̄` avoiding `t₀` and all roots of `D_adj`, with `(d - 1) * m ≤ D_adj.natDegree + S.card + 2`
-  and `3 + M_base ≤ finrank ℚ (ker A_cond)`,
-unconditionally produces a full `CanonicalParam g` with explicit `(d, m, HF, max H_cond H_base)`
-polynomial bit-size bound and full nonsingular integer-point surjectivity. -/
+/-- The conductor and base point matrices determine a bounded parametrization covering every
+nonsingular integer point. -/
 theorem conductor_plus_basepoints_to_canonicalParam
     {g : IntBivPoly} {d m M_cond M_base HF H_cond H_base : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -498,11 +487,8 @@ theorem conductor_plus_basepoints_to_canonicalParam
     hA_deg hB_deg hC_deg hC_ne hD_ne htrans hon
     hC_t₀ hx₀ hy₀ hD_t₀ hD_deg hker_dvd
 
-/-- **Specialization for Rational-Point Basepoints**:
-Given `R` projective integer points `pts : Fin R → ℤ × ℤ × ℤ` of coordinate height `≤ H_pt`
-matching distinct parameter values `r : Fin R → ℚ̄` avoiding `t₀` and all roots of `D_adj`,
-unconditionally produces `CanonicalParam g` with explicit `(d, m, HF, max H_cond (H_pt ^ (d - 1)))`
-bit-size bound. -/
+/-- For rational base points of height at most `H_pt`, the extra matrix entries are bounded by
+`H_pt ^ (d - 1)`. -/
 theorem conductor_plus_rational_points_to_canonicalParam
     {g : IntBivPoly} {d m M_cond R HF H_cond H_pt : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)

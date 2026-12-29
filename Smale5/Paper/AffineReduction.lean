@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Paper.Affine
 import Smale5.Paper.RationalReduction
 
-/-! # Reduction of the original rational-point statement to its affine coordinates -/
+/-! # The affine form of Lemma 4 -/
 set_option autoImplicit false
 namespace Smale5.Paper
 

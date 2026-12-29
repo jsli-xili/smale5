@@ -22,7 +22,7 @@ open Polynomial
 
 namespace Smale5
 
-/-! ### 1. Linear-Factor Resultant and Synthetic Division Identities -/
+/-! ## Resultants with a linear factor and synthetic division -/
 
 /-- For any nontrivial commutative ring `R`, `a : R`, and `Q : R[X]` with `Q.natDegree ≤ n`,
 `(X - C a).resultant Q 1 n = Q.eval a`. -/
@@ -97,10 +97,9 @@ lemma monic_and_natDegree_divByMonic_X_sub_C {R : Type*} [CommRing R] [Nontrivia
     exact hc.symm
   exact ⟨hQ_mon, hQ_deg⟩
 
-/-! ### 2. Discriminant-Quotient Resultant Congruence Modulo `X^M` -/
+/-! ## Resultant congruences modulo `X^M` -/
 
-/-- **Discriminant-Quotient Resultant Congruence**:
-If `G ∈ K[T][Y]` is monic of degree `d ≥ 1` and `a : K[T]` satisfies `X^M ∣ G.eval a`, then letting
+/-- If `G ∈ K[T][Y]` is monic of degree `d ≥ 1` and `a : K[T]` satisfies `X^M ∣ G.eval a`, then letting
 `Q = G /ₘ (Y - C a)` (monic of degree `d - 1`), we have:
 `X^M ∣ G.resultant G.derivative d (d - 1) - (-1)^(d - 1) * (G.derivative.eval a)^2 * Q.resultant Q.derivative (d - 1) (d - 2)`. -/
 theorem resultant_mod_X_pow_eq_deriv_sq_mul_quot {K : Type*} [Field K]
@@ -150,16 +149,10 @@ theorem resultant_mod_X_pow_eq_deriv_sq_mul_quot {K : Type*} [Field K]
   rw [hprod_simp] at hdvd_res
   exact hdvd_res
 
-/-! ### 3. Universal Derivative-Order Bound `2 * r ≤ ν` and Leading-Coefficient Factorization -/
+/-! ## The derivative order bound `2 * r ≤ ν` and the leading coefficient -/
 
-/-- **Universal Sharp Derivative-Order Bound (`2 * r ≤ ν`) & Exact Leading Factorization**:
-For **all** `d ≥ 1`, **all** `ν : ℕ`, any monic `G ∈ K[T][Y]` of degree `d` with exact discriminant
-order `ν`, and any formal power series root `y : ℕ → K` of `G`:
-letting `r = ord_T(G'(T, y(T)))`, `c_r = [T^r] G'(T, y(T)) ≠ 0`, and
-`Q = G /ₘ (Y - C (seqTrunc y (ν + 1)))`, we have:
-1. `2 * r ≤ ν`,
-2. `∀ k < ν - 2 * r, (Q.resultant Q.derivative (d - 1) (d - 2)).coeff k = 0`, and
-3. `(G.resultant G.derivative d (d - 1)).coeff ν = (-1)^(d - 1) * c_r^2 * (Q.resultant Q.derivative (d - 1) (d - 2)).coeff (ν - 2 * r)`. -/
+/-- Factoring off the formal root gives `2 * r ≤ ν` and expresses the leading discriminant
+coefficient in terms of the derivative and the complementary factor. -/
 theorem formal_root_discriminant_factorization {K : Type*} [Field K]
     {d ν r : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hd : 1 ≤ d) (hmon : G.Monic) (hdeg : G.natDegree = d)
@@ -203,7 +196,7 @@ theorem formal_root_discriminant_factorization {K : Type*} [Field K]
   -- Rewrite `P^2 * ΔQ = X^(2 * r) * (P₁^2 * ΔQ)`.
   have hPsq : P ^ 2 * ΔQ = (Polynomial.X : Polynomial K) ^ (2 * r) * (P₁ ^ 2 * ΔQ) := by
     rw [hP₁, mul_pow, ← pow_mul, mul_comm r 2, mul_assoc]
-  -- 1. Prove `2 * r ≤ ν`.
+  -- Prove `2 * r ≤ ν`.
   have h2r_le : 2 * r ≤ ν := by
     by_contra hgt
     push Not at hgt
@@ -212,7 +205,7 @@ theorem formal_root_discriminant_factorization {K : Type*} [Field K]
     have hnot : ¬ (2 * r ≤ ν) := by omega
     rw [ite_eq_right hnot, mul_zero] at hν
     exact hΔ_ne hν
-  -- 2. Prove `∀ k < ν - 2 * r, ΔQ.coeff k = 0` by strong induction on `k`.
+  -- Prove `∀ k < ν - 2 * r, ΔQ.coeff k = 0` by strong induction on `k`.
   have hΔQ_lt : ∀ k < ν - 2 * r, ΔQ.coeff k = 0 := by
     intro k
     induction k using Nat.strong_induction_on with
@@ -246,7 +239,7 @@ theorem formal_root_discriminant_factorization {K : Type*} [Field K]
         rw [sq, Polynomial.mul_coeff_zero, hP₁_0, sq]
       rw [hP1sq0] at hprod0
       exact (mul_eq_zero.mp hprod0).resolve_left (pow_ne_zero 2 hr_ne)
-  -- 3. Prove `ΔG.coeff ν = (-1)^(d - 1) * c_r^2 * ΔQ.coeff (ν - 2 * r)`.
+  -- Prove `ΔG.coeff ν = (-1)^(d - 1) * c_r^2 * ΔQ.coeff (ν - 2 * r)`.
   have hΔG_eq : ΔG.coeff ν = (-1 : K) ^ (d - 1) * c_r ^ 2 * ΔQ.coeff (ν - 2 * r) := by
     have hν := hcoeff_eq ν (le_refl ν)
     rw [mul_assoc, hsign_coeff, hPsq, Polynomial.coeff_X_pow_mul', ite_eq_left h2r_le] at hν
@@ -273,7 +266,7 @@ theorem formal_root_discriminant_factorization {K : Type*} [Field K]
     rw [hν, mul_assoc]
   exact ⟨h2r_le, hΔQ_lt, hΔG_eq⟩
 
-/-- **Universal Sharp Bound `2 * r ≤ ν`** (standalone statement). -/
+/-- The derivative order satisfies `2 * r ≤ ν`. -/
 theorem two_mul_deriv_order_le_nu {K : Type*} [Field K]
     {d ν r : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hd : 1 ≤ d) (hmon : G.Monic) (hdeg : G.natDegree = d)
@@ -285,7 +278,7 @@ theorem two_mul_deriv_order_le_nu {K : Type*} [Field K]
     2 * r ≤ ν :=
   (formal_root_discriminant_factorization hd hmon hdeg hΔ_ne hΔ_lt hroot hr_ne hr_lt).1
 
-/-- Immediate corollary: for all `d ≥ 1` and all `ν ≤ 3`, the derivative order satisfies `r ≤ 1`. -/
+/-- The derivative has order at most one when `ν ≤ 3`. -/
 theorem deriv_order_le_one_of_nu_le_three {K : Type*} [Field K]
     {d ν r : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hd : 1 ≤ d) (hmon : G.Monic) (hdeg : G.natDegree = d)
@@ -299,7 +292,7 @@ theorem deriv_order_le_one_of_nu_le_three {K : Type*} [Field K]
   have h2r := two_mul_deriv_order_le_nu hd hmon hdeg hΔ_ne hΔ_lt hroot hr_ne hr_lt
   omega
 
-/-! ### 4. Valuation Bound on `P /ₘ (X - C a)` and Exact `ν = 2 * r` Bound for All `d ≥ 1`, All `r` -/
+/-! ## Valuation bounds for linear division and the equality case `ν = 2 * r` -/
 
 section ValBounds
 
@@ -348,10 +341,8 @@ lemma val_divByMonic_X_sub_C_le_one {P : Polynomial K} {a : K}
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), map_zero]
     exact zero_le
 
-/-- **Exact Maximal-Derivative-Order Lower Bound (`ν = 2 * r`, all `d ≥ 1`, all `r : ℕ`)**:
-Whenever `ν = 2 * r` (the maximal possible derivative order for discriminant order `ν`),
-the leading coefficient `c_r = [T^r] G'(T, y(T))` unconditionally satisfies:
-`v ((G.resultant G.derivative d (d - 1)).coeff (2 * r)) ≤ v c_r ^ 2`. -/
+/-- When `ν = 2 * r`, the valuation of the leading discriminant coefficient is at most
+`v c_r ^ 2`. -/
 theorem val_delta_le_deriv_sq_of_nu_eq_two_mul_r
     {d r : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hd : 1 ≤ d) (hmon : G.Monic) (hdeg : G.natDegree = d)

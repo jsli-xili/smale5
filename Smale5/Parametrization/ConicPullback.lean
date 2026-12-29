@@ -76,7 +76,7 @@ theorem isHomogeneous_pullback3 {P : IntTernPoly} {U V W : IntBivPoly} {k r : �
     simpa [hmul] using (h0.mul h1).mul h2
   simpa [zero_add] using (MvPolynomial.isHomogeneous_C (Fin 2) (P.coeff e)).mul h012
 
-/-! ### 1. L1 norm and coefficient height bounds for `pullback3` -/
+/-! ## Coefficient norms and heights for `pullback3` -/
 
 private noncomputable def l1Norm2 (f : IntBivPoly) : ℕ :=
   ∑ e ∈ f.support, (f.coeff e).natAbs
@@ -294,7 +294,7 @@ theorem maxCoeff2_pullback3_le (P : IntTernPoly) (U V W : IntBivPoly) (k r Hp Hq
     _ ≤ (k + 1) ^ 3 * (Hp * M ^ k) := Nat.mul_le_mul_right _ (support_card_tern_le P hPdeg)
     _ = (k + 1) ^ 3 * Hp * M ^ k := by ring
 
-/-! ### 2. Explicit homogeneous degree-2 conic projection polynomials -/
+/-! ## Quadratic forms for conic projection -/
 
 private noncomputable def bQuad (c20 c11 c02 : ℤ) : IntBivPoly :=
   MvPolynomial.C c20 * varX ^ 2 + MvPolynomial.C c11 * varX * varY + MvPolynomial.C c02 * varY ^ 2
@@ -552,12 +552,7 @@ theorem maxCoeff2_conicProjectPoly_le (a b c d e f : ℤ) (p w₁ w₂ : ℤ × 
   rcases w₂ with ⟨r₂, s₂, t₂⟩
   exact ⟨hcoord x₀ r₁ r₂ hp1 hw11 hw21, hcoord y₀ s₁ s₂ hp2 hw12 hw22, hcoord z₀ t₁ t₂ hp3 hw13 hw23⟩
 
-/-- **Step 4 → Step 5 Pullback Theorem (Arbitrary Degree `k`)**:
-Given a ternary conic `G = ternaryQuad a b c d e f` with a base point `p` (`G(p) = 0`),
-direction vectors `w₁, w₂`, and a ternary homogeneous rational map `(P₁, P₂, Q)` of degree `k`
-mapping `G = 0` onto `g(x, y) = 0`, the pulled-back binary forms `(A, B, C)` are homogeneous of
-degree `2 * k`, satisfy the on-curve condition for `g`, and have explicit polynomial-bit-size
-coefficient height bounds. -/
+/-- Pull back the ternary forms along the conic projection and bound their coefficients. -/
 theorem conicPullback_of_small_zero {g : IntBivPoly}
     (a b c d e f : ℤ) (p w₁ w₂ : ℤ × ℤ × ℤ)
     (hp : ternaryQuad a b c d e f p = 0)

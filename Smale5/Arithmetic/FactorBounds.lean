@@ -19,7 +19,7 @@ set_option relaxedAutoImplicit false
 
 namespace Smale5
 
-/-! ### 1. Cauchy's integer root bound -/
+/-! ## Cauchy's integer root bound -/
 
 private theorem natAbs_finset_sum_le {ι : Type*} (s : Finset ι) (f : ι → ℤ) :
     (∑ i ∈ s, f i).natAbs ≤ ∑ i ∈ s, (f i).natAbs := by
@@ -106,7 +106,7 @@ theorem cauchy_int_root_bound (p : Polynomial ℤ) (hp : p ≠ 0) (x : ℤ) (hx 
       omega
     exact le_trans hx_le_range hrange_le_norm
 
-/-! ### 2. Factor zero-set monotonicity -/
+/-! ## Zeros of a factor -/
 
 theorem hasIntZero_of_dvd {F f : IntBivPoly} (hdvd : F ∣ f) (hF : HasIntZero F) :
     HasIntZero f := by
@@ -122,7 +122,7 @@ theorem hasInfinitelyManyIntZeros_of_dvd {F f : IntBivPoly} (hdvd : F ∣ f)
   intro p hp
   simp [IntZeros, evalInt, map_mul, show MvPolynomial.eval ![p.1, p.2] F = 0 from hp]
 
-/-! ### 3. Section 4 split-denominator and imaginary-conjugate bounds -/
+/-! ## Bounds for split and imaginary quadratic denominators -/
 
 /-- Symmetric linear divisibility (`u ∣ A(u, v) → u ∣ A(0, 1)` for homogeneous `A` and coprime `(u, v)`). -/
 theorem dvd_eval_zero_one_of_homog_coprime
@@ -200,7 +200,7 @@ theorem imaginary_conjugate_param_bounds
   have hv_le : v.natAbs ≤ D.natAbs * v.natAbs ^ 2 := le_trans hv_sq (by nlinarith)
   exact ⟨hle, by omega, by omega⟩
 
-/-! ### 4. Section 4 singular points and resultant bounds -/
+/-! ## Singular points and resultants -/
 
 /-- A singular integer point `(x, y) ∈ ℤ²` of `F ∈ ℤ[X, Y]`. -/
 def IsSingularIntPoint (F : IntBivPoly) (x y : ℤ) : Prop :=
@@ -269,7 +269,7 @@ theorem singular_point_coords_le_of_bezout
   exact ⟨cauchy_int_root_bound RX hRX_ne x hRX_zero,
          cauchy_int_root_bound RY hRY_ne y hRY_zero⟩
 
-/-! ### 5. Section 2 Lemma 4 denominator canonicalization identities -/
+/-! ## Linear and quadratic changes of denominator -/
 
 /-- Lemma 4 linear factor canonicalization:
 substituting `(U, V) ↦ (β U + α V, -α U + β V)` sends `α U + β V` to `(α² + β²) V`. -/

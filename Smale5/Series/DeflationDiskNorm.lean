@@ -16,7 +16,7 @@ open Polynomial
 
 namespace Smale5
 
-/-! ### 1. Strict Uniform Boundary Contraction for Single-Cluster Series on `0 < R₀ < 1` -/
+/-! ## Uniform contraction at the boundary of a single cluster -/
 
 section SingleClusterContraction
 
@@ -102,8 +102,7 @@ private lemma exists_between_rat_ddn {ρ₁ R₀ : WithZero (Multiplicative ℚ)
         WithZero.coe_lt_coe.mpr (by change Multiplicative.toAdd r1 < mid; dsimp [mid]; linarith),
         WithZero.coe_lt_coe.mpr (by change mid < Multiplicative.toAdd r0; dsimp [mid]; linarith)⟩
 
-/-- **Strict Uniform Boundary Contraction for Single-Cluster Series (General `d ≥ 1`, All Places)**:
-for any monic `v`-integral series `c` of degree `d ≥ 1` with `∀ j < d, v (c j 0) < 1`, any formal
+/-- For any monic `v`-integral series `c` of degree `d ≥ 1` with `∀ j < d, v (c j 0) < 1`, any formal
 root `y`, and any `0 < R₀ < 1` such that `y` is disk-bounded on `(0, R₀)`, letting
 `θ := max R₀ ((Finset.range d).sup (fun j => valToRat (v (c j 0))))`, we have `θ < 1` and
 `∀ k, (valToRat (v (y k)) * R₀ ^ k) ^ d ≤ θ`. -/
@@ -192,7 +191,7 @@ theorem single_cluster_open_disk_strict_contraction
 
 end SingleClusterContraction
 
-/-! ### 2. Disk Gauss-Norm Preservation Under Root Deflation and Discriminant Factorization -/
+/-! ## Gauss norms and discriminants after removing a root -/
 
 section DeflationDiskGauss
 
@@ -337,18 +336,8 @@ theorem diskGauss_seriesDiscCoeff_le_one
     (fun i => Polynomial.sylvester G G.derivative d (d - 1) (σ i) i)
     (fun i _ m => hmat (σ i) i m) k
 
-/-- **Deflated Discriminant & Factor-of-2 Derivative Order Rigidity on `(0, R₀)`
-(General `d ≥ 1`, All Places Tame + Wild)**:
-for any monic `v`-integral series `c` of degree `d + 1`, any formal root `y` disk-bounded on
-`0 < ρ < R₀ ≤ 1`, and `IsUnitLeading v (seriesDiscCoeff c (d + 1)) ν`, letting
-`q := seriesDeflateRoot c y d` and `f := seriesDerivEval c y (d + 1)`, there exist `μ` and `ν_q`
-such that:
-1. `2 * μ + ν_q = ν` (in particular `2 * μ ≤ ν`);
-2. `f μ ≠ 0`, `∀ k < μ, f k = 0`, and `∀ ρ ∈ (0, R₀), IsDiskGaussMax v ρ f (valToRat (v (f μ)) * ρ ^ μ) μ μ`;
-3. `seriesDiscCoeff q d ν_q ≠ 0`, `∀ k < ν_q, seriesDiscCoeff q d k = 0`, and
-   `∀ ρ ∈ (0, R₀), IsDiskGaussMax v ρ (seriesDiscCoeff q d) (valToRat (v (seriesDiscCoeff q d ν_q)) * ρ ^ ν_q) ν_q ν_q`;
-4. `v (f μ) ^ 2 * v (seriesDiscCoeff q d ν_q) = v (seriesDiscCoeff c (d + 1) ν)`;
-5. `valToRat (v (seriesDiscCoeff c (d + 1) ν)) * R₀ ^ ν_q ≤ valToRat (v (f μ)) ^ 2`. -/
+/-- Factoring off a formal root separates the square of the derivative from the discriminant of
+the complementary factor. This gives the order and valuation bounds on the disk. -/
 theorem seriesDeflateRoot_diskGaussMax_of_open_disk
     (v : Valuation K (WithZero (Multiplicative ℤ)))
     {d ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
@@ -486,14 +475,13 @@ theorem seriesDeflateRoot_diskGaussMax_of_open_disk
 
 end DeflationDiskGauss
 
-/-! ### 3. General-Degree `2 * μ ≤ ν` and `ν ≤ 1` Derivative Non-Vanishing -/
+/-! ## The bound `2 * μ ≤ ν` and nonvanishing when `ν ≤ 1` -/
 
 section UnconditionalDerivOrder
 
 open IsDedekindDomain NumberField
 
-/-- **Factor-of-2 Derivative Order Bound (`2 * μ ≤ ν`, All `d ≥ 1`, All Places)**:
-for every number field `K`, every finite place `v`, every monic `v`-integral series `c` of degree
+/-- For every number field `K`, every finite place `v`, every monic `v`-integral series `c` of degree
 `d + 1` with `IsUnitLeading (v.valuation K) (seriesDiscCoeff c (d + 1)) ν`, and every formal root
 `y`, there exists `μ` with `2 * μ ≤ ν` such that `seriesDerivEval c y (d + 1) μ ≠ 0` and
 `∀ k < μ, seriesDerivEval c y (d + 1) k = 0`. -/
@@ -519,8 +507,7 @@ theorem series_deriv_ord_two_mul_le_nu_unconditional
       hc_mon hc_val hΔ_ul hroot hopen
   exact ⟨μ, by omega, hfμ, hf_lt⟩
 
-/-- **`ν ≤ 1` Non-Vanishing of `G_Y(0, y(0))` (All `d ≥ 1`, All Places)**:
-whenever `ν ≤ 1`, every formal root `y` of a monic `v`-integral unit-leading-discriminant series
+/-- Whenever `ν ≤ 1`, every formal root `y` of a monic `v`-integral unit-leading-discriminant series
 `c` of degree `d + 1` satisfies `seriesDerivEval c y (d + 1) 0 ≠ 0`. -/
 theorem series_deriv_const_ne_zero_of_nu_le_one
     {K : Type*} [Field K] [NumberField K]

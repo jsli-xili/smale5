@@ -25,10 +25,9 @@ namespace Smale5
 
 private abbrev QbarNu2Gen := AlgebraicClosure ℚ
 
-/-! ### 1. Quadruple-Root Obstruction (`X^3 ∣ Δ`) for All `d ≥ 4` -/
+/-! ## A quadruple root forces `X^3 ∣ Δ` -/
 
-/-- **Quadruple-Root Obstruction**:
-For all `d ≥ 4` and any `G : Polynomial (Polynomial K)` with `X ∣ G.coeff 0`, `X ∣ G.coeff 1`,
+/-- For all `d ≥ 4` and any `G : Polynomial (Polynomial K)` with `X ∣ G.coeff 0`, `X ∣ G.coeff 1`,
 `X ∣ G.coeff 2`, and `X ∣ G.coeff 3`, every entry in rows `0, 1, 2` of the Sylvester matrix of
 `(G, G')` is divisible by `X`, hence `X^3 ∣ G.resultant G.derivative d (d - 1)`. -/
 theorem X_cube_dvd_resultant_of_quad {K : Type*} [Field K]
@@ -96,9 +95,9 @@ theorem X_cube_dvd_resultant_of_quad {K : Type*} [Field K]
   exact mul_dvd_mul (mul_dvd_mul (hrow r0 (by simp [r0]) (σ r0)) (hrow r1 (by simp [r1]) (σ r1)))
     (hrow r2 (by simp [r2]) (σ r2))
 
-/-! ### 2. Field-Level Mod-`X^3` Hensel Lifting and Helper Identities -/
+/-! ## Hensel lifting modulo `X^3` -/
 
-/-- **Field-Level Mod-`X^3` Hensel Lifting**:
+/-- Field-Level Mod-`X^3` Hensel Lifting:
 Applying `hensel_lift_mod_X_pow` with the trivial valuation `1`, any coprime splitting
 `G(0, Y) = F₀ * H₀` (`Res(F₀, H₀) ≠ 0`) lifts to `G ≡ F * H (mod X^3)` over `L[T][Y]`. -/
 theorem field_hensel_lift_mod_X_cube {L : Type*} [Field L]
@@ -214,7 +213,7 @@ private lemma val_resultant_le_val_deriv_eval_gen {F₀ : Polynomial L} {m : ℕ
       ≤ 1 * w (F₀.derivative.eval a) := mul_le_mul_of_nonneg_right hV_val zero_le
     _ = w (F₀.derivative.eval a) := one_mul _
 
-/-- Helper: `(X - C γ)^k` has `resultant` against `Q₀` equal to `(Q₀.eval γ)^k`. -/
+/-- `(X - C γ)^k` has `resultant` against `Q₀` equal to `(Q₀.eval γ)^k`. -/
 private lemma resultant_X_sub_C_pow_left (γ : L) (k : ℕ) (Q₀ : Polynomial L) (n : ℕ)
     (hQ : Q₀.natDegree ≤ n) :
     ((Polynomial.X - Polynomial.C γ) ^ k).resultant Q₀ k n = (Q₀.eval γ) ^ k := by
@@ -232,7 +231,7 @@ private lemma resultant_X_sub_C_pow_left (γ : L) (k : ℕ) (Q₀ : Polynomial L
     rw [hdegk, hdeg1] at hmul
     rw [hmul, ih, Polynomial.resultant_X_sub_C_left Q₀ n γ hQ]
 
-/-- Helper: if `Q₀ = linProd S` has `y₀ ∈ S` and all elements of `S` are `w`-integral, and `γ` is
+/-- If `Q₀ = linProd S` has `y₀ ∈ S` and all elements of `S` are `w`-integral, and `γ` is
 `w`-integral, then `w (Q₀.eval γ) ≤ w (y₀ - γ)`. -/
 private lemma val_linProd_eval_le_of_mem {S : Multiset L} {y₀ γ : L}
     (hS : ∀ a ∈ S, w a ≤ 1) (hγ : w γ ≤ 1) (hy : y₀ ∈ S) :
@@ -259,7 +258,7 @@ private lemma val_linProd_eval_le_of_mem {S : Multiset L} {y₀ γ : L}
       ≤ w (y₀ - γ) * 1 := mul_le_mul_of_nonneg_left hS'_le zero_le
     _ = w (y₀ - γ) := mul_one _
 
-/-- Helper: adjust the second degree parameter of `resultant f g m _` for monic `f`. -/
+/-- Adjust the second degree parameter of `resultant f g m _` for monic `f`. -/
 private lemma resultant_monic_right_deg_gen {R : Type*} [CommRing R] {f g : R[X]} {m n₁ n₂ : ℕ}
     (hf : f.Monic) (hfm : f.natDegree = m) (h1 : g.natDegree ≤ n₁) (h2 : n₁ ≤ n₂) :
     f.resultant g m n₂ = f.resultant g m n₁ := by
@@ -303,7 +302,7 @@ private lemma resultant_comp_X_add_C_monic {R : Type*} [CommRing R] [IsDomain R]
   rw [hL, hR, hD₁_eq, hf₁_eq]
   exact Polynomial.resultant_taylor f f.derivative c
 
-/-- Helper: shifting a bivariate polynomial `G` by `Y ↦ Y + γ` preserves monicity, degree,
+/-- Shifting a bivariate polynomial `G` by `Y ↦ Y + γ` preserves monicity, degree,
 `w`-integrality (when `w γ ≤ 1`), and discriminant resultant. -/
 
 private lemma shift_biv_invariance {d : ℕ} {G : Polynomial (Polynomial L)} {γ : L}
@@ -369,7 +368,7 @@ private lemma shift_biv_invariance {d : ℕ} {G : Polynomial (Polynomial L)} {γ
     rw [hCγ]
   exact ⟨hG₁_mon, hG₁_deg, hG₁_v, hG₁_res, hG₁_zero⟩
 
-/-- Helper: `linProd R` has nonzero discriminant whenever `R.Nodup`. -/
+/-- `linProd R` has nonzero discriminant whenever `R.Nodup`. -/
 private lemma linProd_resultant_deriv_ne_zero_of_nodup {R : Multiset L}
     (hnd : R.Nodup) :
     (linProd R).resultant (linProd R).derivative R.card (R.card - 1) ≠ 0 := by
@@ -400,7 +399,7 @@ private lemma linProd_resultant_deriv_ne_zero_of_nodup {R : Multiset L}
       (mul_ne_zero (mul_ne_zero (pow_ne_zero _ (by norm_num)) one_ne_zero) (ih hR_nd))
       (pow_ne_zero 2 h2_ne)
 
-/-- Helper: if `linProd R` has `Res(linProd R, (linProd R)', R.card, R.card - 1) = 0`, then
+/-- If `linProd R` has `Res(linProd R, (linProd R)', R.card, R.card - 1) = 0`, then
 there exists a repeated root `γ ∈ R` with `2 ≤ R.count γ`. -/
 private lemma exists_repeated_root_of_resultant_zero [DecidableEq L] {R : Multiset L}
     (h0 : (linProd R).resultant (linProd R).derivative R.card (R.card - 1) = 0) :
@@ -415,7 +414,7 @@ private lemma exists_repeated_root_of_resultant_zero [DecidableEq L] {R : Multis
     · rw [Multiset.count_eq_zero.mpr ha]; omega
   exact linProd_resultant_deriv_ne_zero_of_nodup hnd h0
 
-/-- Helper: `linProd (R.filter (· = γ)) = (X - C γ) ^ (R.count γ)`. -/
+/-- `linProd (R.filter (· = γ)) = (X - C γ) ^ (R.count γ)`. -/
 private lemma filter_eq_replicate_count {α : Type*} [DecidableEq α] (R : Multiset α) (γ : α)
     [DecidablePred (· = γ)] :
     R.filter (· = γ) = Multiset.replicate (R.count γ) γ := by
@@ -434,20 +433,20 @@ private lemma linProd_filter_eq [DecidableEq L] (R : Multiset L) (γ : L) :
     linProd (R.filter (· = γ)) = (Polynomial.X - Polynomial.C γ) ^ (R.count γ) := by
   rw [filter_eq_replicate_count, linProd, Multiset.map_replicate, Multiset.prod_replicate]
 
-/-- Helper: `linProd R = (X - C γ) ^ (R.count γ) * linProd (R.filter (· ≠ γ))`. -/
+/-- `linProd R = (X - C γ) ^ (R.count γ) * linProd (R.filter (· ≠ γ))`. -/
 private lemma linProd_split_root [DecidableEq L] (R : Multiset L) (γ : L) :
     linProd R = (Polynomial.X - Polynomial.C γ) ^ (R.count γ) * linProd (R.filter (· ≠ γ)) := by
   have hR : R = R.filter (· = γ) + R.filter (· ≠ γ) := (Multiset.filter_add_not (· = γ) R).symm
   conv_lhs => rw [hR, linProd_add, linProd_filter_eq]
 
-/-- Helper: `((X - C γ) ^ k).comp (X + C γ) = X ^ k`. -/
+/-- `((X - C γ) ^ k).comp (X + C γ) = X ^ k`. -/
 private lemma X_sub_C_pow_comp_add (γ : L) (k : ℕ) :
     ((Polynomial.X - Polynomial.C γ) ^ k).comp (Polynomial.X + Polynomial.C γ) =
       Polynomial.X ^ k := by
   rw [Polynomial.pow_comp, Polynomial.sub_comp, Polynomial.X_comp, Polynomial.C_comp]
   ring
 
-/-- Helper: `(linProd S).comp (X + C γ) = linProd (S.map (· - γ))`. -/
+/-- `(linProd S).comp (X + C γ) = linProd (S.map (· - γ))`. -/
 private lemma linProd_comp_add (S : Multiset L) (γ : L) :
     (linProd S).comp (Polynomial.X + Polynomial.C γ) = linProd (S.map (· - γ)) := by
   induction S using Multiset.induction_on with
@@ -458,7 +457,7 @@ private lemma linProd_comp_add (S : Multiset L) (γ : L) :
     rw [Polynomial.sub_comp, Polynomial.X_comp, Polynomial.C_comp, map_sub]
     ring
 
-/-- Helper: `(F.resultant F.derivative 3 2).coeff 0 = 0`, `.coeff 1 = 0`, and
+/-- `(F.resultant F.derivative 3 2).coeff 0 = 0`, `.coeff 1 = 0`, and
 `.coeff 2 = 27 * ((F.coeff 0).coeff 1)^2` when `F` is monic of degree `3` with `F(0, Y) = Y^3`. -/
 private lemma cubic_triple_root_disc_coeffs {F : Polynomial (Polynomial L)}
     (hFm : F.Monic) (hFd : F.natDegree = 3)
@@ -503,7 +502,7 @@ private lemma cubic_triple_root_disc_coeffs {F : Polynomial (Polynomial L)}
     have h := resultant_monic_cubic_deriv A B C
     dsimp only at h
     rwa [← hF_eq] at h
-  -- Helper: if `p.coeff 0 = 0` and `q.coeff 0 = 0`, then `(p * q).coeff 0 = 0` and `(p * q).coeff 1 = 0`.
+  -- If `p.coeff 0 = 0` and `q.coeff 0 = 0`, then `(p * q).coeff 0 = 0` and `(p * q).coeff 1 = 0`.
   have hmul2 : ∀ p q : Polynomial L, p.coeff 0 = 0 → q.coeff 0 = 0 →
       (p * q).coeff 0 = 0 ∧ (p * q).coeff 1 = 0 := fun p q hp hq =>
     ⟨by rw [Polynomial.mul_coeff_zero, hp, zero_mul], by rw [coeff_mul_one_gen, hp, hq]; ring⟩
@@ -538,7 +537,7 @@ private lemma cubic_triple_root_disc_coeffs {F : Polynomial (Polynomial L)}
     simp [Polynomial.coeff_add, Polynomial.coeff_sub,
       hA3C.2.2, hA2B2.2.2, hABC.2.2, hB3.2.2, hC2_2]
 
-/-- Helper: `(F.resultant F.derivative 2 1).coeff 0 = 0` and
+/-- `(F.resultant F.derivative 2 1).coeff 0 = 0` and
 `.coeff 1 = 4 * (F.coeff 0).coeff 1` when `F` is monic of degree `2` with `F(0, Y) = Y^2`. -/
 private lemma quad_double_root_disc_coeffs {F : Polynomial (Polynomial L)}
     (hFm : F.Monic) (hFd : F.natDegree = 2)
@@ -577,10 +576,9 @@ private lemma quad_double_root_disc_coeffs {F : Polynomial (Polynomial L)}
   · rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.mul_coeff_zero, hC0, hB0]; ring
   · rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, coeff_mul_one_gen, hB0]; ring
 
-/-! ### 3. Core Split-Field `ν = 2` Nonsingular Valuation Inequality (`w (δ_2) ≤ w (G'(0, y 0))`) -/
+/-! ## The nonsingular derivative bound over a splitting field -/
 
-/-- **Core Split-Field `ν = 2` Nonsingular Valuation Inequality (All `d ≥ 1`)**:
-Over any char-0 field `L` with valuation `w : Valuation L Γ₀`, if `G ∈ O_w[T][Y]` is monic of
+/-- Over any char-0 field `L` with valuation `w : Valuation L Γ₀`, if `G ∈ O_w[T][Y]` is monic of
 degree `d ≥ 1` with `G(0, Y)` splitting completely over `L`, exact discriminant order `ν = 2`,
 and `y₀ ∈ L` is a simple root of `G(0, Y)` (`G(0, y₀) = 0`, `G'(0, y₀) ≠ 0`), then:
 `w ((G.resultant G.derivative d (d - 1)).coeff 2) ≤ w ((G.map (evalRingHom 0)).derivative.eval y₀)`. -/
@@ -658,7 +656,7 @@ theorem local_nu_two_nonsingular_split_val_le [CharZero L]
         (hdvd4 2 (by omega)) (hdvd4 3 (by omega))
     rw [hG₁_res] at hX3
     exact hΔ₂ ((Polynomial.X_pow_dvd_iff.mp hX3) 2 (by omega))
-  -- Reusable handler for a triple root `γ ∈ R` (`R.count γ = 3`).
+  -- Triple root `γ ∈ R`.
   have htriple_case : ∀ γ ∈ R, R.count γ = 3 →
       w ((G.resultant G.derivative d (d - 1)).coeff 2) ≤ w (G0.derivative.eval y₀) := by
     intro γ hγ hcnt3
@@ -753,7 +751,7 @@ theorem local_nu_two_nonsingular_split_val_le [CharZero L]
       rw [Polynomial.coeff_zero_eq_eval_zero]
       change (Polynomial.evalRingHom 0) (F.resultant Q 3 S.card) = _
       rw [map_resultant_ringHom_gen, hF0, hQ0, hres_F0Q0]
-    -- Extract the `X^2` coefficient cleanly since `ΔF` vanishes at `0` and `1`:
+    -- The constant and linear coefficients of `ΔF` vanish, so only its quadratic coefficient contributes.
     have hcoeff2_mul : ∀ p q : Polynomial L, p.coeff 0 = 0 → p.coeff 1 = 0 →
         (p * q).coeff 2 = p.coeff 2 * q.coeff 0 := fun p q hp0 hp1 => by
       rw [coeff_mul_two_gen, hp0, hp1]; ring
@@ -801,7 +799,7 @@ theorem local_nu_two_nonsingular_split_val_le [CharZero L]
           refine mul_le_mul' (mul_le_mul' (mul_le_mul' (val_natCast_le_one w 27)
             (pow_le_pow_left' (hG₁v 0 1) 2)) hQ₀_val4) hΔQ_val
       _ = w (y₀ - γ) ^ 3 * w (Q₀.derivative.eval y₀) := by simp
-  -- Reusable handler for a double root `γ ∈ R` (`R.count γ = 2`) with `(G_γ.coeff 0).coeff 1 = 0`.
+  -- Double root `γ ∈ R` with `(G_γ.coeff 0).coeff 1 = 0`.
   have hdouble_zero_case : ∀ γ ∈ R, R.count γ = 2 →
       ((G.comp (Polynomial.X + Polynomial.C (Polynomial.C γ))).coeff 0).coeff 1 = 0 →
       w ((G.resultant G.derivative d (d - 1)).coeff 2) ≤ w (G0.derivative.eval y₀) := by
@@ -1296,13 +1294,10 @@ theorem local_nu_two_nonsingular_split_val_le [CharZero L]
 
 end SplitValuationHelpers
 
-/-! ### 4. `ν = 2` Local Bounds (All `d ≥ 1`, All Number Fields) -/
+/-! ## Local bounds for `ν = 2` in arbitrary degree -/
 
-/-- **Complete Unconditional `ν = 2` Nonsingular Local Bound (All `d ≥ 1`, All `n : ℕ`)**:
-For **every** number field `K`, **every** finite place `v : HeightOneSpectrum (𝓞 K)`, **every**
-`d ≥ 1`, monic `v`-integral `G ∈ O_v[T][Y]` of degree `d` with exact discriminant order `ν = 2`,
-formal root `y : ℕ → K`, and `G'(0, y 0) ≠ 0`:
-`∀ n : ℕ, v.valuation K (((G.resultant G.derivative d (d - 1)).coeff 2) ^ (2 * n) * y n) ≤ 1`. -/
+/-- For a nonsingular branch with `ν = 2`, the leading discriminant coefficient to the power
+`2 * n` clears the coefficient of order `n` at each finite place. -/
 theorem local_nu_two_nonsingular_all_d
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -1399,11 +1394,8 @@ theorem local_nu_two_nonsingular_all_d
     rw [map_mul, map_pow, hGL_res, Polynomial.coeff_map]
   rwa [hmap_lhs]
 
-/-- **Complete Unconditional `ν = 2` Local Prefix Bound (All `d ≥ 1`)**:
-For **every** number field `K`, **every** finite place `v : HeightOneSpectrum (𝓞 K)`, **every**
-`d ≥ 1`, monic `v`-integral `G ∈ O_v[T][Y]` of degree `d` with exact discriminant order `ν = 2`,
-and formal root `y : ℕ → K` (singular **or** nonsingular):
-`∀ n ≤ 2, v.valuation K (((G.resultant G.derivative d (d - 1)).coeff 2) ^ (d + 1) * y n) ≤ 1`. -/
+/-- For `ν = 2` in arbitrary degree, the local bound for the first three coefficients uses
+exponent `d + 1`. -/
 theorem local_nu_two_all_d
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -1445,14 +1437,9 @@ theorem local_nu_two_all_d
         pow_le_pow_of_le_one_gen hδ_le1 (by omega)
       exact le_trans (mul_le_mul_of_nonneg_right hpow zero_le) hn_b
 
-/-! ### 5. Global Corollary Over `AlgebraicClosure ℚ` (`ν = 2`, All `d ≥ 1`) -/
+/-! ## Global bounds for `ν = 2` in arbitrary degree -/
 
-/-- **Complete Unconditional Global `ν = 2` Initial-Prefix Bound (All `d ≥ 1`)**:
-For **every** degree `d ≥ 1`, **every** monic algebraic-integer polynomial `Gt` of degree `d`
-over `AlgebraicClosure ℚ` whose discriminant resultant `Δ` has exact order `ν = 2`
-(`Δ.coeff 0 = 0`, `Δ.coeff 1 = 0`, `Δ.coeff 2 ≠ 0`), and any `D_R : ℕ` clearing `1 / Δ.coeff 2`,
-every formal power series root `yt : ℕ → AlgebraicClosure ℚ` (singular **or** nonsingular)
-satisfies `IsIntegral ℤ (((D_R ^ (d + 1) : ℕ) : AlgebraicClosure ℚ) * yt n)` for all `n ≤ 2`. -/
+/-- The local bounds for `ν = 2` give integrality of `D_R ^ (d + 1) * yt n` for `n ≤ 2`. -/
 theorem monicInitialPrefix_nu_two_all_d
     {d D_R : ℕ} {Gt : Polynomial (Polynomial QbarNu2Gen)} {yt : ℕ → QbarNu2Gen}
     (hd : 1 ≤ d) (hmon : Gt.Monic) (hdeg : Gt.natDegree = d)

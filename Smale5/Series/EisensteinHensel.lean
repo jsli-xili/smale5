@@ -15,7 +15,7 @@ open Polynomial
 
 namespace Smale5
 
-/-! ### 1. Exact Hasse-Taylor Decomposition Over Any `CommRing` -/
+/-! ## Hasse–Taylor expansion over a commutative ring -/
 
 section TaylorDecomp
 
@@ -83,7 +83,7 @@ theorem poly_taylor_decomp {R : Type*} [CommRing R] (G : Polynomial R) (a δ : R
 
 end TaylorDecomp
 
-/-! ### 2. Exact `(N + μ + k)`-th Coefficient Step Identity for Formal Roots -/
+/-! ## The coefficient of order `N + μ + k` at a formal root -/
 
 section TaylorStep
 
@@ -145,19 +145,8 @@ lemma bivTrunc_deriv_eval_seqTrunc_coeff_eq_seriesDerivEval
   rw [Polynomial.coeff_sub] at h0
   exact (sub_eq_zero.mp h0).symm
 
-/-- **Exact `(N + μ + k)`-th Coefficient Taylor Step Identity**:
-for any formal root `y` of `c` of degree `d`, any `N > μ`, and any `k : ℕ`, setting
-`M := N + μ + k + 1`, `G := bivTrunc c M d`, `P := seqTrunc y N`, `Z := seqTail y N (μ + k + 1)`,
-if `∀ i < μ, seriesDerivEval c y d i = 0`, then:
-```
-seriesDerivEval c y d μ * y (N + k) =
-  -((G.eval P).coeff (N + μ + k))
-  - ∑ s ∈ Finset.Icc 1 k, (G.derivative.eval P).coeff (μ + s) * y (N + (k - s))
-  - ∑ j ∈ Finset.range (G.natDegree + 1),
-      ∑ m ∈ Finset.Icc 2 j,
-        (G.coeff j * ((j.choose m : Polynomial K) * P ^ (j - m) *
-          (Polynomial.X ^ N * Z) ^ m)).coeff (N + μ + k)
-``` -/
+/-- Taylor expansion at the truncation of a formal root gives the coefficient identity at order
+`N + μ + k`. -/
 theorem bivTrunc_taylor_step_eq
     {c : ℕ → ℕ → K} {y : ℕ → K} {d N μ k : ℕ}
     (hN : μ < N)
@@ -238,7 +227,7 @@ theorem bivTrunc_taylor_step_eq
 
 end TaylorStep
 
-/-! ### 3. General-Degree Eisenstein–Hensel Effective Radius and Higher-Order Unit-Derivative Integrality -/
+/-! ## Eisenstein–Hensel estimates and integrality for unit derivatives -/
 
 section EisensteinHensel
 
@@ -333,11 +322,9 @@ private lemma val_poly_pow_weighted_le_eh (v : Valuation K Γ₀)
     rw [map_mul, hexp, pow_add, mul_mul_mul_comm]
     exact mul_le_one' (ih x.1 h1) (hZ x.2 h2)
 
-/-- **General-Degree Eisenstein–Hensel Effective Radius Theorem (All `d ≥ 1`, All `μ ≥ 0`, All Places)**:
-for any `v`-integral series `c`, any formal root `y`, and `f := seriesDerivEval c y d`:
-if `∀ i < μ, f i = 0` and `∀ k ≤ 2 * μ, v (y k) ≤ 1`, then for every `k : ℕ`:
-`v (y (2 * μ + 1 + k)) * (v (f μ)) ^ (2 * k + 1) ≤ 1`.
-Holds unconditionally over every valuation (both tame and wild places `p ∣ d!`). -/
+/-- Suppose the derivative vanishes below order `μ` and the root coefficients through `2 * μ` are
+integral. Then `v (y (2 * μ + 1 + k)) * v (f μ) ^ (2 * k + 1) ≤ 1` for the evaluated
+derivative `f`. -/
 theorem series_eisenstein_hensel_radius (v : Valuation K Γ₀)
     {c : ℕ → ℕ → K} {y : ℕ → K} {d μ : ℕ}
     (hc_val : ∀ j k, v (c j k) ≤ 1)
@@ -467,10 +454,8 @@ theorem series_eisenstein_hensel_radius (v : Valuation K Γ₀)
     · rw [max_eq_left hle] at hsub123
       exact le_trans (mul_le_mul_of_nonneg_right hsub123 zero_le) hsub12
 
-/-- **Higher-Order Hensel Unit-Derivative Integrality (All `d ≥ 1`, All `μ ≥ 0`, All Places)**:
-generalizing `hensel_simple_root_integral` (`μ = 0`) to arbitrary `μ : ℕ`:
-if `∀ k ≤ 2 * μ, v (y k) ≤ 1`, `∀ i < μ, seriesDerivEval c y d i = 0`, and
-`v (seriesDerivEval c y d μ) = 1`, then `∀ n, v (y n) ≤ 1`. -/
+/-- If the first nonzero coefficient of the evaluated derivative is a unit at index `μ`,
+integrality of the root through index `2 * μ` implies integrality of all its coefficients. -/
 theorem series_integral_of_deriv_leading_unit (v : Valuation K Γ₀)
     {c : ℕ → ℕ → K} {y : ℕ → K} {d μ : ℕ}
     (hc_val : ∀ j k, v (c j k) ≤ 1)
@@ -486,7 +471,7 @@ theorem series_integral_of_deriv_leading_unit (v : Valuation K Γ₀)
     rw [hf_unit, one_pow, mul_one, show 2 * μ + 1 + (n - (2 * μ + 1)) = n by omega] at h
     exact h
 
-/-- **Explicit Eisenstein–Hensel Disk-Boundedness (All `d ≥ 1`, All `μ ≥ 0`, All Places)**:
+/-- Explicit Eisenstein–Hensel Disk-Boundedness (All `d ≥ 1`, All `μ ≥ 0`, All Places):
 if `∀ k ≤ 2 * μ, v (y k) ≤ 1`, `∀ i < μ, seriesDerivEval c y d i = 0`, and
 `seriesDerivEval c y d μ ≠ 0`, then `y` is disk-bounded at radius `valToRat (v (f μ)) ^ 2`. -/
 theorem series_eisenstein_hensel_diskBounded

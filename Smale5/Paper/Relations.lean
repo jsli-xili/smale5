@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Smale5.Paper.AffineReduction
 import Smale5.Paper.Recovery
-import Smale5.Paper.Sections34
+import Smale5.Paper.Sections3And4
 
 /-! # Coordinate relations in Section 2
 

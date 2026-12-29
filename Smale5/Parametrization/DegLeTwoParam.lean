@@ -135,7 +135,7 @@ private lemma ratFuncPlaceInf_div_le_one_of_deg_le (p q : Polynomial Qbar2)
     rw [div_le_iff₀ (zero_lt_iff.mpr hne), one_mul, WithZero.exp_le_exp]
     exact Int.ofNat_le.mpr hdeg
 
-/-! ### 1. Curve Type for Degree-1 Lines -/
+/-! ## Curve type of a line -/
 
 private lemma toAlgClosure_of_totalDegree_le_one {g : IntBivPoly} (hdeg : g.totalDegree ≤ 1) :
     toAlgClosure g =
@@ -236,7 +236,7 @@ theorem hasCurveType_line (g : IntBivPoly)
     rw [hset, Set.encard_singleton]
     rfl
 
-/-! ### 2. Curve Type for Degree-2 Conics -/
+/-! ## Curve type of a conic -/
 
 /-- Over `ℚ̄`, every nondegenerate affine conic (`hessDet ≠ 0`, `totalDegree = 2`) has a
 `ℚ̄`-rational point `(x₀, y₀)` with nonzero gradient `(2 a x₀ + b y₀ + d, b x₀ + 2 c y₀ + e)`. -/
@@ -524,10 +524,10 @@ theorem hasCurveType_conic (g : IntBivPoly)
       _ ≤ 2 := hScard
   · exact hPfin.encard_eq_coe_toFinset_card
 
-/-! ### 3. `IsNonhyperbolic` and `NonhyperbolicParamHyp` for Degree `≤ 2` -/
+/-! ## Nonhyperbolicity and parametrization in degree at most two -/
 
-/-- Every absolutely irreducible `g ∈ ℤ[X, Y]` of total degree `≤ 2` genuinely depending on both
-variables is unconditionally nonhyperbolic (`2g + r ≤ 2`). -/
+/-- An absolutely irreducible polynomial of degree at most two in which both variables occur
+defines a nonhyperbolic curve. -/
 theorem isNonhyperbolic_of_deg_le_two (g : IntBivPoly)
     (hirr : IsAbsIrreducible g)
     (hx_deg : 1 ≤ g.degreeOf 0) (hy_deg : 1 ≤ g.degreeOf 1)
@@ -539,8 +539,7 @@ theorem isNonhyperbolic_of_deg_le_two (g : IntBivPoly)
     obtain ⟨r, hr, hct⟩ := hasCurveType_conic g hirr h2
     exact ⟨0, r, hct, by omega⟩
 
-/-- **Lemma 4 for All Degree `≤ 2` Curves**:
-Every absolutely irreducible `g ∈ ℤ[X, Y]` with `totalDegree g ≤ 2`, `1 ≤ deg_X g`, `1 ≤ deg_Y g`,
+/-- Every absolutely irreducible `g ∈ ℤ[X, Y]` with `totalDegree g ≤ 2`, `1 ≤ deg_X g`, `1 ≤ deg_Y g`,
 and an integer zero admits a `CanonicalParam g` of linear bit-size
 `≤ 600 * ((encodeDense g).length + 1)` covering every integer zero of `g`. -/
 theorem canonicalParam_of_deg_le_two (g : IntBivPoly)
@@ -565,10 +564,8 @@ theorem canonicalParam_of_deg_le_two (g : IntBivPoly)
     obtain ⟨cp, hbits, hcov⟩ := canonicalParam_of_conic g h2 hirr hzero
     exact ⟨cp, by omega, hcov⟩
 
-/-- **`NonhyperbolicParamHyp` for Degree `≤ 2`**:
-Discharges all three clauses of `NonhyperbolicParamHyp` unconditionally (with constants
-`Cp = 600`, `Dp = 1`) for every absolutely irreducible `g ∈ ℤ[X, Y]` of total degree `≤ 2`
-genuinely depending on both variables. -/
+/-- In degrees at most two, the three clauses of `NonhyperbolicParamHyp` hold with `Cp = 600` and
+`Dp = 1`. -/
 theorem unconditional_nonhyperbolicParam_deg_le_two :
     ∀ g : IntBivPoly,
       IsAbsIrreducible g →

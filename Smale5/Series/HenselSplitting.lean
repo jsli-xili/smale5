@@ -11,15 +11,14 @@ namespace Smale5
 
 open IsDedekindDomain NumberField
 
-/-! ### 1. Degree-`≤ 2` Radius Bound -/
+/-! ## Radius bounds in degrees one and two -/
 
 section DegreeLeTwo
 
 variable {K : Type*} [Field K]
 
-/-- Unified unconditional radius bound for all `d ∈ {1, 2}`, all `ν : ℕ`, and all non-archimedean
-places (including wild `p = 2`):
-`∀ n, v (y n) * (v (d.factorial : K) ^ 2) ^ n ≤ (v (d.factorial : K))⁻¹`. -/
+/-- In degrees one and two, the weighted coefficient bound holds at every finite place, including
+places above two. -/
 theorem series_unitDisc_of_degree_le_two
     [CharZero K]
     (v : Valuation K (WithZero (Multiplicative ℤ)))
@@ -44,7 +43,7 @@ theorem series_unitDisc_of_degree_le_two
 
 end DegreeLeTwo
 
-/-! ### 2. Iterative Deflation Chain and General-Degree `d - 2` Integral Roots Theorem -/
+/-! ## Removing `d - 2` integral roots -/
 
 section DeflationChain
 
@@ -56,8 +55,7 @@ def seriesDeflateChain (c : ℕ → ℕ → K) : ℕ → List (ℕ → K) → �
   | _, [] => c
   | d, y :: ys => seriesDeflateChain (seriesDeflateRoot c y (d - 1)) (d - 1) ys
 
-/-- **Iterative Deflation Chain Theorem**:
-if `ys` is a list of `k ≤ d` pairwise distinct `v`-integral formal roots of a monic `v`-integral
+/-- If `ys` is a list of `k ≤ d` pairwise distinct `v`-integral formal roots of a monic `v`-integral
 unit-discriminant series `c` of degree `d`, then `q = seriesDeflateChain c d ys` is a monic
 `v`-integral unit-discriminant series of degree `d - k` with `ν_q ≤ ν`, and every formal root
 `z` of `c` not in `ys` is a formal root of `q`. -/
@@ -119,11 +117,8 @@ theorem seriesDeflateChain_unitDisc
       by_contra hall; push Not at hall; exact hz_not.1 (funext hall)
     exact hrt z hz_not.2 (seriesDeflateRoot_other_root hc_mon hy_root hz_root hne_zy)
 
-/-- **General-Degree (`d ≥ 2`) Unconditional Radius Bound from `d - 2` Distinct `v`-Integral Roots**
-(all `ν : ℕ`, all places including wild primes):
-if a monic `v`-integral unit-discriminant series `c` of degree `d ≥ 2` admits a list `ys` of
-`d - 2` pairwise distinct `v`-integral formal roots, then **every** formal root `y` of `c`
-satisfies `∀ n, v (y n) * v (2 : K) ^ (2 * n) ≤ (v (2 : K))⁻¹`. -/
+/-- Factoring off `d - 2` distinct integral roots reduces the radius estimate to the quadratic
+case. -/
 theorem series_radius_bound_of_d_sub_two_integral_roots
     [CharZero K]
     (v : Valuation K (WithZero (Multiplicative ℤ)))
@@ -165,20 +160,12 @@ theorem series_radius_bound_of_d_sub_two_integral_roots
 
 end DeflationChain
 
-/-! ### 3. General-Degree Tame Newton-Polygon Blowup and Splitting -/
+/-! ## Tame Newton blowup and splitting -/
 
 section TameGeneralBlowupSplit
 
-/-- **General-Degree (`d ≥ 2`) Tame Newton-Polygon Blowup Splitting Theorem**:
-for any number field `K : Type` with `v : HeightOneSpectrum (𝓞 K)` satisfying
-`v.valuation K (d : K) = 1`, any depressed (`∀ k, c (d - 1) k = 0`) monic `v`-integral
-unit-discriminant series `c` of degree `d ≥ 2`, and any formal root `y`:
-if there exist `j₀ < d` and `a₀ ≥ 1` such that `v (c j₀ a₀) = 1` and all coefficients strictly
-below the Newton slope `a₀ / (d - j₀)` vanish (`∀ j < d, ∀ k, (d - j₀) * k < (d - j) * a₀ → c j k = 0`),
-then after `T`-ramification by `b = d - j₀` and `Y`-blowup by `a₀`, the blown-up series splits
-over a finite extension `L/K` with extended prime `w | v` into a strictly smaller degree
-`1 ≤ d₁ < d` monic `w`-integral unit-discriminant series `c₁` (with `ν₁ ≤ b * ν`) whose
-`w`-integrality pulls back to exact `v`-integrality of `y` (`∀ n, v (y n) ≤ 1`). -/
+/-- A tame Newton blowup and splitting over a finite extension reduce the integrality problem to
+a factor of smaller degree. -/
 theorem series_tame_depressed_newton_blowup_split
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -210,12 +197,12 @@ theorem series_tame_depressed_newton_blowup_split
       ((∀ n, w.valuation L (y₁ n) ≤ 1) → ∀ n, v.valuation K (y n) ≤ 1) := by
   set b := d - j₀
   have hb : 1 ≤ b := by omega
-  -- Step 1: `T`-ramification `T ↦ T ^ b`.
+  -- `T`-ramification `T ↦ T ^ b`.
   set c_ram := seriesRamifyT b c
   set y_ram := fun k => if b ∣ k then y (k / b) else 0
   obtain ⟨hram_mon, hram_val, _, hram_ne, hram_lt, hram_unit, hram_root⟩ :=
     seriesRamifyT_unitDisc (v.valuation K) hb hc_mon hc_val hΔ_ne hΔ_lt hΔ_unit hroot
-  -- Step 2: Check vanishing condition for `Y`-blowup by `a₀` on `c_ram`.
+  -- Check vanishing condition for `Y`-blowup by `a₀` on `c_ram`.
   have hram_van : ∀ j < d, ∀ k < (d - j) * a₀, c_ram j k = 0 := by
     intro j hj k hk
     simp only [c_ram, seriesRamifyT]
@@ -224,13 +211,13 @@ theorem series_tame_depressed_newton_blowup_split
       rw [Nat.mul_div_cancel_left q (by omega)]
       exact hvan j hj q hk
     · rfl
-  -- Step 3: `Y`-blowup by `a₀` on `c_ram`.
+  -- `Y`-blowup by `a₀` on `c_ram`.
   set c_blow := seriesBlowupY a₀ d c_ram
   set y_blow := fun n => y_ram (n + a₀)
   obtain ⟨_, hblow_mon, hblow_val, _, hblow_ne, hblow_lt, hblow_unit, _, hblow_root⟩ :=
     seriesBlowupY_unitDisc (v.valuation K) (by omega : 1 ≤ d) hram_mon hram_val hram_van
       hram_ne hram_lt hram_unit hram_root
-  -- Step 4: Verify `c_blow` is depressed (`c_blow (d - 1) 0 = 0`) and has a `v`-unit at `(j₀, 0)`.
+  -- Verify `c_blow` is depressed (`c_blow (d - 1) 0 = 0`) and has a `v`-unit at `(j₀, 0)`.
   have hblow_trace : v.valuation K (c_blow (d - 1) 0) < 1 := by
     have h0 : c_blow (d - 1) 0 = 0 := by
       simp only [c_blow, seriesBlowupY, show d - 1 ≤ d by omega, ↓reduceIte, seriesRamifyT, c_ram]
@@ -248,7 +235,7 @@ theorem series_tame_depressed_newton_blowup_split
       rw [ite_eq_left hdiv, Nat.mul_div_cancel_left a₀ (by omega)]
     rw [heq]
     exact hunit
-  -- Step 5: Apply `tame_split_of_unit_const_coeff` to split `c_blow` into degree `d₁ < d`.
+  -- Apply `tame_split_of_unit_const_coeff` to split `c_blow` into degree `d₁ < d`.
   obtain ⟨L, hFL, hNFL, hAlg, w, d₁, ν₁, c₁, hw_refl, hd₁_ge, hd₁_lt, hν₁_le,
     hc₁_mon, hc₁_val, hΔ₁_ne, hΔ₁_lt, hΔ₁_unit, hc₁_root⟩ :=
     tame_split_of_unit_const_coeff v hd hvd hblow_mon hblow_val hblow_trace hblow_unit_const
@@ -256,7 +243,7 @@ theorem series_tame_depressed_newton_blowup_split
   refine ⟨L, hFL, hNFL, hAlg, w, d₁, ν₁, c₁, fun n => algebraMap K L (y_blow n),
     hw_refl, hd₁_ge, hd₁_lt, le_trans hν₁_le (Nat.sub_le _ _),
     hc₁_mon, hc₁_val, hΔ₁_ne, hΔ₁_lt, hΔ₁_unit, hc₁_root, ?_⟩
-  -- Step 6: Pull back `w`-integrality of `y₁` to exact `v`-integrality of `y`.
+  -- Pull back `w`-integrality of `y₁` to exact `v`-integrality of `y`.
   intro hy₁_int
   have hy_blow_int : ∀ n, v.valuation K (y_blow n) ≤ 1 := fun n => (hw_refl (y_blow n)).mp (hy₁_int n)
   have hy_ev : ∃ N₀ : ℕ, ∀ n ≥ N₀, v.valuation K (y n) ≤ 1 := by
@@ -270,12 +257,8 @@ theorem series_tame_depressed_newton_blowup_split
     exact h1
   exact val_series_root_le_one_of_eventually_le_one (v.valuation K) (by omega) hc_mon hc_val hroot hy_ev
 
-/-- **Depressed Quartic Clean-Weierstrass Reduction** (`d = 4`, all odd primes
-`v 2 = 1`): any depressed monic `v`-integral unit-discriminant quartic whose minimal Newton
-slope is attained at a `v`-unit coefficient with vanishing sub-face either has **exact
-`v`-integrality** (`∀ n, v (y n) ≤ 1`, when the Hensel split lands in degree `1` or `2`), or
-reduces to a monic `w`-integral unit-discriminant **cubic** over a finite extension `L/K`
-with `w | v` whose `w`-integrality pulls back to exact `v`-integrality of `y`. -/
+/-- For a depressed quartic at an odd prime, the clean Weierstrass case reduces to a lower-degree
+factor over a finite extension. -/
 theorem series_tame_deg_four_clean_split_or_integral
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))

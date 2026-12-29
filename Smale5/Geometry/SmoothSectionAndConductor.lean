@@ -23,7 +23,7 @@ open MvPolynomial Polynomial
 private abbrev QbarS := AlgebraicNumbers
 private abbrev QbarFunS := RatFunc AlgebraicNumbers
 
-/-! ### 1. Exact `Y`-Degree of `bivToPolyYHom g` and Exact `Y`-Discriminant -/
+/-! ## Degree and discriminant in `Y` -/
 
 private lemma bivToPolyYHom_coeff_coeff' (g : IntBivPoly) (i j : ℕ) :
     ((bivToPolyYHom g).coeff j).coeff i =
@@ -147,8 +147,7 @@ private lemma map_resultant_gen {R S : Type*} [CommRing R] [CommRing S] (f : R �
   · simp only [Fin.addCases_left, apply_ite f, map_zero, Polynomial.coeff_map]
   · simp only [Fin.addCases_right, apply_ite f, map_zero, Polynomial.coeff_map]
 
-/-- **Exact Elimination Soundness for `exactYDiscriminant`**:
-Over any commutative ring `K`, if `g(α, β) = 0` and `(∂_Y g)(α, β) = 0`, then
+/-- Over any commutative ring `K`, if `g(α, β) = 0` and `(∂_Y g)(α, β) = 0`, then
 `exactYDiscriminant g` vanishes at `α`. -/
 theorem exactYDiscriminant_aeval_eq_zero {K : Type*} [CommRing K]
     (g : IntBivPoly) (hdegY : 1 ≤ g.degreeOf 1)
@@ -190,10 +189,9 @@ theorem exactYDiscriminant_aeval_eq_zero {K : Type*} [CommRing K]
   rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map]
   exact hmap_res.symm ▸ hres_eval
 
-/-! ### 2. Nonvanishing of `exactYDiscriminant` for Absolutely Irreducible Curves -/
+/-! ## Nonvanishing of the discriminant for absolutely irreducible curves -/
 
-/-- **Exact `Y`-Discriminant Nonvanishing**:
-For every absolutely irreducible `g : IntBivPoly` with `1 ≤ g.degreeOf 1`,
+/-- For every absolutely irreducible `g : IntBivPoly` with `1 ≤ g.degreeOf 1`,
 `exactYDiscriminant g ≠ 0`. -/
 theorem exactYDiscriminant_ne_zero_of_isAbsIrreducible
     {g : IntBivPoly} (hg : IsAbsIrreducible g) (hdegY : 1 ≤ g.degreeOf 1) :
@@ -395,7 +393,7 @@ theorem exactYDiscriminant_ne_zero_of_isAbsIrreducible
     rw [← hFq] at hdeg
     omega
 
-/-! ### 3. Bounded-Height Smooth Vertical-Line Section -/
+/-! ## A smooth vertical section of bounded height -/
 
 private lemma natAbs_eval_poly_le (p : ℤ[X]) (d H : ℕ) (c : ℕ)
     (hdeg : p.natDegree ≤ d) (hH : maxCoeff1 p ≤ H) :
@@ -424,15 +422,8 @@ private lemma natAbs_eval_poly_le (p : ℤ[X]) (d H : ℕ) (c : ℕ)
   refine le_trans (Finset.sum_le_sum hterm) ?_
   rw [Finset.sum_const, Finset.card_range, smul_eq_mul, mul_assoc]
 
-/-- **Bounded-Height Smooth Vertical-Line Section**:
-For any absolutely irreducible `g : IntBivPoly` with `1 ≤ g.degreeOf 1`, `g.totalDegree = d`,
-`maxCoeff2 g ≤ HF`, and any finite set `badX : Finset ℤ`, there exists a small integer
-`c : ℕ` with `c ≤ (2 * d - 1) * d + d + badX.card + 1` such that:
-1. `(c : ℤ) ∉ badX`;
-2. the vertical-line slice `h_c := (bivToPolyYHom g).map (Polynomial.evalRingHom (c : ℤ)) ∈ ℤ[Y]`
-   has exact `natDegree = g.degreeOf 1` and coefficient height `≤ (d + 1) * HF * (max 1 c) ^ d`;
-3. every root `β ∈ ℚ̄` of `h_c` is simple and nonsingular: `g(c, β) = 0` and `(∂_Y g)(c, β) ≠ 0`;
-4. `h_c` has a finite set `roots : Finset ℚ̄` of `g.degreeOf 1` distinct roots over `ℚ̄`. -/
+/-- Choose a vertical section of bounded height on which all roots are simple. Its number of
+geometric points equals the degree in `Y`. -/
 theorem exists_smooth_vertical_line_section
     {g : IntBivPoly} {d HF : ℕ}
     (hg : IsAbsIrreducible g) (hdegY : 1 ≤ g.degreeOf 1)
@@ -592,10 +583,9 @@ theorem exists_smooth_vertical_line_section
   rw [Polynomial.aeval_def, halg, Polynomial.eval₂_eq_eval_map]
   exact hroot
 
-/-! ### 4. Conductor Avoidance at Finite Nonsingular Points -/
+/-! ## The conductor at finite nonsingular points -/
 
-/-- **Conductor Avoidance at Finite Nonsingular Points**:
-If `D_adj ∈ ℚ̄[t]` divides both `F_X(A, B, C)` and `F_Y(A, B, C)` (where
+/-- If `D_adj ∈ ℚ̄[t]` divides both `F_X(A, B, C)` and `F_Y(A, B, C)` (where
 `F = (homogBiv g d).map (Int.castRingHom QbarS)`), and `r ∈ ℚ̄` maps via `(A, B, C)` to a finite
 nonsingular point `(α, β)` of `g = 0` (`C(r) ≠ 0`, `A(r)/C(r) = α`, `B(r)/C(r) = β`, and
 `(∂_X g)(α, β) ≠ 0 ∨ (∂_Y g)(α, β) ≠ 0`), then `D_adj.eval r ≠ 0`. -/

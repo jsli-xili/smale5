@@ -208,17 +208,8 @@ private lemma exists_algEquiv_extending {L : IntermediateField ℚ QbarC} (σ : 
   exact σ.liftNormal_commutes QbarC x
 
 set_option maxHeartbeats 1200000 in
-/-- **Local Branch Algebraic Constraint Block (Uniform over Finite and Infinite Roots)**:
-Given `hEis : BranchCommonDenomHyp`, an absolutely irreducible curve `g` of degree `d ≥ 3`
-with `g.coeff (0, d) ≠ 0`, an exact-degree conductor parametrization `(A, B, C, D_cond)`,
-and any root `r` of `D_full := D_cond * canonInfDivisor C`, produces an irreducible monic
-integer polynomial `f_r ∈ ℤ[X]` (degree `1 ≤ deg ≤ 2 * d^3`), root `θ_r`, and integer
-polynomial matrix `P_r : Fin (d^2) → Fin (ternMonoms (d-1)).card → ℤ[X]` (degree `≤ 2 * d^3`)
-with uniform polynomial coefficient bit-size bounds such that:
-1. For every `w : Fin (ternMonoms (d-1)).card → QbarC`, vanishing of `P_r(θ_r) *ᵥ w` is
-   equivalent to `(X - C r)^(D_full.rootMultiplicity r) ∣ (ternPolyOfVecQbar (d-1) w)(A, B, C)`.
-2. For every `w` whose corresponding ternary form `P` satisfies `D_full ∣ P(A, B, C)` and
-   every root `θ` of `f_r` in `QbarC`, `P_r(θ) *ᵥ w = 0`. -/
+/-- Under `BranchCommonDenomHyp`, the local divisibility conditions at a finite or infinite root
+give linear equations over a number field with bounded coefficients. -/
 theorem exists_branch_alg_block (hEis : BranchCommonDenomHyp) :
     ∃ C_blk e_blk : ℕ,
       ∀ (g : IntBivPoly) (d : ℕ) (A B C D_cond : Polynomial QbarC) (r : QbarC),

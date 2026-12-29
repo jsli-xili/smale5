@@ -19,7 +19,7 @@ open Polynomial
 
 private abbrev QbarS := AlgebraicNumbers
 
-/-! ### 1. Basic Algebraic Identities -/
+/-! ## Algebraic identities -/
 
 /-- For any homogeneous bivariate polynomial `P` of degree `N`, `dehomog P = 0 ↔ P = 0`. -/
 lemma dehomog_eq_zero_iff_eq_zero_of_isHomogeneous {P : IntBivPoly} {N : ℕ}
@@ -100,10 +100,9 @@ private lemma dehomog3_homogBiv_eq {g : IntBivPoly} {d : ℕ} (_hd : g.totalDegr
     Fin.prod_univ_three, Fin.prod_univ_two]
   simp [monomialExp3]
 
-/-! ### 2. `dehomog (pullback3 ψ₂ U V W) ≠ 0` -/
+/-! ## `dehomog (pullback3 ψ₂ U V W) ≠ 0` -/
 
-/-- **Non-Vanishing of `dehomog (pullback3 ψ₂ U V W)`**:
-If `ψ₂` does not vanish at `(P₀(x₀, y₀, 1), P₁(x₀, y₀, 1), P₂(x₀, y₀, 1))` for some integer zero
+/-- If `ψ₂` does not vanish at `(P₀(x₀, y₀, 1), P₁(x₀, y₀, 1), P₂(x₀, y₀, 1))` for some integer zero
 `(x₀, y₀)` of `g`, then `dehomog (pullback3 ψ₂ U V W) ≠ 0`. -/
 theorem dehomog_pullback3_ne_zero_of_eval_ne_zero
     {g : IntBivPoly} {d m : ℕ} (hg : IsAbsIrreducible g) (hd : g.totalDegree ≤ d)
@@ -193,7 +192,7 @@ theorem dehomog_pullback3_ne_zero_of_eval_ne_zero
     congr 1; ext i; fin_cases i <;> simp [evalInt3]
   rw [hrat_eq, hint0, Int.cast_zero]
 
-/-! ### 3. `pullback3 (homogBiv g d) A B C = 0` -/
+/-! ## `pullback3 (homogBiv g d) A B C = 0` -/
 
 /-- Homogeneous scaling identity for `MvPolynomial.aeval` over any commutative `QbarS`-algebra. -/
 private lemma aeval_homog_scale {R : Type*} [CommRing R] [Algebra QbarS R]
@@ -239,10 +238,8 @@ private lemma dvd_aeval_sub_aeval {R : Type*} [CommRing R] [Algebra QbarS R]
     intro i; fin_cases i <;> simp [hq0, hq1, hq2]
   exact AlgHom.congr_fun h F
 
-/-- **Divisibility of `F(ψ(P))` by `g`**:
-From the Step 3b left-inverse identities `ψ₀(P) Z - ψ₂(P) X = F * R₀` and
-`ψ₁(P) Z - ψ₂(P) Y = F * R₁`, we immediately get
-`toAlgClosure g ∣ dehomog3 ((compose3 (compose3 (homogBiv g d) ψ₀ ψ₁ ψ₂) P₀ P₁ P₂).map _)`. -/
+/-- The inverse identities imply that the dehomogenized composition is divisible by the curve
+equation. -/
 theorem dvd_dehomog3_compose3_homogBiv
     {g : IntBivPoly} {d : ℕ} (hd : g.totalDegree ≤ d)
     {P₀ P₁ P₂ ψ₀ ψ₁ ψ₂ R₀ R₁ : IntTernPoly}
@@ -291,10 +288,7 @@ theorem dvd_dehomog3_compose3_homogBiv
   have h3 := dvd_add hdiff h2
   simpa using h3
 
-/-- **On-Curve Vanishing `pullback3 (homogBiv g d) A B C = 0`**:
-From the Step 3 conic relation, linear independence modulo `g`, Step 3b left-inverse identities,
-and any nonzero zero `p` on `Q = 0`, the pulled-back parametrization `(A, B, C) = ψ(U, V, W)`
-automatically annihilates `homogBiv g d` identically. -/
+/-- The conic relation and inverse identities put the pullback on the homogeneous curve. -/
 theorem pullback3_homogBiv_eq_zero_of_step3_step3b
     {g : IntBivPoly} {d m : ℕ}
     (hg : IsAbsIrreducible g) (hdegY : 1 ≤ g.degreeOf 1) (hd : g.totalDegree ≤ d)
@@ -338,21 +332,10 @@ theorem pullback3_homogBiv_eq_zero_of_step3_step3b
     hQ_ne hQ_rel hli_mod hp_ne hp_zero (by rw [hdir]; dsimp only; rw [hcp]; exact hne)
   exact hnot_dvd (dvd_dehomog3_compose3_homogBiv hd hinv0 hinv1)
 
-/-! ### 4. Canonical parametrization from the adjoint conic -/
+/-! ## Canonical parametrization from the adjoint conic -/
 
-/-- **Effective Step 3 + Step 3b + Step 4 → Full `CanonicalParam g`**:
-Given an absolutely irreducible nonhyperbolic curve `g ∈ ℤ[X, Y]` (`1 ≤ deg_X g`, `1 ≤ deg_Y g`,
-`d = g.totalDegree`, `maxCoeff2 g ≤ HF`), three `ℚ`-linearly independent homogeneous degree-`k`
-forms `(P₀, P₁, P₂)` (`k < d`, `d ≤ 2 * k`, `d ≤ k * m + 1`, `1 ≤ m`, `maxCoeff3 Pᵢ ≤ HP`),
-an integer zero `(x₀, y₀)` of `g` with `(P₀, P₁, P₂)(x₀, y₀, 1) ≠ (0, 0, 0)`, and pure **rational**
-existence of:
-- Step 3: a nontrivial quadratic relation `Q(P₀, P₁, P₂) = F * R_Q` over `ℚ`,
-- Step 3b: a homogeneous degree-`m` birational inverse `(ψ₀Q, ψ₁Q, ψ₂Q)` over `ℚ` non-vanishing at
-  `q₀ = (P₀, P₁, P₂)(x₀, y₀, 1)`,
-
-unconditionally constructs a canonical parametrization `cp : CanonicalParam g` of degree
-`1 ≤ N' ≤ 2 * m` with **explicit height & bit-size bound independent of `(x₀, y₀)`** and
-**full nonsingular integer-point surjectivity** (zero exceptional points). -/
+/-- Pull back the inverse map along a small parametrization of the conic. The resulting bound is
+uniform in `(x₀, y₀)`. -/
 theorem effective_step3_step3b_step4_to_canonicalParam
     {g : IntBivPoly} {d k m HF HP : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -416,7 +399,7 @@ theorem effective_step3_step3b_step4_to_canonicalParam
   have hF_ne : homogBiv g d ≠ 0 := homogBiv_ne_zero hg_ne
   have hF_hom : (homogBiv g d).IsHomogeneous d := isHomogeneous_homogBiv hd_le
   have hFH : maxCoeff3 (homogBiv g d) ≤ HF := le_trans (maxCoeff3_homogBiv_le g d) hHF
-  -- 1. Linear independence modulo `g` over `Qbar` from `k < d` and `hli_rat`.
+  -- Linear independence modulo `g` over `Qbar` from `k < d` and `hli_rat`.
   have hli_mod : ∀ c₀ c₁ c₂ : QbarS,
       toAlgClosure g ∣ dehomog3 (MvPolynomial.C c₀ * P₀.map (Int.castRingHom QbarS) +
         MvPolynomial.C c₁ * P₁.map (Int.castRingHom QbarS) +
@@ -424,17 +407,17 @@ theorem effective_step3_step3b_step4_to_canonicalParam
       c₀ = 0 ∧ c₁ = 0 ∧ c₂ = 0 :=
     linIndep_mod_g_of_linIndep_rat_lt_deg (g := g) (P := ![P₀, P₁, P₂]) (k := k)
       (by omega) (fun i => by fin_cases i <;> assumption) hli_rat
-  -- 2. Effective Step 3 conic implicitization.
+  -- Find an equation for the image conic.
   obtain ⟨a, b, c, d', e, f, R_Q, hQ_ne, _, hQ_rel, hQ_eval, ha, hb, hc, hd', he, hf⟩ :=
     effective_conic_implicitization (homogBiv g d) P₀ P₁ P₂ hF_ne hF_hom hFH
       hP₀_hom hP₁_hom hP₂_hom hHP₀ hHP₁ hHP₂ h2k hrat_Q
-  -- 3. Effective Step 3b birational inverse.
+  -- Construct the birational inverse.
   let q₀ : Fin 3 → ℚ :=
     ![(evalInt3 P₀ x₀ y₀ 1 : ℚ), (evalInt3 P₁ x₀ y₀ 1 : ℚ), (evalInt3 P₂ x₀ y₀ 1 : ℚ)]
   obtain ⟨ψ₀, ψ₁, ψ₂, R₀, R₁, hψ₀, hψ₁, hψ₂, _, _, hq₀_ne, hinv0, hinv1, _, hψ₀H, hψ₁H, hψ₂H⟩ :=
     effective_birational_inverse (homogBiv g d) P₀ P₁ P₂ d k m HF HP
       hF_hom hFH hP₀_hom hP₁_hom hP₂_hom hHP₀ hHP₁ hHP₂ hdeg_inv q₀ hrat_inv
-  -- 4. Effective Step 4 Cassels small zero on `Q = 0`.
+  -- Apply Cassels's bound to `Q = 0`.
   have hF_pt : evalInt3 (homogBiv g d) x₀ y₀ 1 = 0 := by
     rw [evalInt3_homogBiv_one]; exact hg0
   have hp₀_zero : ternaryQuad a b c d' e f
@@ -443,7 +426,7 @@ theorem effective_step3_step3b_step4_to_canonicalParam
   obtain ⟨p, hp_ne, hp_zero, hp_sup⟩ :=
     cassels_ternaryQuad_small_zero a b c d' e f
       (evalInt3 P₀ x₀ y₀ 1, evalInt3 P₁ x₀ y₀ 1, evalInt3 P₂ x₀ y₀ 1) hP_pt hp₀_zero
-  -- 5. Height bounds on `conicProjectPoly` and `pullback3 ψᵢ U V W`.
+  -- Height bounds on `conicProjectPoly` and `pullback3 ψᵢ U V W`.
   set N_Q : ℕ := 6 + (2 * k - d + 1) ^ 2
   set H_Q : ℕ := (N_Q * max 1 (max HF ((k + 1) ^ 2 * HP ^ 2))) ^ (N_Q - 1)
   have hH_Q_pos : 1 ≤ H_Q := Nat.pow_pos (Nat.mul_pos (by omega) (le_max_left 1 _))
@@ -509,12 +492,12 @@ theorem effective_step3_step3b_step4_to_canonicalParam
           (3 * (ternMonoms m).card + 2 * (ternMonoms (k * m + 1 - d)).card))
       H_proj hψ₂.totalDegree_le hψ₂H hUdeg hVdeg hWdeg hproj.1 hproj.2.1 hproj.2.2 hH_proj_pos
     simpa [mul_assoc] using h
-  -- 6. Automatic `dehomog C ≠ 0` and `pullback3 F A B C = 0`.
+  -- Automatic `dehomog C ≠ 0` and `pullback3 F A B C = 0`.
   have hC_dehomog := dehomog_pullback3_ne_zero_of_eval_ne_zero hg hd_le hψ₂ hQ_ne hQ_rel hli_mod
     hp_ne hp_zero hg0 hq₀_ne
   have hpoly := pullback3_homogBiv_eq_zero_of_step3_step3b hg hdegY hd_le hψ₀ hψ₁ hψ₂
     hQ_ne hQ_rel hli_mod hinv0 hinv1 hp_ne hp_zero
-  -- 7. Invoke `canonicalParam_of_step3_step3b_step4`.
+  -- Invoke `canonicalParam_of_step3_step3b_step4`.
   exact canonicalParam_of_step3_step3b_step4 hg hdegX hdegY hnh hd_le hm hψ₀ hψ₁ hψ₂
     hQ_ne hQ_rel hli_mod hinv0 hinv1 hp_ne hp_zero hC_dehomog
     (by rw [hdir]; dsimp only; rw [hcp]; simpa [mul_assoc] using hAH)

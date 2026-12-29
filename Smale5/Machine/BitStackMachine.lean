@@ -3,8 +3,6 @@ Copyright (c) 2026 Jiashuo Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiashuo Li
 -/
--- Based on MMN/BitStackMachine.lean from Jiashuo Li’s matching-mimicking-networks (Apache 2.0).
-
 import Smale5.Machine.BitPolyCore
 
 /-!
@@ -124,7 +122,7 @@ theorem exists_haltsExact {K Λ σ : Type} [DecidableEq K]
         | succ s =>
           exact hlt' s (Nat.lt_of_succ_lt_succ hs)
 
-/-! ## Finite-alphabet multi-stack machine structure and output-length bound -/
+/-! ## Finite stack alphabets and output length -/
 
 /-- A fixed finite-alphabet multi-stack Turing machine with `Bool` on every
 stack, matching `FiniteAlphabetMachine` (`Turing.FinTM2` with finite stack
@@ -237,7 +235,7 @@ theorem CleanPolyTM.length_poly {f : List Bool → List Bool} (hf : CleanPolyTM 
     rw [Nat.mul_assoc]
     exact Nat.mul_le_mul_left _ ht)
 
-/-! ## General subroutine embedding theorem -/
+/-! ## Embedding a subroutine -/
 
 /-- Lift a statement of sub-machine `M₁` into a host machine `M₂`, redirecting
 `.halt` to `exitL`. -/
@@ -310,10 +308,8 @@ private theorem stepAux_liftStmt {K₁ Λ₁ σ₁ K₂ Λ₂ σ₂ : Type}
   | halt =>
     simp [stepAux, liftStmt, hmatch]
 
-/-- Master subroutine embedding theorem: if `M₁` halts for the first time at
-step `t` (`HaltsExact`) starting from `⟨some l₁, v₁, S₁⟩`, then any host
-machine `M₂` embedding `M₁` reaches `some exitL` in exactly `t` steps with
-matching internal stacks and completely untouched external stacks. -/
+/-- If the embedded subroutine first halts at step `t`, the host reaches its exit label at step
+`t` with the same internal stacks and unchanged external stacks. -/
 theorem embed_runN {K₁ Λ₁ σ₁ K₂ Λ₂ σ₂ : Type}
     [DecidableEq K₁] [DecidableEq K₂]
     (M₁ : Λ₁ → Stmt K₁ Λ₁ σ₁) (M₂ : Λ₂ → Stmt K₂ Λ₂ σ₂)
@@ -384,7 +380,7 @@ theorem embed_runN {K₁ Λ₁ σ₁ K₂ Λ₂ σ₂ : Type}
       obtain ⟨hl', hv', hm', hout'⟩ := ih hhalt' r₂.stk hm
       refine ⟨hl', hv', hm', fun k₂ hk₂ => (hout' k₂ hk₂).trans (hout k₂ hk₂)⟩
 
-/-! ## Reusable linear-time stack gadgets -/
+/-! ## Linear-time stack operations -/
 
 /-- Pop `src` until empty, then jump to `next`. -/
 def drainStmt {K Λ σ : Type} (src : K) (self next : Λ) (setOpt : σ → Option Bool → σ)

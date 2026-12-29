@@ -16,7 +16,7 @@ namespace Smale5.Machine
 
 open BitPolyAlgebra Binary BitPolyArith
 
-/-! ### 1. Universal `unpairBits` bridge into `BitPoly` -/
+/-! ## Decoding pairs in `BitPoly` -/
 
 private theorem leadingTrues_le_length (bs : List Bool) :
     (leadingTrues bs).length ≤ bs.length := by
@@ -90,8 +90,8 @@ theorem BitPoly.asBoolBit {m : ℕ} {f : (Fin m → List Bool) → List Bool} (h
   | nil => rfl
   | cons b _ => cases b <;> rfl
 
-/-- Universal bridge: any 2-argument `BitPoly` raw verifier `rawV x w` yields a 1-argument
-`BitPoly` verifier on `unpairBits (v 0)` returning `[isBitTrue (rawV x w)]` or `[false]`. -/
+/-- A two-input `BitPoly` verifier gives a one-input verifier that decodes the pair and rejects
+malformed input. -/
 theorem bitPoly_unpair_verifier
     (rawV : List Bool → List Bool → List Bool)
     (hraw : BitPoly (fun v : Fin 2 → List Bool => rawV (v 0) (v 1))) :
@@ -128,7 +128,7 @@ theorem bitPoly_unpair_verifier
   rw [hlen]
   split_ifs <;> rfl
 
-/-! ### 2. Infinitude Verifier (`affineLineVerifyBits` ∨ `pellConicVerifyBits`) -/
+/-! ## Verifying infinitude certificates -/
 
 /-- Raw `BitPoly` verifier for `InfinitudeLang`:
 - tag `false :: payload` → affine line parametrization (`affineLineVerifyBitsRaw`),
@@ -171,7 +171,7 @@ theorem infinitudeVerifyBits_sound_feasibility (x w : List Bool)
   obtain ⟨p, hp⟩ := hinf.nonempty
   exact ⟨f, hdec, ⟨p, hp⟩⟩
 
-/-! ### 3. Finitude Complement Verifier (`¬ decodeDense.isSome` ∨ `InfinitudeLang`) -/
+/-! ## The complement of the finiteness language -/
 
 /-- Raw `BitPoly` verifier for `¬ FinitudeLang`:
 - tag `false :: _` → `x` is malformed (`decodeDense x = none`),
@@ -225,7 +225,7 @@ theorem finitudeCompVerifyBits_sound (x w : List Bool)
       cases hdecg
       exact hinf hfin
 
-/-! ### 4. Feasibility Verifier (`pointVerifyBits` ∨ `infinitudeVerifyBits`) -/
+/-! ## Verifying feasibility certificates -/
 
 /-- Raw `BitPoly` verifier for `FeasibilityLang`:
 - tag `false :: payload` → explicit integer point `(x, y)` (`pointVerifyBitsRaw`),
@@ -265,10 +265,9 @@ theorem feasibilityVerifyBits_sound (x w : List Bool)
     | false => exact pointVerifyBits_sound x payload h
     | true => exact infinitudeVerifyBits_sound_feasibility x payload h
 
-/-! ### 5. Master `Turing.FinTM2` Complexity Theorems -/
+/-! ## Complexity bounds on finite-alphabet machines -/
 
-/-- Theorem 1 (part 1): `InNP InfinitudeLang` from polynomial-size witness completeness for
-`infinitudeVerifyBits`. -/
+/-- Witness completeness for `infinitudeVerifyBits` gives `InNP InfinitudeLang`. -/
 theorem inNP_infinitude_of_witness_completeness
     (Cw Dw : ℕ)
     (h_complete : ∀ x, Smale5.InfinitudeLang x →
@@ -280,8 +279,7 @@ theorem inNP_infinitude_of_witness_completeness
     (bitPoly_unpair_verifier infinitudeVerifyBitsRaw infinitudeVerifyBitsRaw_bitPoly)
     Cw Dw h_complete infinitudeVerifyBits_sound
 
-/-- Theorem 1 (part 2): `InCoNP FinitudeLang` from polynomial-size witness completeness for
-`infinitudeVerifyBits`. -/
+/-- Witness completeness for `infinitudeVerifyBits` gives `InCoNP FinitudeLang`. -/
 theorem inCoNP_finitude_of_witness_completeness
     (Cw Dw : ℕ)
     (h_complete : ∀ x, Smale5.InfinitudeLang x →
@@ -320,8 +318,7 @@ theorem inCoNP_finitude_of_witness_completeness
     simp only [List.length_cons]
     nlinarith
 
-/-- Theorem 2: `InPromiseNP NonhyperbolicPromise FeasibilityLang` from polynomial-size witness
-completeness for `feasibilityVerifyBits` on the nonhyperbolic promise. -/
+/-- Witness completeness on the nonhyperbolic promise gives Theorem 2. -/
 theorem inPromiseNP_nonhyperbolic_of_witness_completeness
     (Cw Dw : ℕ)
     (h_complete : ∀ x, Smale5.NonhyperbolicPromise x → Smale5.FeasibilityLang x →
@@ -334,8 +331,7 @@ theorem inPromiseNP_nonhyperbolic_of_witness_completeness
     (bitPoly_unpair_verifier feasibilityVerifyBitsRaw feasibilityVerifyBitsRaw_bitPoly)
     Cw Dw feasibilityVerifyBits_sound h_complete
 
-/-- Corollary 3 (part 1): `InNP FeasibilityLang` from polynomial-size witness completeness for
-`feasibilityVerifyBits`. -/
+/-- Polynomial-length witnesses for `feasibilityVerifyBits` give NP membership. -/
 theorem inNP_feasibility_of_witness_completeness
     (Cw Dw : ℕ)
     (h_complete : ∀ x, Smale5.FeasibilityLang x →
@@ -347,8 +343,8 @@ theorem inNP_feasibility_of_witness_completeness
     (bitPoly_unpair_verifier feasibilityVerifyBitsRaw feasibilityVerifyBitsRaw_bitPoly)
     Cw Dw h_complete feasibilityVerifyBits_sound
 
-/-- Corollary 3 (part 2): `InExpTime FeasibilityLang` (`2^{poly(|x|)}` deterministic bit-time)
-from polynomial-size witness completeness for `feasibilityVerifyBits`. -/
+/-- Enumerating the bounded witnesses for `feasibilityVerifyBits` gives a deterministic
+exponential time bound. -/
 theorem inExpTime_feasibility_of_witness_completeness
     (Cw Dw : ℕ)
     (h_complete : ∀ x, Smale5.FeasibilityLang x →

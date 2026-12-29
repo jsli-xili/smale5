@@ -28,7 +28,7 @@ namespace Smale5
 
 open Polynomial
 
-/-! ### 1. Coefficient and `ℓ₁`-norm bounds for univariate polynomials and matrices -/
+/-! ## Coefficient and `ℓ₁`-norm bounds for univariate polynomials and matrices -/
 
 lemma polyL1Norm_le_mul_maxCoeff1 (p : ℤ[X]) :
     polyL1Norm p ≤ (p.natDegree + 1) * maxCoeff1 p := by
@@ -203,7 +203,7 @@ lemma natDegree_det_le {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ[X]) (D : ℕ)
       ≤ ∑ _i : Fin n, D := Finset.sum_le_sum fun i _ => hD (σ i) i
     _ = n * D := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
 
-/-! ### 2. Polynomial towers and partial derivatives -/
+/-! ## Polynomial towers and partial derivatives -/
 
 private theorem tower_degree {R : Type} [CommRing R] (p : MvPolynomial (Fin 2) R) :
     (asTower R p).natDegree = p.degreeOf 0 := by
@@ -277,7 +277,7 @@ lemma natDegree_coeff_bivEquivZ_le (g : IntBivPoly) (i : ℕ) :
   simp [monomialExp] at hle
   omega
 
-/-! ### 3. Integer resultant `singResZ` and its bounds -/
+/-! ## Integer resultant `singResZ` and its bounds -/
 
 /-- Integer singular resultant `Res_X(g, ∂g/∂X) ∈ ℤ[Y]`. -/
 def singResZ (g : IntBivPoly) : ℤ[X] :=
@@ -518,7 +518,7 @@ theorem natDegree_singResZ_le (g : IntBivPoly) :
   refine le_trans (natDegree_sylvester_det_le G dG G.natDegree dG.natDegree g.totalDegree hG hdG) ?_
   exact Nat.mul_le_mul_right g.totalDegree (by omega)
 
-/-! ### 4. Singular integer point height bound and finiteness -/
+/-! ## Heights and finiteness of singular integer points -/
 
 /-- Integer fibre polynomial `g(X, b) ∈ ℤ[X]`. -/
 def fibreZ (g : IntBivPoly) (b : ℤ) : ℤ[X] :=
@@ -572,9 +572,9 @@ lemma maxCoeff1_fibreZ_le (g : IntBivPoly) (b : ℤ) :
         Nat.mul_le_mul_right _ (by omega)
     _ = (g.totalDegree + 1) * (b.natAbs + 1) ^ g.totalDegree * maxCoeff2 g := by ring
 
-/-- Explicit coordinate bound for every `X`-critical (hence every singular) integer zero of
-a `ℚ`-irreducible `g ∈ ℤ[X, Y]` with `1 ≤ g.degreeOf 0`: either `(0, b)` is a zero of `g`
-with bounded `|b|`, or `(a, b)` itself has bounded `|a|` and `|b|`. -/
+/-- If a polynomial irreducible over `ℚ` depends on `X` and has an integer zero where its
+`X`-derivative vanishes, it has an integer zero with both coordinates bounded in terms of its
+degree and coefficient height. -/
 theorem exists_bounded_intZero_of_singular (g : IntBivPoly)
     (hirr : Irreducible (toQ g)) (hdx : 1 ≤ g.degreeOf 0) {a b : ℤ}
     (h0 : evalInt g a b = 0)
@@ -716,7 +716,7 @@ theorem exists_nonsingular_intZero_of_infinite (g : IntBivPoly)
     rw [eval_toQ_pair, hmem, Int.cast_zero]
   exact ⟨⟨a, b, hmem, hns⟩, isAbsIrreducible_of_nonsingular_rat_point g hirr a b hP hns⟩
 
-/-! ### 5. Univariate factor case (`g.degreeOf 0 = 0 ∨ g.degreeOf 1 = 0`) -/
+/-! ## Factors in one variable -/
 
 /-- If `g ∈ ℤ[X, Y]` is nonzero, `g.degreeOf 0 = 0`, and `evalInt g a b = 0`, then `b` has
 bounded absolute value and `g(t, b) = 0` for all `t : ℤ` (a horizontal integer line). -/

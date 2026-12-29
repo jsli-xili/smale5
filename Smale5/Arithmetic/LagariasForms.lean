@@ -19,7 +19,7 @@ set_option relaxedAutoImplicit false
 
 namespace Smale5
 
-/-! ### 1. Integer square root bounds for nonsquare `D > 0` -/
+/-! ## Integer square root bounds for nonsquare `D > 0` -/
 
 /-- Integer floor of `√D` as an integer. -/
 def isqrtZ (D : ℤ) : ℤ := (Nat.sqrt D.toNat : ℤ)
@@ -72,7 +72,7 @@ theorem sqrt_lt_isqrtZ_succ {D : ℤ} (hD : 0 < D) :
   rw [← Real.sqrt_sq hnn]
   exact Real.sqrt_lt_sqrt (by exact_mod_cast (by omega : (0 : ℤ) ≤ D)) hsq
 
-/-! ### 2. Reduced indefinite binary quadratic forms and `SL₂(ℤ)` action -/
+/-! ## Reduced indefinite binary quadratic forms and `SL₂(ℤ)` action -/
 
 /-- A binary quadratic form `a X² + 2 β X Y + c Y²` of discriminant `4D`. -/
 @[ext]
@@ -345,7 +345,7 @@ theorem rhoInv_isReduced {D : ℤ} {f : BinForm} (hD : 0 < D) (hns : ¬ IsSquare
       (isqrtZ D - (rhoInv D f).beta + 1) * (isqrtZ D + (rhoInv D f).beta + 1) := by nlinarith
   refine ⟨hdisc, hbeta'_pos, hbeta'_le, ?_, ?_⟩ <;> nlinarith
 
-/-! ### 3. Real distance `|u + v√D|` and exact growth along `rhoStep` -/
+/-! ## Real distance `|u + v√D|` and exact growth along `rhoStep` -/
 
 /-- The real value `u + v√D`. -/
 noncomputable def quadVal (D u v : ℤ) : ℝ := (u : ℝ) + (v : ℝ) * Real.sqrt (D : ℝ)
@@ -510,7 +510,7 @@ theorem rho_two_step_growth {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
     rw [div_mul_div_comm, div_eq_div_iff (mul_ne_zero (ne_of_gt ha_pos) (ne_of_gt hc_pos)) (ne_of_gt hdenom_pos)]
     rw [hdiff]; ring
   rw [hsimp, div_lt_div_iff₀ (by norm_num : (0 : ℝ) < 3) hdenom_pos]
-  -- Goal: 4 * (√D - β) < 3 * (β' + √D), i.e., √D < 4β + 3β'
+  -- It suffices to show `√D < 4β + 3β'`.
   have hbeta'_pos : (1 : ℝ) ≤ ((rhoStep D f).beta : ℝ) := by
     have : 1 ≤ (rhoStep D f).beta := hr1.2.1; exact_mod_cast this
   have hbeta_pos : (1 : ℝ) ≤ (f.beta : ℝ) := by
@@ -535,7 +535,7 @@ theorem rho_two_step_growth {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
     exact_mod_cast (by omega : isqrtZ D + 1 ≤ 2 * f.beta + (rhoStep D f).beta)
   linarith
 
-/-! ### 4. `rhoInv` never jumps over `1`: every reduced principal form lies on the orbit of `F_init` -/
+/-! ## Reduced principal forms in the orbit of `F_init` -/
 
 /-- If `R` is reduced and `|u + v√D| = 1`, then `R.f = initReducedForm D`, `v = 0`, `|u| = 1`. -/
 theorem isReduced_of_abs_quadVal_eq_one {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
@@ -814,7 +814,7 @@ theorem rhoInv_abs_quadVal_ge_one {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
         have : (R.u : ℝ) + -Real.sqrt (D : ℝ) < -2 := by linarith
         rw [abs_of_neg (by linarith)] at hx_lt2; linarith
 
-/-! ### 5. Finite cardinality of reduced forms and existence of bounded Pell unit -/
+/-! ## Finiteness of reduced forms and a bounded Pell unit -/
 
 /-- All reduced forms of discriminant `4D` live inside a finite box of cardinality `≤ 8 * D`. -/
 def reducedFormBox (D : ℤ) : Finset BinForm :=
@@ -827,7 +827,6 @@ theorem mem_reducedFormBox {D : ℤ} (hD : 0 < D) {f : BinForm} (hr : IsReduced 
     f ∈ reducedFormBox D := by
   unfold reducedFormBox
   simp only [Finset.mem_image, Finset.mem_product, Finset.mem_Icc]
-  -- mem_product handles ×ˢ
   refine ⟨(f.beta, f.a), ⟨⟨hr.2.1, hr.2.2.1⟩, ?_⟩, ?_⟩
   · have : |f.a| ≤ 2 * isqrtZ D := by linarith [hr.2.2.1, hr.2.2.2.2]
     exact abs_le.mp this
@@ -976,7 +975,7 @@ theorem exists_pell_period {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) :
         nlinarith
   exact hstrict L hL1
 
-/-! ### 6. Coprime Twist: `T ∈ SL₂(ℤ)` with entries `≤ M` making `gcd(a', M) = 1` -/
+/-! ## A unimodular twist making the leading coefficient coprime to `M` -/
 
 /-- Prime-factor product coprime twist: given `R : FormRep D` and `M > 0`, produces
 `t11, t12, t21, t22` with `t11 * t22 - t12 * t21 = 1`, all entries `|t_ij| ≤ M`,
@@ -1080,7 +1079,7 @@ theorem exists_coprime_twist {D M : ℤ} (hM : 0 < M) (R : FormRep D) :
       exact Int.natCast_dvd.mpr this
     have hq_dvd_M : q ∣ M.natAbs := hq_dvd.trans (Nat.gcd_dvd_right _ _)
     have hqP : q ∈ P := Nat.mem_primeFactors.mpr ⟨hq_prime, hq_dvd_M, ne_of_gt hMnat_pos⟩
-    -- Key fact: `R.f` represents `1` (`R.f.a * R.s^2 - 2*R.f.beta*R.v*R.s + R.f.c*R.v^2 = 1`)
+    -- The identity `R.u * R.s - R.v * R.r = 1` shows that `R.f` represents `1`.
     have hrep1 : R.f.a * R.s ^ 2 - 2 * R.f.beta * R.v * R.s + R.f.c * R.v ^ 2 = 1 := by
       rw [← R.ha, ← R.hb, ← R.hc]
       have h1 := R.hdet

@@ -18,7 +18,7 @@ Reducing the denominator gives a canonical parameter.
 
 namespace Smale5
 
-/-! ### 1. Homogeneity Scaling for `evalInt3` -/
+/-! ## Scaling homogeneous ternary forms -/
 
 /-- Scaling a homogeneous degree-`d` ternary polynomial by `t : ℤ` multiplies `evalInt3` by `t ^ d`. -/
 theorem evalInt3_homog_scale {F : IntTernPoly} {d : ℕ} (hF : F.IsHomogeneous d)
@@ -53,7 +53,7 @@ theorem evalInt_of_homog_dvd {g : IntBivPoly} {F : IntTernPoly} {d : ℕ}
   rw [hX, hY, hZ1, hF0, hFg] at hsc
   exact (mul_eq_zero.mp hsc.symm).resolve_left (pow_ne_zero d hZ)
 
-/-! ### 2. Unit-Height Direction Basis and Exact Conic Projection Surjectivity -/
+/-! ## A basis of directions and surjectivity of conic projection -/
 
 /-- Given a point `p = (x₀, y₀, z₀) : ℤ × ℤ × ℤ`, returns two standard basis direction vectors
 `(w₁, w₂)` complementary to the first nonzero coordinate of `p`. -/
@@ -70,12 +70,9 @@ lemma conicDirectionBasis_height (p : ℤ × ℤ × ℤ) :
   unfold conicDirectionBasis
   split_ifs <;> decide
 
-/-- **Exact Surjectivity of `conicProjectPoly` on `Q = 0`**:
-For any nonzero point `p` with `Q(p) = 0` and any point `q = (x, y, z)` with `Q(q) = 0`, using
-`(w₁, w₂) = conicDirectionBasis p`, there exist explicit integers `(u, v)` and a nonzero coordinate
-`s` of `p` such that
-`(evalInt U u v, evalInt V u v, evalInt W u v) = (-(s² · L) · x, -(s² · L) · y, -(s² · L) · z)`,
-where `L = ternaryQuadPolar a b c d e f p q`. -/
+/-- For points `p ≠ 0` and `q` on the conic, `conicProjectPoly` in the basis
+`conicDirectionBasis p` takes the value `-(s² · L) · q` at an integer pair, where `s` is a
+nonzero coordinate of `p` and `L` is the polar form evaluated at `p` and `q`. -/
 theorem conicProjectPoly_surj_on_conic (a b c d e f : ℤ)
     (p : ℤ × ℤ × ℤ) (hp_ne : p ≠ (0, 0, 0)) (hp : ternaryQuad a b c d e f p = 0)
     (q : ℤ × ℤ × ℤ) (hq : ternaryQuad a b c d e f q = 0) :
@@ -144,7 +141,7 @@ theorem conicProjectPoly_surj_on_conic (a b c d e f : ℤ)
       · linear_combination hV + (2 * z * z₀ * y) * hp
       · linear_combination hW + (z₀ * z * z) * hp + (z₀ * z₀ * z₀) * hq
 
-/-! ### 3. Step 4: Cassels Small Zero + Conic Pullback with Bit-Size Bound -/
+/-! ## Cassels's bound and the size of the conic pullback -/
 
 private lemma quadFormHeight_le_of_bounds {a b c d e f : ℤ} {H : ℕ}
     (ha : a.natAbs ≤ H) (hb : b.natAbs ≤ H) (hc : c.natAbs ≤ H)
@@ -171,12 +168,8 @@ private lemma size_five_mul_add_one_sq_le (H : ℕ) :
     _ ≤ 2 * (H.size + 3) + 1 := by omega
     _ = 2 * H.size + 7 := by omega
 
-/-- **Step 4 Complete Pullback (Cassels + Unit-Height Conic Projection + Bit-Size Bound)**:
-Given a ternary conic `ternaryQuad a b c d e f` with coefficients bounded by `H_Q` (`1 ≤ H_Q`),
-any nonzero integer zero `p₀`, and homogeneous degree-`m` forms `(ψ₀, ψ₁, ψ₂)` (`maxCoeff3 ≤ H_ψ`)
-mapping `Q = 0` onto `g(x, y) = 0`, produces a small zero `p` (`tripleSup p ≤ (5 * H_Q + 1) ^ 2`)
-and homogeneous degree-`2 * m` binary forms `(A, B, C)` with on-curve property and explicit
-polynomial bit-size bound `H_ψ.size + m * (3 * H_Q.size + 21) + 3 * m + 5`. -/
+/-- Use Cassels's small zero to project the conic and bound the coefficients of the pullback
+forms. -/
 theorem conicPullback_of_cassels_zero {g : IntBivPoly}
     (a b c d e f : ℤ) (p₀ : ℤ × ℤ × ℤ)
     (hp₀_ne : p₀ ≠ (0, 0, 0)) (hp₀ : ternaryQuad a b c d e f p₀ = 0)
@@ -249,21 +242,10 @@ theorem conicPullback_of_cassels_zero {g : IntBivPoly}
   dsimp only
   exact ⟨hAh, hBh, hCh, hon, hAsz', hBsz', hCsz'⟩
 
-/-! ### 4. Combined conic equation, inverse and pullback -/
+/-! ## The conic equation, inverse and pullback -/
 
-/-- **Combined Lemma 4 conic equation, inverse and pullback**:
-Starting from a homogeneous degree-`d` curve `F` (`F ≠ 0`, `maxCoeff3 F ≤ HF`, homogenization of `g`),
-homogeneous degree-`k` forms `(P₀, P₁, P₂)` (`maxCoeff3 ≤ HP`), a base point `(x₀, y₀, z₀)` on
-`F = 0` whose image `(P₀, P₁, P₂)(x₀, y₀, z₀)` is nonzero, rational conic implicitization existence
-(Step 3), and rational degree-`m` birational inverse existence non-vanishing at `q₀` (Step 3b),
-unconditionally constructs:
-1. An explicit nonzero integer conic `Q = ternaryQuad a b c d' e f` with `Q(P₀, P₁, P₂) = F · R_Q`
-   and explicit polynomial bit-size bound on `H_Q`;
-2. An explicit integer birational inverse `(ψ₀, ψ₁, ψ₂)` of degree `m` with exact `ℤ`-identities,
-   `ψ₂(q₀) ≠ 0`, pointwise recovery on `F = 0`, and explicit polynomial bit-size bound on `H_ψ`;
-3. Whenever `(ψ₀, ψ₁, ψ₂)` maps `Q = 0` into `F = 0`, a Cassels small zero `p` on `Q = 0` and
-   pulled-back homogeneous degree-`2 * m` binary forms `(A, B, C)` on `g = 0` with explicit
-   polynomial bit-size bound purely in terms of `(d, k, m, HF.size, HP.size)`. -/
+/-- Construct a conic equation, an inverse map and three pullback forms of degree `2 * m`. The
+bounds depend on the degrees and coefficient heights of the input forms. -/
 theorem effective_step3_to_step4_pipeline
     (g : IntBivPoly) (F P₀ P₁ P₂ : IntTernPoly) (d k m HF HP : ℕ)
     (hF_ne : F ≠ 0) (hF_hom : F.IsHomogeneous d) (hHF : maxCoeff3 F ≤ HF)
@@ -335,12 +317,12 @@ theorem effective_step3_to_step4_pipeline
         (maxCoeff2 A).size ≤ H_ψ.size + m * (3 * H_Q.size + 20) + 3 * m + 5 ∧
         (maxCoeff2 B).size ≤ H_ψ.size + m * (3 * H_Q.size + 20) + 3 * m + 5 ∧
         (maxCoeff2 C).size ≤ H_ψ.size + m * (3 * H_Q.size + 20) + 3 * m + 5) := by
-  -- Step 3: Effective conic implicitization.
+  -- Effective conic implicitization.
   obtain ⟨a, b, c, d', e, f, _RQ, hQ_ne, _hRQ_hom, _hQ_eq, hQ_van,
       ha, hb, hc, hd', he, hf⟩ :=
     effective_conic_implicitization F P₀ P₁ P₂
       hF_ne hF_hom hHF hP₀_hom hP₁_hom hP₂_hom hHP₀ hHP₁ hHP₂ hdeg_Q hrat_Q
-  -- Step 3b: Effective birational inverse.
+  -- Effective birational inverse.
   obtain ⟨ψ₀, ψ₁, ψ₂, _R₀, _R₁, hψ₀, hψ₁, hψ₂, _hR₀, _hR₁,
       hψ₂_q₀, _hEq0, _hEq1, hpt_rec, hψ₀H, hψ₁H, hψ₂H⟩ :=
     effective_birational_inverse F P₀ P₁ P₂ d k m HF HP
@@ -357,7 +339,7 @@ theorem effective_step3_to_step4_pipeline
     size_le_of_conic_implicitization_bound (le_refl H_Q)
   have hHψ_sz : H_ψ.size ≤ N_ψ * (N_ψ.size + (max 1 H_mat_ψ).size + 2) + 2 :=
     size_le_of_birational_inverse_bound N_ψ H_mat_ψ
-  -- Step 4: Use the base point `(P₀, P₁, P₂)(x₀, y₀, z₀)` on `Q = 0` to invoke Cassels.
+  -- Use the base point `(P₀, P₁, P₂)(x₀, y₀, z₀)` on `Q = 0` to invoke Cassels.
   let p₀ : ℤ × ℤ × ℤ := (evalInt3 P₀ x₀ y₀ z₀, evalInt3 P₁ x₀ y₀ z₀, evalInt3 P₂ x₀ y₀ z₀)
   have hp₀_zero : ternaryQuad a b c d' e f p₀ = 0 := hQ_van x₀ y₀ z₀ hF_pt
   obtain ⟨p, hp_ne, hp_zero, hp_sup⟩ := cassels_ternaryQuad_small_zero a b c d' e f p₀ hP_pt hp₀_zero
@@ -412,15 +394,10 @@ theorem effective_step3_to_step4_pipeline
   dsimp only
   exact ⟨hAh, hBh, hCh, hon, hAsz', hBsz', hCsz'⟩
 
-/-! ### 5. Step 5: `CanonicalParam` Assembly with Polynomial Bit-Size Bound -/
+/-! ## Size of the normalized parametrization -/
 
-/-- **Lemma 4 Step 5 Assembly**:
-Given homogeneous degree-`2 * m` binary forms `(A, B, C)` (`1 ≤ m`) on `g = 0` with
-`maxCoeff2 A ≤ H` and `maxCoeff2 B ≤ H`, if the denominator `C` factors in any of the three
-nonhyperbolic canonical forms (single linear power, split linear product, or irreducible quadratic
-power) with leading factor `|c₀| ≤ Hc` and linear/quadratic coefficients `≤ L`, then there exists
-a `CanonicalParam g` with explicit unified bit-size bound
-`p.bitSize ≤ 4 * H.size + Hc.size + (13 * m + 4) * L.size + 88 * m + 34`. -/
+/-- The three denominator factorizations give a common bit-size bound for the normalized
+parametrization. -/
 theorem canonicalParam_of_step4_pullback_bound {g A B C : IntBivPoly} {m H Hc L : ℕ}
     (hm : 1 ≤ m) (hA : A.IsHomogeneous (2 * m)) (hB : B.IsHomogeneous (2 * m))
     (hC : C.IsHomogeneous (2 * m))

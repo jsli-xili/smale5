@@ -19,7 +19,7 @@ namespace Smale5
 
 open MvPolynomial Polynomial Matrix
 
-/-! ### 1. Univariate Polynomial Product and Power Height Bounds -/
+/-! ## Heights of univariate products and powers -/
 
 private lemma int_natAbs_sum_le {ι : Type*} (s : Finset ι) (u : ι → ℤ) :
     (∑ j ∈ s, u j).natAbs ≤ ∑ j ∈ s, (u j).natAbs := by
@@ -114,7 +114,7 @@ theorem coeff_pow_natAbs_le (g : ℤ[X]) (D H_g n : ℕ)
         ≤ (D + 1) * max 1 H_g * ((D + 1) * max 1 H_g) ^ n := hmul
       _ = ((D + 1) * max 1 H_g) ^ (n + 1) := (pow_succ' _ n).symm
 
-/-! ### 2. Scaled Monomial Partial-Derivative Polynomials -/
+/-! ## Scaled partial derivatives of monomials -/
 
 /-- Exact univariate polynomial representing
 `lc_y ^ k * (∂_0^a ∂_1^b (X^{e₀} Y^{e₁} Z^{e₂}))(X, g_y(X)/lc_y, 1)` in `ℤ[X]`
@@ -260,7 +260,7 @@ noncomputable def evalPartialDerivAtOne {K : Type*} [CommRing K]
         α ^ (e 0 - a) * β ^ (e 1 - b)
     else 0
 
-/-! ### 3. Algebraic-Point Adjoint Matrix Block via `pseudoRem_poly_bound` -/
+/-! ## Adjoint conditions at an algebraic point -/
 
 /-- Explicit entry-height upper bound for `adjointDerivBlock`. -/
 def adjointBlockBound (k a b D H_fx H_gy : ℕ) : ℕ :=
@@ -343,8 +343,7 @@ theorem size_le_of_adjointBlockBound (k a b D H_fx H_gy : ℕ) :
   have h2k : 2 * k * (max 1 H_gy).size = k * (max 1 H_gy).size + k * (max 1 H_gy).size := by ring
   omega
 
-/-- **Exact Algebraic Soundness of `adjointDerivBlock`**:
-If a degree-`k` integer form `P` satisfies `adjointDerivBlock ... *ᵥ vecOfTernPoly k P = 0`,
+/-- If a degree-`k` integer form `P` satisfies `adjointDerivBlock ... *ᵥ vecOfTernPoly k P = 0`,
 then at every algebraic point `(α, β)` in any integral domain `K` with `f_x(α) = 0`,
 `lc_y * β = g_y(α)`, `f_x.leadingCoeff ≠ 0` in `K`, and `lc_y ≠ 0` in `K`, the `(a, b)`-th
 partial derivative `evalPartialDerivAtOne k P a b α β` vanishes identically. -/
@@ -450,7 +449,7 @@ theorem evalPartialDerivAtOne_eq_zero_of_adjointDerivBlock_mulVec_eq_zero
       _ = 0 := hprod_zero
   exact (mul_eq_zero.mp hprod_zero').resolve_left hfactor_ne
 
-/-! ### 4. The matrix of simultaneous adjoint conditions -/
+/-! ## The matrix of simultaneous adjoint conditions -/
 
 /-- A single singular-point derivative vanishing constraint on degree-`k` ternary forms,
 represented by an algebraic chart `(f_x, g_y, lc_y)` and derivative order `(a, b)`. -/
@@ -558,7 +557,7 @@ theorem adjointDerivBlock_mulVec_eq_zero_of_stacked (k T D_max H_fx H_gy : ℕ)
   congr 1
   exact Fin.ext hmod.symm
 
-/-- **Adjoint matrix at the singular locus.**
+/-- Adjoint matrix at the singular locus.
 Constructs `A_adj := stackedAdjointMatrix k T D_max H_fx H_gy cs` directly from the algebraic
 singular-locus constraints `cs`, bounds its entries by `H_adj := adjointBlockBound k r_max 0 D_max H_fx H_gy`
 with explicit polynomial bit-size in `(k, r_max, D_max, H_fx.size, H_gy.size)`, and chains into

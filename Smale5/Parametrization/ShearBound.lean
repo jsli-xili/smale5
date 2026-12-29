@@ -20,7 +20,7 @@ noncomputable section
 
 namespace Smale5
 
-/-! ### 1. Ultrametric Valuation Lemma for Unimodular Shears -/
+/-! ## Valuations under unimodular shears -/
 
 /-- At any place `v : CurvePlace Ω` (which is trivial on `ℚ̄×`), at most one integer `k : ℤ`
 can drop the valuation `v(x + k * y)` strictly below `max (v x) (v y)`. -/
@@ -115,7 +115,7 @@ theorem pole_shear_iff
     have heq := valuation_add_mul_lt_max_unique v x y hlt1 hlt2
     omega
 
-/-- **Pigeonhole shear selection**: Given any finite set `S : Finset (CurvePlace Ω)` of size
+/-- Given any finite set `S : Finset (CurvePlace Ω)` of size
 `S.card ≤ r`, there exists `j < r + 1` (so `k = 2 * j ≤ 2 * r`) such that at every `v ∈ S`,
 both `x + k * y` and `x + (k + 1) * y` achieve `max (v x) (v y)`. -/
 theorem exists_good_shear_of_finset
@@ -155,7 +155,7 @@ theorem exists_good_shear_of_finset
   exact ⟨le_antisymm (valuation_add_mul_le_max v x y (2 * (j : ℤ))) hnot_bad.1,
          le_antisymm (valuation_add_mul_le_max v x y (2 * (j : ℤ) + 1)) hnot_bad.2⟩
 
-/-! ### 2. Inverse Shear, Automorphism, Degree and Nonsingularity Preservation -/
+/-! ## The inverse shear and preservation of nonsingularity -/
 
 /-- Inverse unimodular shear `(x, y) ↦ ((k + 1) x - k y, y - x)` on `ℤ[X, Y]`. -/
 def unShearPoly (k : ℤ) (h : IntBivPoly) : IntBivPoly :=
@@ -366,7 +366,7 @@ theorem isNonsingularIntZero_shearPoly_iff (k : ℤ) (g : IntBivPoly) (u v : ℤ
     · exact h hgx
     · exact h hgy
 
-/-! ### 3. Coefficient Height Bound for `shearPoly k g` -/
+/-! ## Coefficient heights under a shear -/
 
 theorem shearPoly_eq_linSubst (k : ℤ) (g : IntBivPoly) :
     shearPoly k g = linSubst 1 k 1 (k + 1) g := by
@@ -397,7 +397,7 @@ theorem maxCoeff2_shearPoly_le (k : ℤ) (g : IntBivPoly) :
     omega
   exact le_trans h (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hS _)))
 
-/-! ### 4. Pullback of `CanonicalParam (shearPoly k g)` to `CanonicalParam g` -/
+/-! ## Pulling a parametrization back along the shear -/
 
 /-- Pull back a `CanonicalParam (shearPoly k g)` to a `CanonicalParam g` via
 `(A', B', C') = (A + k B, A + (k + 1) B, C)`, preserving the exact `CanonicalDenom` parameters

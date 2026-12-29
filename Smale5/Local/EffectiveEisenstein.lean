@@ -14,9 +14,7 @@ open Polynomial
 
 private abbrev QbarEis := AlgebraicNumbers
 
-/-!
-## Section 1: Sylvester–Bézout Identity over Arbitrary Commutative Rings
--/
+/-! ## The Sylvester–Bézout identity over a commutative ring -/
 
 section SylvesterBezout
 
@@ -101,7 +99,7 @@ private lemma sylvester_col_poly_eval {R : Type*} [CommRing R]
         exact Polynomial.coeff_eq_zero_of_natDegree_lt (by omega : f.natDegree < k - j₁.1)
       · rfl
 
-/-- **Sylvester–Bézout Resultant Identity over Any Commutative Ring**:
+/-- Sylvester–Bézout Resultant Identity over Any Commutative Ring:
 For `f, g ∈ R[X]` with `f.natDegree ≤ m`, `g.natDegree ≤ n`, and `1 ≤ m + n`, there exist
 `U, V ∈ R[X]` with `U.natDegree ≤ n - 1`, `V.natDegree ≤ m - 1`, and
 `U * f + V * g = Polynomial.C (Polynomial.resultant f g m n)`. -/
@@ -193,7 +191,7 @@ theorem sylvester_bezout_identity {R : Type*} [CommRing R]
       _ = Polynomial.C (Polynomial.resultant f g m n) := by
           simp [z₀, M, Polynomial.resultant]
 
-/-- **Integral-Coefficient Sylvester–Bézout over `QbarEis[s][Y]`**:
+/-- Integral-Coefficient Sylvester–Bézout over `QbarEis[s][Y]`:
 If every coefficient `(f.coeff j).coeff k` and `(g.coeff j).coeff k` is an algebraic integer,
 then the Bézout cofactors `U, V ∈ QbarEis[s][Y]` also have algebraic-integer coefficients. -/
 theorem sylvester_bezout_isIntegral
@@ -295,14 +293,11 @@ theorem sylvester_bezout_isIntegral
 
 end SylvesterBezout
 
-/-!
-## Section 2: Effective Algebraic-Integer Denominator Inversion and Monic Normalization
--/
+/-! ## Clearing denominators and making the equation monic -/
 
 section DenominatorInversion
 
-/-- **Effective Algebraic-Integer Inversion**:
-If `α ∈ QbarEis` is a nonzero algebraic integer (`IsIntegral ℤ α`) with
+/-- If `α ∈ QbarEis` is a nonzero algebraic integer (`IsIntegral ℤ α`) with
 `Module.finrank ℚ ℚ⟮α⟯ ≤ m_α` (`1 ≤ m_α`) and `‖σ α‖ ≤ B` for every `σ : QbarEis →+* ℂ` (`1 ≤ B`),
 then there exists a positive integer `D : ℕ` (`1 ≤ D`, `D ≤ B ^ m_α`) such that
 `IsIntegral ℤ ((D : QbarEis) / α)`. -/
@@ -584,9 +579,7 @@ lemma monicizeBivPoly_eval_scale {d L : ℕ} {c_Y : ℤ} {G : Polynomial (Polyno
 
 end DenominatorInversion
 
-/-!
-## Section 3: Exact Newton–Hensel Tail Integrality and Unramified Effective Eisenstein
--/
+/-! ## Newton–Hensel estimates for the tail and the unramified case -/
 
 section NewtonTail
 
@@ -659,7 +652,7 @@ lemma eval_seqTrunc_coeff_stable (P : Polynomial (Polynomial QbarEis)) (y : ℕ 
   rw [Polynomial.coeff_sub] at h0
   exact sub_eq_zero.mp h0
 
-/-- **Taylor Expansion Identity for `P.eval (a + b)` in `R[X]`**:
+/-- Taylor Expansion Identity for `P.eval (a + b)` in `R[X]`:
 `P.eval (a + b) = P.eval a + P.derivative.eval a * b + b ^ 2 * Q` where `Q` is an explicit
 `ℤ`-linear combination of `a^i * b^j * P.coeff r` (with `i + j + 2 = r`), hence preserves
 algebraic-integer coefficients. -/
@@ -727,18 +720,8 @@ private lemma poly_eval_add_taylor_quad {R : Type*} [CommRing R] (P : R[X]) (a b
     ring
   · exact S.sum_mem fun r _ => S.mul_mem (hP r) (hq_powS r S ha hb)
 
-/-- **Exact Newton–Hensel Tail Integrality Theorem**:
-Let `Gt ∈ QbarEis[s][Y]` be a polynomial of `Y`-degree `d ≥ 1` with algebraic-integer coefficients
-(`∀ j k, IsIntegral ℤ ((Gt.coeff j).coeff k)`), whose resultant `Δ = Gt.resultant Gt.derivative d (d-1)`
-has lowest nonzero `s`-term `δ_ν = Δ.coeff ν ≠ 0` (`∀ k < ν, Δ.coeff k = 0`), with `D_R ≥ 1`
-satisfying `IsIntegral ℤ ((D_R : QbarEis) / δ_ν)`.
-Let `y : ℕ → QbarEis` be a formal power-series root (`∀ M, X^M ∣ Gt.eval (seqTrunc y M)`).
-Then:
-1. `Gt.derivative.eval (seqTrunc y (ν + 1))` has a nonzero coefficient at some smallest `μ ≤ ν`,
-   with `β := (Gt.derivative.eval (seqTrunc y (ν + 1))).coeff μ ≠ 0`.
-2. For any `D_μ ≥ 1` such that `IsIntegral ℤ ((D_μ : QbarEis) * y n)` for all `n ≤ ν`,
-   we have `IsIntegral ℤ (((D_R * D_μ ^ (d - 1) : ℕ) : QbarEis) / β)`, AND for every `m : ℕ`:
-   `IsIntegral ℤ (((D_μ ^ d * (D_μ ^ (2 * d - 1) * D_R) ^ (2 * m + 1) : ℕ) : QbarEis) * y (μ + 1 + m))`. -/
+/-- The Newton–Hensel expansion controls the denominators of the tail in terms of the initial
+coefficients and the leading resultant coefficient. -/
 theorem eisenstein_tail_isIntegral
     {d ν D_R : ℕ} (hd : 1 ≤ d) (hDR : 1 ≤ D_R)
     {G : Polynomial (Polynomial QbarEis)}
@@ -769,7 +752,7 @@ theorem eisenstein_tail_isIntegral
       simp [Polynomial.C_add]
     rw [hC, Polynomial.coeff_mul_C]
     exact (hG_int (j + 1) k).mul (isIntegral_natCast (a := _))
-  -- Step 1: Sylvester–Bézout gives integral `U, V` with `U * G + V * G' = C Δ`
+  -- Sylvester–Bézout gives integral `U, V` with `U * G + V * G' = C Δ`
   obtain ⟨U, V, _hU_deg, hV_deg, _hU_int, hV_int, hbez⟩ :=
     sylvester_bezout_isIntegral (m := d) (n := d - 1) (by omega) (le_of_eq hG_deg)
       hGder_deg hG_int hGder_int
@@ -804,7 +787,7 @@ theorem eisenstein_tail_isIntegral
   refine ⟨μ, hμ_le, hβ_ne, hμ_below, ?_⟩
   intro D_μ hDμ_pos hy_init
   set β : QbarEis := (G.derivative.eval P_ν).coeff μ
-  -- Step 2: Prove `V_{ν - μ} * β = δ_ν` and hence `IsIntegral ℤ (D_R * D_μ^(d-1) / β)`
+  -- Prove `V_{ν - μ} * β = δ_ν` and hence `IsIntegral ℤ (D_R * D_μ^(d-1) / β)`
   have hV_below : ∀ k < ν - μ, (V.eval P_ν).coeff k = 0 := by
     intro k
     induction k using Nat.strong_induction_on with
@@ -873,7 +856,7 @@ theorem eisenstein_tail_isIntegral
     rw [heq]
     exact hDR_div.mul hV_int_coeff
   refine ⟨hDβ_div, ?_⟩
-  -- Step 3: Strong induction on `m` for `y (μ + 1 + m)` using Taylor expansion around `seqTrunc y (μ + 1 + m)`.
+  -- Strong induction on `m` for `y (μ + 1 + m)` using Taylor expansion around `seqTrunc y (μ + 1 + m)`.
   set D_β : ℕ := D_R * D_μ ^ (d - 1)
   set E : ℕ := D_μ ^ (2 * d - 1) * D_R
   have hE_eq : E = D_μ ^ d * D_β := by
@@ -1049,8 +1032,7 @@ theorem eisenstein_tail_isIntegral
     rw [hfinal]
     exact (hDβ_div.mul hGa_int).neg
 
-/-- **Monic Root Integrality (`y 0`)**:
-For any monic polynomial `Gt ∈ QbarEis[s][Y]` with algebraic-integer coefficients and any
+/-- For any monic polynomial `Gt ∈ QbarEis[s][Y]` with algebraic-integer coefficients and any
 formal root `y : ℕ → QbarEis` (`X^1 ∣ Gt.eval (seqTrunc y 1)`), `y 0` is an algebraic integer. -/
 lemma monic_formal_root_zero_isIntegral
     {G : Polynomial (Polynomial QbarEis)} (hmon : G.Monic)
@@ -1128,9 +1110,7 @@ lemma monic_formal_root_zero_isIntegral
 end NewtonTail
 
 
-/-!
-## Section 4: Resultant Scaling, Sylvester Norm Bound, and Effective Eisenstein Theorems
--/
+/-! ## Resultant scaling and denominator bounds -/
 
 section EffectiveEisensteinMain
 
@@ -1529,8 +1509,7 @@ private lemma eis_size_le_self (a : ℕ) : a.size ≤ a := by
     exact Nat.lt_two_pow_self
 
 set_option maxHeartbeats 800000 in
-/-- **Effective Eisenstein Reduction Theorem**:
-Given any polynomial `G(s, Y) ∈ QbarEis[s][Y]` satisfying the exact hypotheses of
+/-- Given any polynomial `G(s, Y) ∈ QbarEis[s][Y]` satisfying the exact hypotheses of
 `BranchCommonDenomHyp` together with a common denominator `D_μ ≥ 1` for the finite initial
 prefix `n ≤ ν` of the scaled series `yt n = (L * c_Y) * y n`, there exists an explicit
 common denominator `D_den ≥ 1` clearing `y n` for all `n ≤ N`, with explicit bit-size bound
@@ -1845,9 +1824,8 @@ theorem effective_eisenstein_of_prefix
           _ = -((D_μ : QbarEis) * (E : QbarEis) ^ (2 * N) * yt n) := by ring
       rw [hre]; exact hDden_yt.neg
 
-/-- **Effective Eisenstein Theorem (Unramified Case `ν = 0`)**:
-Whenever the discriminant/resultant `Res_Y(G, G_Y)` does not vanish at `s = 0` (`ν = 0`),
-the full `BranchCommonDenomHyp` bound holds unconditionally with `C_eis = 400`, `e_eis = 5`. -/
+/-- For a nonzero constant term of the resultant, the common denominator bound holds with
+`C_eis = 400` and `e_eis = 5`. -/
 theorem effective_eisenstein_unramified
     {d D_s L L_R m_R H N : ℕ} {c_Y : ℤ}
     {G : Polynomial (Polynomial QbarEis)} {y : ℕ → QbarEis}
@@ -1891,9 +1869,8 @@ theorem effective_eisenstein_unramified
   rw [h1size] at hsize
   linarith
 
-/-- **Initial-Prefix Reduction for Full `BranchCommonDenomHyp`**:
-Full `BranchCommonDenomHyp` (all `ν ≥ 0`) reduces to bounding a common denominator `D_μ`
-for the finite initial prefix `n ≤ ν` of the monicized power series `yt n = (L * c_Y) * y n`. -/
+/-- The initial coefficient estimate implies the common denominator bound for each finite
+truncation. -/
 def BranchInitialPrefixHyp : Prop :=
   ∃ C_pre e_pre : ℕ,
     ∀ (d D_s L L_R m_R H ν : ℕ) (c_Y : ℤ)

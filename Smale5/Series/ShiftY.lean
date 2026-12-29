@@ -15,7 +15,7 @@ open IsDedekindDomain NumberField
 
 namespace Smale5
 
-/-! ### 1. Arbitrary Formal Power-Series `Y`-Translation (`Y ↦ Y + a(T)`) -/
+/-! ## Translation by a formal power series -/
 
 section SeriesShiftY
 
@@ -26,7 +26,7 @@ noncomputable def seriesShiftY (a : ℕ → K) (c : ℕ → ℕ → K) (d : ℕ)
   fun j k =>
     (((bivTrunc c (k + 1) d).comp (Polynomial.X + Polynomial.C (seqTrunc a (k + 1)))).coeff j).coeff k
 
-/-- Local helper: valuation of a `Finset.sum` is bounded by `B`. -/
+/-- Valuation of a `Finset.sum` is bounded by `B`. -/
 private lemma val_finset_sum_le_sy {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
     (v : Valuation K Γ₀) {ι : Type*} (s : Finset ι) (f : ι → K) (B : Γ₀)
     (hf : ∀ i ∈ s, v (f i) ≤ B) : v (∑ i ∈ s, f i) ≤ B := by
@@ -38,7 +38,7 @@ private lemma val_finset_sum_le_sy {Γ₀ : Type*} [LinearOrderedCommGroupWithZe
     exact le_trans (v.map_add _ _) (max_le (hf a (Finset.mem_insert_self _ _))
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi)))
 
-/-- Local helper: strict upper bound on a `Finset.sum` when `0 < B`. -/
+/-- Strict upper bound on a `Finset.sum` when `0 < B`. -/
 private lemma val_finset_sum_lt_sy {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
     (v : Valuation K Γ₀) {ι : Type*} (s : Finset ι) (f : ι → K) {B : Γ₀} (hB : 0 < B)
     (hf : ∀ i ∈ s, v (f i) < B) : v (∑ i ∈ s, f i) < B := by
@@ -50,7 +50,7 @@ private lemma val_finset_sum_lt_sy {Γ₀ : Type*} [LinearOrderedCommGroupWithZe
     exact lt_of_le_of_lt (v.map_add _ _) (max_lt (hf a (Finset.mem_insert_self _ _))
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi)))
 
-/-- Local helper: valuation of polynomial product coefficients is `≤ 1` when factors are `v`-integral. -/
+/-- Valuation of polynomial product coefficients is `≤ 1` when factors are `v`-integral. -/
 private lemma val_poly_mul_le_one_sy {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
     (v : Valuation K Γ₀) {p q : Polynomial K}
     (hp : ∀ k, v (p.coeff k) ≤ 1) (hq : ∀ k, v (q.coeff k) ≤ 1) (k : ℕ) :
@@ -60,7 +60,7 @@ private lemma val_poly_mul_le_one_sy {Γ₀ : Type*} [LinearOrderedCommGroupWith
   rw [map_mul]
   exact mul_le_one' (hp x.1) (hq x.2)
 
-/-- Local helper: `X ^ M₁ ∣ seqTrunc f M₂ - seqTrunc f M₁` for `M₁ ≤ M₂`. -/
+/-- `X ^ M₁ ∣ seqTrunc f M₂ - seqTrunc f M₁` for `M₁ ≤ M₂`. -/
 private lemma seqTrunc_sub_dvd_sy (f : ℕ → K) {M₁ M₂ : ℕ} (hle : M₁ ≤ M₂) :
     (Polynomial.X : Polynomial K) ^ M₁ ∣ seqTrunc f M₂ - seqTrunc f M₁ := by
   rw [Polynomial.X_pow_dvd_iff]
@@ -68,7 +68,7 @@ private lemma seqTrunc_sub_dvd_sy (f : ℕ → K) {M₁ M₂ : ℕ} (hle : M₁ 
   rw [Polynomial.coeff_sub, seqTrunc_coeff, seqTrunc_coeff,
     ite_eq_left (by omega), ite_eq_left hk, sub_self]
 
-/-- Local helper: `X ^ M₁` divides every coefficient difference of
+/-- `X ^ M₁` divides every coefficient difference of
 `(bivTrunc c M₂ d).comp (X + C (seqTrunc a M₂))` vs `M₁` for `M₁ ≤ M₂`. -/
 private lemma bivTrunc_comp_shift_congr (a : ℕ → K) (c : ℕ → ℕ → K) (d : ℕ)
     {M₁ M₂ : ℕ} (hle : M₁ ≤ M₂) (j : ℕ) :
@@ -255,8 +255,7 @@ theorem seriesShiftY_coeff_pred (a : ℕ → K) {c : ℕ → ℕ → K} {d : ℕ
       ite_eq_left (Nat.lt_succ_self k)]
   rw [hGd1, hds]
 
-/-- **Arbitrary Power-Series `Y`-Translation Theorem**:
-for any `v`-integral shift `a : ℕ → K` (`∀ k, v (a k) ≤ 1`), `c₁ = seriesShiftY a c d` preserves
+/-- For any `v`-integral shift `a : ℕ → K` (`∀ k, v (a k) ≤ 1`), `c₁ = seriesShiftY a c d` preserves
 `IsMonicSeries`, `v`-integrality, exact `seriesDiscCoeff` (`∀ k, seriesDiscCoeff c₁ d k = seriesDiscCoeff c d k`),
 `IsUnitLeading`, formal roots (`y₁ n = y n - a n`), exact `v`-integrality equivalence, and
 arbitrary radius bounds (`R ≤ 1`, `1 ≤ B`). Works for all valuations including wild primes. -/
@@ -279,7 +278,7 @@ theorem seriesShiftY_unitDisc {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ
     (∀ (R B : Γ₀), R ≤ 1 → 1 ≤ B →
       (∀ n, v (y₁ n) * R ^ n ≤ B) → (∀ n, v (y n) * R ^ n ≤ B)) := by
   intro c₁ y₁
-  -- 1. Monicity
+  -- Monicity
   have hc₁_mon : IsMonicSeries c₁ d := by
     refine ⟨fun k => ?_, fun j hj k => ?_⟩
     · simp only [c₁, seriesShiftY]
@@ -346,7 +345,7 @@ theorem seriesShiftY_unitDisc {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ
     refine val_finset_sum_le_sy v _ _ 1 fun i _ => ?_
     rw [Polynomial.coeff_C_mul]
     exact val_poly_mul_le_one_sy v (hG_int i) (hX_add_pow i j) k
-  -- 3. Exact discriminant invariance
+  -- Exact discriminant invariance
   have hdisc_eq : ∀ k, seriesDiscCoeff c₁ d k = seriesDiscCoeff c d k := by
     intro k
     unfold seriesDiscCoeff
@@ -388,13 +387,13 @@ theorem seriesShiftY_unitDisc {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ
     have ht := Polynomial.resultant_taylor G G.derivative s
     rw [← hG_sh_taylor, ← hG_sh_deriv] at ht
     rw [hL, hR, hG_sh_m.leadingCoeff, hG_m.leadingCoeff, ht]
-  -- 4. Unit-leading preservation
+  -- Unit-leading preservation
   have hΔ₁_ul : IsUnitLeading v (seriesDiscCoeff c₁ d) ν := by
     refine ⟨?_, fun k hk => ?_, fun k => ?_⟩
     · rw [hdisc_eq]; exact hΔ_ul.1
     · rw [hdisc_eq]; exact hΔ_ul.2.1 k hk
     · rw [hdisc_eq, hdisc_eq]; exact hΔ_ul.2.2 k
-  -- 5. Formal root transfer
+  -- Formal root transfer
   have hroot₁ : ∀ M, (Polynomial.X : Polynomial K) ^ M ∣ (bivTrunc c₁ M d).eval (seqTrunc y₁ M) := by
     intro M
     have hsum_y : seqTrunc y₁ M + seqTrunc a M = seqTrunc y M := by
@@ -429,7 +428,7 @@ theorem seriesShiftY_unitDisc {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ
         (bivTrunc c M d).eval (seqTrunc y M) := by rw [hev_sh]; ring
     rw [hid]
     exact dvd_add hdiff (hroot M)
-  -- 6. Exact integrality equivalence & radius bound transfer
+  -- Exact integrality equivalence & radius bound transfer
   have hint_iff : (∀ n, v (y₁ n) ≤ 1) ↔ (∀ n, v (y n) ≤ 1) := by
     constructor
     · intro h1 n
@@ -456,8 +455,7 @@ theorem seriesShiftY_unitDisc {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ
     exact le_trans (mul_le_mul_of_nonneg_right hadd zero_le) hmul_max
   exact ⟨hc₁_mon, hc₁_val, hdisc_eq, hΔ₁_ul, hroot₁, hint_iff, hrad_tr⟩
 
-/-- **General-Degree Tame Mod-`𝔪_v` Pure-Power Obstruction**:
-for any depressed (`∀ k, c (d - 1) k = 0`), monic, `v`-integral series `c` of degree `d ≥ 2`
+/-- For any depressed (`∀ k, c (d - 1) k = 0`), monic, `v`-integral series `c` of degree `d ≥ 2`
 at a tame place (`v d = 1`) with at least one `v`-unit non-leading coefficient
 (`∃ j < d, ∃ k, v (c j k) = 1`), there is no `v`-integral shift `a : ℕ → K` such that
 `seriesShiftY a c d` has all non-leading coefficients in `𝔪_v`. -/
@@ -575,11 +573,11 @@ theorem tame_depressed_not_pure_power_mod_m
 
 end SeriesShiftY
 
-/-! ### 2. Tame Depressed Cubic Clean-Order Integrality (No `hvan` Hypothesis) -/
+/-! ## Integrality for a tame depressed cubic of clean order -/
 
 section TameCubicCleanOrder
 
-/-- Local helper: leading coefficient of `cauchyPow f m` vanishes below `m * r`. -/
+/-- If `f` vanishes below order `r`, then `cauchyPow f m` vanishes below order `m * r`. -/
 private lemma cauchyPow_eq_zero_of_lt_sy {K : Type*} [Field K] {f : ℕ → K} {r m k : ℕ}
     (hf : ∀ i < r, f i = 0) (hk : k < m * r) : cauchyPow f m k = 0 := by
   induction m generalizing k with
@@ -607,8 +605,8 @@ private lemma cauchyPow_leading_sy {K : Type*} [Field K] {f : ℕ → K} {r : �
     rw [hmul, cauchyPow, cauchyMul_leading (fun k hk => cauchyPow_eq_zero_of_lt_sy hf hk) hf,
       ih, pow_succ]
 
-/-- Local helper: for any tame depressed cubic over a number field `K` (`v 6 = 1`) satisfying
-the clean Newton-blowup condition at `(j₀, a₀)`, every formal root is unconditionally `v`-integral. -/
+/-- The clean Newton blowup condition implies integrality of formal roots of a tame depressed
+cubic. -/
 private lemma tame_depressed_cubic_integral_of_blowup_data
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -666,10 +664,9 @@ private lemma tame_depressed_cubic_integral_of_blowup_data
     hc₁_mon hc₁_val hΔ₁_ne hΔ₁_lt hΔ₁_unit hy₁_root n
   simpa [hw_fac] using hbd
 
-/-- **Tame Depressed Cubic Integrality (`3 * r < 2 * s`, `v (Δ_ν) = 1`)** — no `hvan` assumption:
-for any tame (`v 6 = 1`) depressed monic `v`-integral unit-discriminant cubic with exact `p`-order
-`r` (`c 1 r ≠ 0`, `∀ k < r, c 1 k = 0`), `∀ k, 2 * k ≤ 3 * r → c 0 k = 0`, and `v (Δ_ν) = 1`, we
-automatically get `ν = 3 * r`, `v (c 1 r) = 1`, and exact `v`-integrality `∀ n, v (y n) ≤ 1`. -/
+/-- For a tame integral depressed cubic `Y³ + pY + q` with unit leading discriminant coefficient,
+suppose `p` has order `r` and `q` vanishes through degree `⌊3r/2⌋`. Then `ν = 3r`, the
+leading coefficient of `p` is a unit and every formal root is integral. -/
 theorem tame_depressed_cubic_integrality_of_p_dom
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -744,10 +741,9 @@ theorem tame_depressed_cubic_integrality_of_p_dom
     tame_depressed_cubic_integral_of_blowup_data v hv6 hc_mon hc_val hc_dep
       (by omega) hunit_p hvan hΔ_ul hroot⟩
 
-/-- **Tame Depressed Cubic Integrality (`2 * s < 3 * r`, `v (Δ_ν) = 1`)** — no `hvan` assumption:
-for any tame (`v 6 = 1`) depressed monic `v`-integral unit-discriminant cubic with exact `q`-order
-`s` (`c 0 s ≠ 0`, `∀ k < s, c 0 k = 0`), `∀ k, 3 * k ≤ 2 * s → c 1 k = 0`, and `v (Δ_ν) = 1`, we
-automatically get `ν = 2 * s`, `v (c 0 s) = 1`, and exact `v`-integrality `∀ n, v (y n) ≤ 1`. -/
+/-- For a tame integral depressed cubic `Y³ + pY + q` with unit leading discriminant coefficient,
+suppose `q` has order `s` and `p` vanishes through degree `⌊2s/3⌋`. Then `ν = 2s`, the
+leading coefficient of `q` is a unit and every formal root is integral. -/
 theorem tame_depressed_cubic_integrality_of_q_dom
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -821,10 +817,7 @@ theorem tame_depressed_cubic_integrality_of_q_dom
     tame_depressed_cubic_integral_of_blowup_data v hv6 hc_mon hc_val hc_dep
       (by omega) hunit_q hvan hΔ_ul hroot⟩
 
-/-- **Tame Depressed Cubic Integrality (`3 * r = 2 * s`, unit leading term, arbitrary `v (Δ_ν) ≤ 1`)**:
-for any tame (`v 6 = 1`) depressed monic `v`-integral unit-discriminant cubic with
-`∀ k < 2 * m, c 1 k = 0`, `∀ k < 3 * m, c 0 k = 0`, and `v (c 1 (2 * m)) = 1 ∨ v (c 0 (3 * m)) = 1`
-(covering both `v (Δ_ν) = 1` and `v (Δ_ν) < 1`), every formal root is unconditionally `v`-integral. -/
+/-- Tame integrality in the balanced case `3 * r = 2 * s` with a unit leading term. -/
 theorem tame_depressed_cubic_integrality_of_balanced_unit
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))

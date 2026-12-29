@@ -22,7 +22,7 @@ open IsDedekindDomain
 
 namespace Smale5
 
-/-! ### 1. General Valuation Bounds and Exact Binomial Taylor Expansion -/
+/-! ## Valuations and binomial Taylor expansion -/
 
 section HenselTail
 
@@ -134,7 +134,7 @@ lemma val_taylorCoeff_le {G : Polynomial (Polynomial K)} {a : Polynomial K} {M :
   rw [one_mul] at h2
   exact le_trans h2 (pow_le_pow_right₀ hM (by omega))
 
-/-! ### 2. Exact Derivative Order `r ≤ ν` and Sylvester Bézout Factor Bound -/
+/-! ## The bound `r ≤ ν` and the Sylvester–Bézout cofactors -/
 
 /-- Congruence of polynomial evaluation mod `X^N`: if `X^N ∣ p - q`, then `X^N ∣ P.eval p - P.eval q`. -/
 lemma X_pow_dvd_eval_sub_of_dvd_sub {R : Type*} [CommRing R] (P : Polynomial (Polynomial R))
@@ -159,8 +159,7 @@ lemma eval_seqTrunc_coeff_eq {R : Type*} [CommRing R] (P : Polynomial (Polynomia
   rw [Polynomial.coeff_sub] at h0
   exact sub_eq_zero.mp h0
 
-/-- **Existence of Exact Derivative Order `r ≤ ν`**:
-For any `G ∈ K[T][Y]` of degree `d ≥ 1` with `(Res_Y(G, G', d, d-1)).coeff ν ≠ 0` and formal
+/-- For any `G ∈ K[T][Y]` of degree `d ≥ 1` with `(Res_Y(G, G', d, d-1)).coeff ν ≠ 0` and formal
 root `y`, there exists a unique minimal `r ≤ ν` such that
 `(G.derivative.eval (seqTrunc y (r + 1))).coeff r ≠ 0` and all lower coefficients vanish. -/
 theorem exists_deriv_eval_order {d ν : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
@@ -207,7 +206,7 @@ theorem exists_deriv_eval_order {d ν : ℕ} {G : Polynomial (Polynomial K)} {y 
   · rw [eval_seqTrunc_coeff_eq G.derivative y (Nat.lt_succ_self r) (by omega : r < ν + 1)]
     exact hr_spec.2
 
-/-- **Sylvester Bézout Lower Bound on `v c_r`**:
+/-- Sylvester Bézout Lower Bound on `v c_r`:
 If `r ≤ ν` is the exact `T`-order of `G'(T, y(T))` with nonzero leading coefficient `c_r`,
 and `∀ k ≤ ν - r, v (y k) ≤ M` (with `1 ≤ M`), then `v (Δ.coeff ν) ≤ M ^ (d - 1) * v c_r`. -/
 theorem val_delta_le_of_prefix_bound {d ν r : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
@@ -356,9 +355,9 @@ theorem val_delta_le_of_prefix_bound {d ν r : ℕ} {G : Polynomial (Polynomial 
     le_trans (val_eval_biv_le v hM hV_val hy_trunc (ν - r)) (pow_le_pow_right₀ hM hV_deg)
   exact mul_le_mul_of_nonneg_right hV_bound zero_le
 
-/-! ### 3. General Hensel Tail Valuation Bound (All `d ≥ 1`, All `r : ℕ`, All `k : ℕ`) -/
+/-! ## Valuations of the Hensel tail -/
 
-/-- Helper: if `∀ t < k, v c ^ (2 * t + 1) * v (z t) ≤ B ^ (2 * t + 1)` (for `z` supported on `< k`),
+/-- If `∀ t < k, v c ^ (2 * t + 1) * v (z t) ≤ B ^ (2 * t + 1)` (for `z` supported on `< k`),
 then for every `j ≥ 1` and every `m < k`,
 `v c ^ (2 * m + j) * v ((z ^ j).coeff m) ≤ B ^ (2 * m + j)`. -/
 private lemma val_pow_tail_coeff_le {c : K} {B : Γ₀} {z : Polynomial K} {k : ℕ}
@@ -395,10 +394,10 @@ private lemma val_pow_tail_coeff_le {c : K} {B : Γ₀} {z : Polynomial K} {k : 
       rw [← Finset.mul_sum, map_mul, map_pow] at hbound
       exact hbound
 
-/-- **General Hensel Tail Valuation Bound**:
+/-- General Hensel Tail Valuation Bound:
 For any `G ∈ O_v[T][Y]` of degree `d ≥ 1`, any formal root `y : ℕ → K` of `G`, any `r : ℕ`
 such that `G'(T, y)` has `T`-order `r` with leading coefficient `c_r`, and any `M ≥ 1`
-bounding `v (y k) ≤ M` for `k ≤ r`, **every** tail coefficient `y (r + 1 + k)` (`k : ℕ`)
+bounding `v (y k) ≤ M` for `k ≤ r`, every tail coefficient `y (r + 1 + k)` (`k : ℕ`)
 satisfies:
 `v (c_r ^ (2 * k + 1) * y (r + 1 + k)) ≤ M ^ (d * (2 * k + 1))`. -/
 theorem local_hensel_tail_bound {d r : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
@@ -616,11 +615,10 @@ theorem local_hensel_tail_bound {d r : ℕ} {G : Polynomial (Polynomial K)} {y :
       · simp only [hx1, ↓reduceIte, zero_mul, mul_zero, map_zero]
         exact zero_le
 
-/-! ### 4. Corollaries: `r = 0` All-`n` Bound and Qualitative Eisenstein Convergence -/
+/-! ## The case `r = 0` and convergence -/
 
-/-- **`r = 0` All-`n` Bound (All `d ≥ 1`, All `ν : ℕ`)**:
-For any monic `G ∈ O_v[T][Y]` and any formal root `y : ℕ → K` with `a = G'(0, y 0) ≠ 0`,
-`v (a ^ (2 * n) * y n) ≤ 1` for **all** `n : ℕ` (generalizing `local_nu_zero_all_n_bound`
+/-- For any monic `G ∈ O_v[T][Y]` and any formal root `y : ℕ → K` with `a = G'(0, y 0) ≠ 0`,
+`v (a ^ (2 * n) * y n) ≤ 1` for all `n : ℕ` (generalizing `local_nu_zero_all_n_bound`
 to arbitrary discriminant order `ν ≥ 0`). -/
 theorem local_r_zero_all_n_bound {d : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hmon : G.Monic) (hdeg : G.natDegree = d)
@@ -652,8 +650,7 @@ theorem local_r_zero_all_n_bound {d : ℕ} {G : Polynomial (Polynomial K)} {y : 
         ≤ 1 * 1 := mul_le_mul' ha_le h
       _ = 1 := one_mul 1
 
-/-- **Qualitative Eisenstein Bound (All `d ≥ 1`, All `ν : ℕ`, All `n : ℕ`)**:
-For any `G ∈ O_v[T][Y]` of degree `d ≥ 1` with `(Res_Y(G, G', d, d-1)).coeff ν ≠ 0` and any
+/-- For any `G ∈ O_v[T][Y]` of degree `d ≥ 1` with `(Res_Y(G, G', d, d-1)).coeff ν ≠ 0` and any
 formal root `y : ℕ → K` of `G`, there exists a nonzero `c ∈ K` (`v c ≤ 1`) and `B ≥ 1` such
 that `v (c ^ (2 * n) * y n) ≤ B ^ (2 * n)` for all `n : ℕ`. -/
 theorem local_qualitative_eisenstein {d ν : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}

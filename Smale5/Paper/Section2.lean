@@ -5,14 +5,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Paper.Lemma4
 import Smale5.Complexity.Theorem2FromClause3
 
-/-! # From the manuscript's rational-point parametrization to short integral witnesses
+/-! # From rational parametrizations to short certificates
 
-The form height and degree bounds are uniform in the equation. No bound
-on the point supplied to Lemma 4 enters the calculation. -/
+The bounds on the degrees and heights of the forms depend only on the equation.
+-/
 set_option autoImplicit false
 namespace Smale5.Paper
 
--- Elementary bit estimates adapted from Smale5.Geometry.AdjointBitSizePoly.
 private lemma nat_size_max_le (a b : ℕ) : (max a b).size ≤ max a.size b.size := by
   rcases le_total a b with h | h
   · rw [max_eq_right h]; exact le_max_right _ _

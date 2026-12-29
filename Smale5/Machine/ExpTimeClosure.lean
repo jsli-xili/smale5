@@ -21,7 +21,7 @@ namespace Smale5.Machine
 
 open BitStackTM BitPolyAlgebra
 
-/-! ### 1. Bijective base-2 enumeration of all bitstrings -/
+/-! ## Bijective base-2 enumeration of all bitstrings -/
 
 /-- Canonical successor in bijective base-2 order (`[] → [false] → [true] → [false, false] → ...`). -/
 def nextBits : List Bool → List Bool
@@ -111,7 +111,7 @@ theorem nextBits_length_le (w : List Bool) :
     | false => simp [nextBits]
     | true => simp [nextBits]; omega
 
-/-! ### 2. `BitPoly` unary polynomial bound `List.replicate (C * (x.length + 1)^D) true` -/
+/-! ## Computing the witness bound in unary -/
 
 /-- For any fixed `C, D : ℕ`, the unary bound `List.replicate (C * (x.length + 1)^D) true`
 belongs to `BitPoly`. -/
@@ -125,7 +125,7 @@ theorem bitPoly_unary_poly_bound (C D : ℕ) :
   exact hmul.of_eq fun v => by
     simp only [List.length_replicate, List.length_cons]
 
-/-! ### 3. Deterministic exponential-time enumerator `BitStackMachine` -/
+/-! ## Deterministic enumeration of witnesses -/
 
 section Enumerator
 
@@ -422,7 +422,7 @@ def enumMachine : BitStackMachine where
 
 end Enumerator
 
-/-! ### 4. Step-by-step execution lemmas for `enumMachine` -/
+/-! ## Execution of `enumMachine` -/
 
 section EnumExecution
 
@@ -501,7 +501,7 @@ private theorem buildU1_runN (rem acc sub : List Bool) (v : EnumS M_B.σ M_V.σ)
         simp [S1, Function.update_of_ne hne]
     | _ => simp [S1]
 
-/-- Clean wrapper for `incScan → cmpLoop` starting with empty `t1`. -/
+/-- Run `incScan` through `cmpLoop` with `t1` initially empty. -/
 theorem inc_to_cmpLoop (w : List Bool) (v : EnumS M_B.σ M_V.σ)
     (S : EnumK M_B.K M_V.K → List Bool)
     (hW : S .wStk = w) (hT : S .t1 = []) :
@@ -509,7 +509,6 @@ theorem inc_to_cmpLoop (w : List Bool) (v : EnumS M_B.σ M_V.σ)
       t ≤ 2 * w.length + 2 ∧
       runN (enumProg M_B M_V) t ⟨some .incScan, v, S⟩ =
         ⟨some .cmpLoop, v', Function.update S .wStk (nextBits w)⟩ := by
-  -- Direct induction without dead branch
   suffices h : ∀ (u acc : List Bool) (v0 : EnumS M_B.σ M_V.σ)
       (S0 : EnumK M_B.K M_V.K → List Bool),
       S0 .wStk = u → S0 .t1 = acc →
@@ -749,9 +748,9 @@ theorem clean_halt_runN (x b w out : List Bool) (v : EnumS M_B.σ M_V.σ) :
 
 end EnumExecution
 
-/-! ### 5. `inExpTime_of_bitPoly_verifier` -/
+/-! ## The exponential time bound -/
 
-/-- Auxiliary exponential arithmetic bound: `a * 2^b ≤ 2^(a + b)`. -/
+/-- The factor `a` can be absorbed into the exponent using `a * 2^b ≤ 2^(a + b)`. -/
 private theorem mul_two_pow_le_two_pow_add (a b : ℕ) :
     a * 2 ^ b ≤ 2 ^ (a + b) := by
   have ha : a ≤ 2 ^ a := Nat.le_of_lt Nat.lt_two_pow_self
@@ -771,7 +770,7 @@ theorem inExpTime_of_bitPoly_verifier
     (h_complete : ∀ x, L x → ∃ w, w.length ≤ Cw * (x.length + 1) ^ Dw ∧ V x w = true)
     (h_sound : ∀ x w, V x w = true → L x) :
     Smale5.InExpTime L := by
-  -- 1. Obtain CleanPolyTM machines M_B (computes unary bound B) and M_V (computes V)
+  -- Obtain CleanPolyTM machines M_B (computes unary bound B) and M_V (computes V)
   have hB_clean : CleanPolyTM (fun x => List.replicate (Cw * (x.length + 1) ^ Dw) true) :=
     BitPoly.toCleanPolyTM_unary cleanPolyTMClosures (bitPoly_unary_poly_bound Cw Dw)
   have hV_clean : CleanPolyTM (fun s =>
@@ -779,7 +778,7 @@ theorem inExpTime_of_bitPoly_verifier
     BitPoly.toCleanPolyTM_unary cleanPolyTMClosures hV_poly
   obtain ⟨M_B, CB, DB, hMB⟩ := hB_clean
   obtain ⟨M_V, CV, DV, hMV⟩ := hV_clean
-  -- 2. Define the deterministic decision function `dec x`
+  -- Define the deterministic decision function `dec x`
   let Bfn : List Bool → ℕ := fun x => Cw * (x.length + 1) ^ Dw
   let dec : List Bool → Bool := fun x =>
     (List.range (2 ^ (Bfn x + 1) - 1)).any (fun k => V x (nextBits^[k] []))
@@ -795,7 +794,7 @@ theorem inExpTime_of_bitPoly_verifier
       rwa [exists_iterate_nextBits_eq]
     · rintro ⟨k, _, hVk⟩
       exact h_sound x (nextBits^[k] []) hVk
-  -- 3. Prove single-iteration behavior of `enumMachine M_B M_V` from `buildW1`
+  -- Prove single-iteration behavior of `enumMachine M_B M_V` from `buildW1`
   have hiter : ∀ (x w : List Bool) (v : EnumS M_B.σ M_V.σ),
       let b := List.replicate (Bfn x) true
       ∃ (t : ℕ) (v' : EnumS M_B.σ M_V.σ),
@@ -1036,7 +1035,7 @@ theorem inExpTime_of_bitPoly_verifier
         simp only [hblen, hle, ↓reduceIte]
         rw [hrej, ← hblen]
         exact hvEnd
-  -- 4. Induct over remaining ranks from `k` to `2^(Bfn x + 1) - 1`
+  -- Induct over remaining ranks from `k` to `2^(Bfn x + 1) - 1`
   have hloop : ∀ (x : List Bool) (rem : ℕ) (k : ℕ) (v : EnumS M_B.σ M_V.σ),
       k + rem = 2 ^ (Bfn x + 1) - 1 →
       1 ≤ rem →
@@ -1113,7 +1112,7 @@ theorem inExpTime_of_bitPoly_verifier
               _ = (r' + 1 + 1) * (7 * x.length + 11 * Bfn x + CV * (2 * x.length + Bfn x + 2) ^ DV + 40) := by
                   ring
           · rw [runN_add, hstep, hnext_eq, hrun2, hrange_any, hVw, Bool.false_or]
-  -- 5. Combine initialization (`initCopy1 → buildW1`) with `hloop`
+  -- Combine initialization (`initCopy1 → buildW1`) with `hloop`
   have htotal : ∀ x : List Bool,
       let stepCap := 7 * x.length + 11 * Bfn x + CV * (2 * x.length + Bfn x + 2) ^ DV + 40
       ∃ (t : ℕ) (vEnd : EnumS M_B.σ M_V.σ),
@@ -1255,7 +1254,7 @@ theorem inExpTime_of_bitPoly_verifier
         rw [hrB_eq, hi4, hi5]
       rw [hInit]
       simpa [dec] using hrunLoop
-  -- 6. Bound total steps by `2 ^ (C_exp * (x.length + 1) ^ D_exp)` and convert to `Turing.TM2OutputsInTime`
+  -- Bound total steps by `2 ^ (C_exp * (x.length + 1) ^ D_exp)` and convert to `Turing.TM2OutputsInTime`
   let Dw1 := max Dw 1
   let D_exp := max DB (max (Dw1 * DV) Dw1)
   let C_exp := CB + 14 * Cw + CV * (Cw + 2) ^ DV + 60

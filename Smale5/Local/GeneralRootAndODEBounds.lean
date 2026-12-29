@@ -11,7 +11,7 @@ namespace Smale5
 
 open Polynomial
 
-/-! ### 1. Iterated Cauchy Power and General `m`-th Root Valuation Bound -/
+/-! ## Cauchy powers and valuations of roots -/
 
 section MthRootBound
 
@@ -163,8 +163,7 @@ private lemma val_cauchyPow_sub_linear_le {K : Type*} [Field K] {Γ₀ : Type*}
     · rw [max_eq_right hle]; exact hsum_le
     · rw [max_eq_left hle]; exact ih
 
-/-- **General `m`-th Root Power Series Valuation Bound**:
-For any `CharZero` field `K`, any valuation `v : Valuation K Γ₀`, any `m ≥ 1`, and any
+/-- For any `CharZero` field `K`, any valuation `v : Valuation K Γ₀`, any `m ≥ 1`, and any
 power series `w, R : ℕ → K` with `w 0 = 1`, `∀ k, v (R k) ≤ 1`, and `cauchyPow w m = R`,
 every coefficient `w n` (`n ≥ 1`) satisfies `v (w n) * v (m : K) ^ (2 * n - 1) ≤ 1`,
 and hence `∀ n, v (w n) * (v (m : K) ^ 2) ^ n ≤ 1`. -/
@@ -210,7 +209,7 @@ theorem val_mth_root_series_bound {K : Type*} [Field K] [CharZero K]
 
 end MthRootBound
 
-/-! ### 2. Unit Power Series Inversion -/
+/-! ## Inverting a unit power series -/
 
 section UnitSeriesInversion
 
@@ -244,8 +243,7 @@ theorem cauchyMul_cauchyInv_eq_one {u : ℕ → K} (hu0 : u 0 ≠ 0) :
       _ = S - S * 1 := by rw [inv_mul_cancel₀ hu0]
       _ = 0 := by ring
 
-/-- **Unit-Series Inversion Preserves `v`-Integrality**:
-If `v (u 0) = 1` and `∀ k, v (u k) ≤ 1`, then `∀ n, v (cauchyInv u n) ≤ 1`. -/
+/-- If `v (u 0) = 1` and `∀ k, v (u k) ≤ 1`, then `∀ n, v (cauchyInv u n) ≤ 1`. -/
 theorem val_cauchyInv_le_one {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
     (v : Valuation K Γ₀) {u : ℕ → K}
     (hu0 : v (u 0) = 1) (hu : ∀ k, v (u k) ≤ 1) :
@@ -267,7 +265,7 @@ theorem val_cauchyInv_le_one {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ�
 
 end UnitSeriesInversion
 
-/-! ### 3. General-Degree `v`-Integral Companion-Matrix ODE and Iterated Derivative ODE -/
+/-! ## The companion matrix and higher derivatives -/
 
 section CompanionMatrixODE
 
@@ -356,8 +354,7 @@ private lemma eval_eq_sum_fin {R : Type*} [CommRing R] {d : ℕ} {P : Polynomial
     P.eval a = ∑ j : Fin d, P.coeff j * a ^ (j : ℕ) := by
   rw [Polynomial.eval_eq_sum_range' hdeg, ← Fin.sum_univ_eq_sum_range]
 
-/-- **General-Degree `v`-Integral Companion-Matrix ODE**:
-For any monic `G ∈ O_v[T][Y]` of `Y`-degree `d ≥ 1` and any formal root `y : ℕ → K` of `G`,
+/-- For any monic `G ∈ O_v[T][Y]` of `Y`-degree `d ≥ 1` and any formal root `y : ℕ → K` of `G`,
 there exists a `d × d` matrix `M : Matrix (Fin d) (Fin d) (Polynomial K)` with `v`-integral
 entries (`∀ i j k, v ((M i j).coeff k) ≤ 1`) such that for every `i : Fin d` and `M_ord : ℕ`,
 `X ^ M_ord ∣ Δ_G * ((seqTrunc y (M_ord + 1)) ^ (i : ℕ)).derivative - ∑ j, M i j * (seqTrunc y (M_ord + 1)) ^ (j : ℕ)`. -/
@@ -465,8 +462,7 @@ theorem companion_matrix_ode (v : Valuation K Γ₀)
       dvd_trans (pow_dvd_pow Polynomial.X (Nat.le_succ M_ord)) (hroot (M_ord + 1))
     exact dvd_add (dvd_mul_of_dvd_right (hP_ode M_ord) _) (dvd_mul_of_dvd_left hG_dvd _)
 
-/-- **Iterated Higher-Order Derivative Matrix ODE**:
-For any monic `G ∈ O_v[T][Y]` of `Y`-degree `d ≥ 1` and any formal root `y : ℕ → K` of `G`,
+/-- For any monic `G ∈ O_v[T][Y]` of `Y`-degree `d ≥ 1` and any formal root `y : ℕ → K` of `G`,
 there exists a sequence of `v`-integral `d × d` matrices `M_iter : ℕ → Matrix (Fin d) (Fin d) (Polynomial K)`
 such that for all `k : ℕ`, `i : Fin d`, and `M_ord : ℕ`,
 `X ^ M_ord ∣ Δ_G ^ k * (d^k/dT^k)(a^i) - ∑ j, M_iter k i j * a^j` where `a = seqTrunc y (M_ord + k)`. -/

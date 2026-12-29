@@ -23,7 +23,7 @@ open scoped Classical
 
 private abbrev QbarA := AlgebraicNumbers
 
-/-! ### 1. Uniformly Scaled Polynomial Pseudo-Remainder `polyRemMod` -/
+/-! ## Scaled polynomial pseudo-remainders -/
 
 /-- Uniformly scaled integer pseudo-remainder of `p ∈ ℤ[X]` (of degree `≤ degP`) modulo `f ∈ ℤ[X]`:
 represents `f.leadingCoeff ^ degP * p mod f` with degree `< f.natDegree`. -/
@@ -138,7 +138,7 @@ theorem size_algBlockEntryBound_le (degP H_f H_P : ℕ) :
     Nat.mul_le_mul_left degP (by omega)
   omega
 
-/-! ### 2. Single-Field Algebraic Block → Integer Matrix -/
+/-! ## An integer matrix for one number field -/
 
 /-- Expand an `M × N` algebraic linear system `P : Fin M → Fin N → ℤ[X]` modulo `f : ℤ[X]`
 (with degree bound `degP`) into an `(M * f.natDegree) × N` integer matrix. -/
@@ -233,8 +233,7 @@ private lemma eval_rowRemPoly_eq_of_root {K : Type*} [Field K] [CharZero K] {M N
   rw [hrem]
   ring
 
-/-- **Exact `ℚ̄`-Kernel Equivalence for a Single Algebraic Block**:
-When `f ∈ ℤ[X]` has `1 ≤ f.natDegree` and `f` is squarefree over `ℚ̄` (in particular, whenever
+/-- When `f ∈ ℤ[X]` has `1 ≤ f.natDegree` and `f` is squarefree over `ℚ̄` (in particular, whenever
 `f` is irreducible over `ℚ`), a vector `w : Fin N → ℚ̄` lies in the kernel of
 `algBlockToIntMatrix degP f P` if and only if `w` satisfies every row of `P` at every root `θ`
 of `f` in `ℚ̄`. -/
@@ -285,8 +284,7 @@ theorem algBlockToIntMatrix_mulVec_eq_zero_iff_qbar {M N degP : ℕ} {f : ℤ[X]
     have hle3 : Q.roots.card ≤ Q.natDegree := Polynomial.card_roots' Q
     omega
 
-/-- **Exact `ℚ`-Kernel Equivalence for a Single Root of an Irreducible Polynomial**:
-When `f ∈ ℤ[X]` is irreducible over `ℚ` and `θ ∈ ℚ̄` is any single root of `f`, a rational vector
+/-- When `f ∈ ℤ[X]` is irreducible over `ℚ` and `θ ∈ ℚ̄` is any single root of `f`, a rational vector
 `v : Fin N → ℚ` lies in the kernel of `algBlockToIntMatrix degP f P` if and only if `v` satisfies
 every row of `P` at `θ`. -/
 theorem algBlockToIntMatrix_mulVec_eq_zero_iff_rat {M N degP : ℕ} {f : ℤ[X]}
@@ -358,11 +356,10 @@ theorem algBlockToIntMatrix_mulVec_eq_zero_iff_rat {M N degP : ℕ} {f : ℤ[X]}
     simp only [map_add, map_mul, map_one, hf_aeval, hQ_aeval, mul_zero, add_zero] at h1
     exact zero_ne_one h1
 
-/-! ### 3. Multi-Field Stacking and Rational Kernel Dimension Transfer -/
+/-! ## Combining fields and comparing kernel dimensions -/
 
-/-- Stack `T` algebraic linear systems `(f_t, P_t)` (with `M_t ≤ M_max` rows and `f_t.natDegree ≤ D_max`
-over independent number fields `ℚ(θ_t)`) into a single integer matrix of uniform dimensions
-`(T * (M_max * D_max)) × N`, padding unused row/degree indices with zeros. -/
+/-- Stack the integer matrices for the algebraic constraints, padding shorter blocks with zero
+rows. -/
 noncomputable def stackAlgBlocksToIntMatrix {T M_max D_max N : ℕ} (degP : ℕ)
     (f_fam : Fin T → ℤ[X])
     (P_fam : Fin T → Fin M_max → Fin N → ℤ[X]) :
@@ -420,8 +417,7 @@ private lemma stackAlgBlocks_mulVec_eq_zero_iff_blocks {K : Type*} [CommRing K]
       exact hrow
     · simp only [hr, ↓reduceIte, Int.cast_zero, zero_mul, Finset.sum_const_zero]
 
-/-- **Exact `ℚ̄`-Kernel Equivalence for Stacked Multi-Field Algebraic Blocks**:
-A vector `w : Fin N → ℚ̄` lies in the kernel of `stackAlgBlocksToIntMatrix` if and only if
+/-- A vector `w : Fin N → ℚ̄` lies in the kernel of `stackAlgBlocksToIntMatrix` if and only if
 for every block `t` and every root `θ` of `f_fam t` in `ℚ̄`, `w` satisfies all rows of `P_fam t`
 at `θ`. -/
 theorem stackAlgBlocks_mulVec_eq_zero_iff_qbar {T M_max D_max N degP : ℕ}
@@ -442,8 +438,7 @@ theorem stackAlgBlocks_mulVec_eq_zero_iff_qbar {T M_max D_max N degP : ℕ}
   · intro h t
     exact (algBlockToIntMatrix_mulVec_eq_zero_iff_qbar (hf_deg_pos t) (hf_sqf t) (P_fam t) (hP_deg t) w).mpr (h t)
 
-/-- **Exact `ℚ`-Kernel Equivalence for Stacked Multi-Field Irreducible Blocks**:
-For `v : Fin N → ℚ`, vanishing of `stackAlgBlocksToIntMatrix` is equivalent to vanishing at a
+/-- For `v : Fin N → ℚ`, vanishing of `stackAlgBlocksToIntMatrix` is equivalent to vanishing at a
 single root `θ_t` of each irreducible polynomial `f_fam t`. -/
 theorem stackAlgBlocks_mulVec_eq_zero_iff_rat {T M_max D_max N degP : ℕ}
     (f_fam : Fin T → ℤ[X])
@@ -464,8 +459,7 @@ theorem stackAlgBlocks_mulVec_eq_zero_iff_rat {T M_max D_max N degP : ℕ}
   · intro h t
     exact (algBlockToIntMatrix_mulVec_eq_zero_iff_rat (hf_irred t) (hθ t) (P_fam t) (hP_deg t) v).mpr (h t)
 
-/-- **Rational Kernel Dimension Lower Bound from a `ℚ̄`-Subspace**:
-If a `ℚ̄`-subspace `W ⊆ (Fin N → ℚ̄)` of dimension `≥ k` satisfies all stacked algebraic
+/-- If a `ℚ̄`-subspace `W ⊆ (Fin N → ℚ̄)` of dimension `≥ k` satisfies all stacked algebraic
 equations at every root of every `f_fam t` in `ℚ̄`, then the rational kernel of
 `stackAlgBlocksToIntMatrix` has `finrank ℚ ≥ k` (by `finrank_ker_intMap_qbar_eq_rat`). -/
 theorem finrank_ker_stackAlgBlocks_ge_of_qbar_subspace {T M_max D_max N degP k : ℕ}

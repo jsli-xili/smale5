@@ -18,7 +18,7 @@ set_option relaxedAutoImplicit false
 
 namespace Smale5
 
-/-! ### 1. Unimodular step lists, inversion, and negation -/
+/-! ## Unimodular step lists, inversion, and negation -/
 
 /-- A single `SL₂(ℤ)` transformation matrix `[[t11, t12], [t21, t22]]`. -/
 structure SL2Step where
@@ -230,7 +230,7 @@ theorem FormRep.rho_rhoInv {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
   rw [hinv]
   exact R.applyStep_inv _
 
-/-! ### 2. Orbit membership for every reduced `FormRep` with `|u + v√D| ≥ 1` -/
+/-! ## Orbit membership for every reduced `FormRep` with `|u + v√D| ≥ 1` -/
 
 /-- Two steps of `rho` multiply `|quadVal|` by strictly more than `4/3`. -/
 theorem FormRep.rho_two_abs_quadVal {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
@@ -331,7 +331,7 @@ theorem exists_rhoIter_of_isReduced {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
     linarith
   exact haux K R hr hge hltK
 
-/-! ### 3. Fast Euclidean Reduction (`reduceToReduced`) in `O(log |a|)` unimodular steps -/
+/-! ## Euclidean reduction in `O(log |a|)` unimodular steps -/
 
 /-- One Euclidean halving step when `2 * isqrtZ D < |R.f.a|`: shifts `β` into `[-|a|/2, |a|/2]`
 and swaps `a` and `c`, strictly halving `|a|`. -/
@@ -440,7 +440,7 @@ theorem euclidHalfSteps_abs_a_lt {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
       Int.ediv_nonneg (by linarith [abs_nonneg R.f.beta]) (le_of_lt ha_pos)
     omega
 
-/-- Phase 2: once `|R.f.a| ≤ 2 * isqrtZ D` (and `R.f.a ≠ 0`), at most 2 unimodular steps reach `IsReduced`. -/
+/-- If `0 < |R.f.a| ≤ 2 * isqrtZ D + 1`, at most two unimodular steps suffice to reduce the form. -/
 theorem exists_phase2_reduce {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
     (R : FormRep D) (ha_ne : R.f.a ≠ 0) (ha_le : |R.f.a| ≤ 2 * isqrtZ D + 1) :
     ∃ ts : List SL2Step, ts.length ≤ 2 ∧
@@ -448,7 +448,7 @@ theorem exists_phase2_reduce {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
       ∀ T ∈ ts, T.maxAbs ≤ |R.f.beta| + 4 * D + 4 := by
   have hsD_pos : 1 ≤ isqrtZ D := isqrtZ_pos hD
   have ha_pos : 0 < |R.f.a| := abs_pos.mpr ha_ne
-  -- Step 1: shift `β` into `(isqrtZ D - |a|, isqrtZ D]`
+  -- shift `β` into `(isqrtZ D - |a|, isqrtZ D]`
   set aAbs := |R.f.a|
   set m := (isqrtZ D - R.f.beta) / aAbs
   set k := if 0 < R.f.a then m else -m
@@ -565,9 +565,9 @@ theorem exists_phase2_reduce {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
       · exact hk_bd
       · exact hrho_bd
 
-/-- Fast Euclidean reduction: any `R : FormRep D` with `R.f.a ≠ 0` reduces to a reduced
-form in `≤ 2 * Nat.log 2 R.f.a.natAbs + 4` unimodular steps with all step entries
-bounded by `|R.f.a| + |R.f.beta| + 4 * D + 6`. -/
+/-- For `R.f.a ≠ 0`, Euclidean reduction takes at most `2 * Nat.log 2 R.f.a.natAbs + 4`
+unimodular steps. Each matrix entry has absolute value at most
+`|R.f.a| + |R.f.beta| + 4 * D + 6`. -/
 theorem exists_fast_reduce {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (R : FormRep D)
     (ha_ne : R.f.a ≠ 0) :
     ∃ ts : List SL2Step,

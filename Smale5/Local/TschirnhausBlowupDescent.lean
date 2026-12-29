@@ -11,7 +11,7 @@ namespace Smale5
 
 open Polynomial
 
-/-! ### 1. Polynomial `Y`-Shift and Tschirnhaus Depression -/
+/-! ## Translation in `Y` and Tschirnhaus reduction -/
 
 section TschirnhausShift
 
@@ -126,7 +126,7 @@ private lemma map_liftBivToValInt (v : Valuation K Γ₀)
       have hi_lt : i < G.natDegree + 1 := Finset.mem_range.mp hi
       simp [show i ≠ j by omega]
 
-/-- **Polynomial `Y`-Shift Invariance (`Y ↦ Y + a(T)`)**:
+/-- Polynomial `Y`-Shift Invariance (`Y ↦ Y + a(T)`):
 Shifting `G(T, Y)` by any `v`-integral polynomial `a ∈ O_v[T]` preserves monicity, `Y`-degree,
 `v`-integrality, exact discriminant `Δ_G`, unit-discriminant condition, and formal roots. -/
 theorem biv_poly_y_shift_unitDisc (v : Valuation K Γ₀)
@@ -231,7 +231,7 @@ theorem biv_poly_y_shift_unitDisc (v : Valuation K Γ₀)
   · intro k hk; rw [hres_eq]; exact hδ_lt k hk
   · intro k; rw [hres_eq]; exact hunit k
 
-/-- **Tschirnhaus Depression (`v (d : K) = 1`)**:
+/-- Tschirnhaus Depression (`v (d : K) = 1`):
 When `v (d : K) = 1`, shifting `Y ↦ Y - (d : K)⁻¹ * G.coeff (d - 1)` depresses `G`
 (`G₁.coeff (d - 1) = 0`) while preserving monicity, degree `d`, `v`-integrality, exact
 discriminant `Δ_G`, unit-discriminant condition, and formal-root valuations (`v(y n) ≤ max (v(y₁ n)) 1`). -/
@@ -281,7 +281,7 @@ theorem tschirnhaus_shift_unitDisc (v : Valuation K Γ₀)
 
 end TschirnhausShift
 
-/-! ### 2. `π`-Blowup (`Y = π Z`) Preserving Unit Discriminant and Dropping `ord_v(δ_ν)` -/
+/-! ## Discriminant order under `Y = π Z` -/
 
 section PiBlowup
 
@@ -293,8 +293,7 @@ noncomputable def scaleY (π : K) (d : ℕ) (G : Polynomial (Polynomial K)) :
   Polynomial.X ^ d + ∑ j ∈ Finset.range d,
     Polynomial.monomial j (Polynomial.C (π⁻¹ ^ (d - j)) * G.coeff j)
 
-/-- **`π`-Blowup Descent (`Y = π Z`)**:
-If `π ≠ 0`, `v π ≤ 1`, and `∀ j < d, ∀ k, v ((G.coeff j).coeff k) ≤ (v π) ^ (d - j)`,
+/-- If `π ≠ 0`, `v π ≤ 1`, and `∀ j < d, ∀ k, v ((G.coeff j).coeff k) ≤ (v π) ^ (d - j)`,
 then `G₁ = scaleY π d G` is monic of degree `d`, `v`-integral, satisfies
 `Δ_G = π^(d * (d - 1)) * Δ_{G₁}` (preserving `ν` and the unit-discriminant condition, while
 multiplying `v(δ_ν)` by `(v π)^(-d*(d-1))`), and has formal root `y₁ n = π⁻¹ * y n`. -/
@@ -461,7 +460,7 @@ theorem val_y_scale_unitDisc (v : Valuation K Γ₀)
 
 end PiBlowup
 
-/-! ### 3. `T`-Ramification (`T ↦ U^e`) Preserving Unit Discriminant -/
+/-! ## Ramification by `T ↦ U^e` -/
 
 section RamifyT
 
@@ -488,8 +487,7 @@ private lemma expand_X_pow_dvd {R : Type*} [CommRing R] {e M : ℕ} {p : Polynom
   rw [map_mul, map_pow, Polynomial.expand_X, ← pow_mul]
   exact dvd_mul_right _ _
 
-/-- **`T`-Ramification (`T ↦ U^e`)**:
-For any `e ≥ 1`, `G₁(U, Y) = G(U^e, Y)` preserves monicity, degree `d`, `v`-integrality,
+/-- For any `e ≥ 1`, `G₁(U, Y) = G(U^e, Y)` preserves monicity, degree `d`, `v`-integrality,
 leading discriminant coefficient `δ_ν`, and the unit-discriminant condition (with `ν₁ = e * ν`),
 and maps formal roots `y` to `y₁ m = if e ∣ m then y (m / e) else 0`. -/
 theorem ramifyT_unitDisc (v : Valuation K Γ₀)
@@ -612,7 +610,7 @@ theorem ramifyT_unitDisc (v : Valuation K Γ₀)
 
 end RamifyT
 
-/-! ### 4. Exact Sylvester Discriminant for Depressed Monic Cubics -/
+/-! ## Discriminants of depressed monic cubics -/
 
 section DepressedCubic
 

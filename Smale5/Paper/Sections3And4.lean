@@ -5,11 +5,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Paper.Section2
 import Smale5.Geometry.RiemannRochGenus
 
-/-! # The qualitative and promise reductions of Sections 3 and 4
+/-! # Geometric inputs to Sections 3 and 4
 
-No quantitative height bound for hyperbolic curves is imported here.
-The only part of the classification of infinitely many integral points
-used below is written out in the type of InfinitudeGeometry. -/
+`InfinitudeGeometry` supplies the genus and number of places at infinity for an infinite
+component.
+-/
 set_option autoImplicit false
 namespace Smale5.Paper
 open Smale5.Machine
@@ -57,8 +57,7 @@ theorem infinite_component (hgeom : InfinitudeGeometry)
   have hs := (isNonsingularIntZero_iff_toQ g a b).mpr ⟨h0,hgrad⟩
   exact ⟨hg,⟨a,b,hs⟩,⟨a,b,(smoothRat_int_iff g a b).mpr hs⟩,hgeom g hg hx hy hi⟩
 
-/-- Same statement as Theorem 1, expressed without importing the module
-that also contains the quantitative Siegel bridge. -/
+/-- Infinitude lies in NP and finiteness in coNP on valid encodings. -/
 def Section3Goal : Prop :=
   InNP InfinitudeLang ∧
     InCoNP (fun x => ∀ g : IntBivPoly, decodeDense x = some g → HasFinitelyManyIntZeros g)

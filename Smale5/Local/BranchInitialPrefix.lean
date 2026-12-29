@@ -24,10 +24,9 @@ namespace Smale5
 
 private abbrev QbarEis := AlgebraicClosure ℚ
 
-/-! ### 1. Pure Monic Algebraic-Integer Initial-Prefix Statement -/
+/-! ## Initial coefficients of a monic algebraic branch -/
 
-/-- **Pure Monic Initial-Prefix Hypothesis**:
-For a monic bivariate polynomial `Gt ∈ O[T][Y]` of `Y`-degree `d ≥ 1` with algebraic-integer
+/-- For a monic bivariate polynomial `Gt ∈ O[T][Y]` of `Y`-degree `d ≥ 1` with algebraic-integer
 coefficients, discriminant resultant `Δt = Res_Y(Gt, Gt')` of `T`-order `ν`, an integer
 `D_R ≥ 1` inverting `Δt.coeff ν` (`D_R / Δt.coeff ν ∈ O`), and a formal power series root
 `yt` of `Gt`, there exists a positive integer `D_μ` of polynomial bit-size in
@@ -46,9 +45,9 @@ def MonicInitialPrefixHyp : Prop :=
         D_μ.size ≤ C_m * (d + ν + D_R.size + 1) ^ e_m ∧
         ∀ n ≤ ν, IsIntegral ℤ ((D_μ : QbarEis) * yt n)
 
-/-! ### 2. Cases: `d = 1`, `ν = 0`, and `d = 2` (All `ν ≥ 0`) -/
+/-! ## The linear, unramified and quadratic cases -/
 
-/-- Helper: `X ^ M ∣ p` iff `∀ k < M, p.coeff k = 0`. -/
+/-- `X ^ M ∣ p` iff `∀ k < M, p.coeff k = 0`. -/
 private lemma pre_X_pow_dvd_iff_coeff_eq_zero {R : Type*} [CommRing R]
     (p : Polynomial R) (M : ℕ) :
     (Polynomial.X : Polynomial R) ^ M ∣ p ↔ ∀ k < M, p.coeff k = 0 := by
@@ -60,7 +59,7 @@ private lemma pre_X_pow_dvd_iff_coeff_eq_zero {R : Type*} [CommRing R]
     rw [Polynomial.X_pow_dvd_iff]
     exact h
 
-/-- **`d = 1` Case**: Every coefficient `yt n` of a formal root of a monic
+/-- Every coefficient `yt n` of a formal root of a monic
 linear polynomial `Y + c_0(T) ∈ O[T][Y]` is already an algebraic integer (`D_μ = 1`). -/
 theorem monicInitialPrefix_deg_one
     {Gt : Polynomial (Polynomial QbarEis)} {yt : ℕ → QbarEis}
@@ -86,7 +85,7 @@ theorem monicInitialPrefix_deg_one
   rw [hy]
   exact (hint 0 n).neg
 
-/-- **`ν = 0` Case**: For any `d ≥ 1` and `ν = 0`, `yt 0` is already an
+/-- For any `d ≥ 1` and `ν = 0`, `yt 0` is already an
 algebraic integer (`D_μ = 1`). -/
 theorem monicInitialPrefix_nu_zero
     {Gt : Polynomial (Polynomial QbarEis)} {yt : ℕ → QbarEis}
@@ -133,7 +132,7 @@ private lemma resultant_deg_two {R : Type*} [CommRing R] (b c : R) :
   rw [hm00, hm01, hm02, hm10, hm11, hm12, hm20, hm21, hm22]
   ring
 
-/-- Helper: Cauchy product coefficient of `(seqTrunc u M) ^ 2` for `m < M`. -/
+/-- Cauchy product coefficient of `(seqTrunc u M) ^ 2` for `m < M`. -/
 private lemma coeff_sq_seqTrunc {R : Type*} [CommRing R] (u : ℕ → R) {M m : ℕ} (hm : m < M) :
     ((seqTrunc u M) ^ 2).coeff m = ∑ i ∈ Finset.range (m + 1), u i * u (m - i) := by
   rw [sq, Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
@@ -168,8 +167,7 @@ private lemma pre_size_le_self (a : ℕ) : a.size ≤ a := by
   · rw [Nat.size_le]
     exact Nat.lt_two_pow_self
 
-/-- **`d = 2` Case (All `ν ≥ 0`)**:
-For any monic quadratic `Gt = Y² + b(T)Y + c(T) ∈ O[T][Y]` with `Δt = Res(Gt, Gt')` of
+/-- For any monic quadratic `Gt = Y² + b(T)Y + c(T) ∈ O[T][Y]` with `Δt = Res(Gt, Gt')` of
 order `ν` and `D_R / Δt.coeff ν ∈ O`, `D_μ = 2 * (2 * D_R) ^ (2 * ν)` clears the denominators
 of `yt n` for every `n ≤ ν`. -/
 theorem monicInitialPrefix_deg_two
@@ -234,7 +232,7 @@ theorem monicInitialPrefix_deg_two
       rw [hΔ_eq]; ring
     rw [h2, hid, Polynomial.coeff_sub, show (4 : Polynomial QbarEis) = Polynomial.C 4 from rfl,
       Polynomial.coeff_C_mul, hdiv, mul_zero, zero_sub]
-  -- Step 1: `w n = 0` for all `2 * n < ν`, and `ν = 2 * k` is even.
+  -- `w n = 0` for all `2 * n < ν`, and `ν = 2 * k` is even.
   have hw_zero_below : ∀ n, 2 * n < ν → w n = 0 := by
     intro n
     induction n using Nat.strong_induction_on with
@@ -271,7 +269,7 @@ theorem monicInitialPrefix_deg_two
     exact hΔ_ne (neg_eq_zero.mp hsq.symm)
   rcases hν_even with ⟨k, hk_eq⟩
   have hν_eq : ν = 2 * k := by omega
-  -- Step 2: Shift `u m = w (m + k)`. Then `(u 0)² = -Δt.coeff ν ≠ 0`.
+  -- Shift `u m = w (m + k)`. Then `(u 0)² = -Δt.coeff ν ≠ 0`.
   set u : ℕ → QbarEis := fun m => w (m + k)
   have hu_sq : ∀ m : ℕ,
       ∑ i ∈ Finset.range (m + 1), u i * u (m - i) = -(Δt.coeff (m + ν)) := by
@@ -325,7 +323,7 @@ theorem monicInitialPrefix_deg_two
         _ = (D_R : QbarEis) := div_mul_cancel₀ _ hΔ_ne
     rw [heq]
     exact (hDR_div.mul hu0_int).neg
-  -- Step 3: Exact strong induction on `m ≥ 1`: `(2 * D_R)^(2m - 1) * u m` is integral.
+  -- Exact strong induction on `m ≥ 1`: `(2 * D_R)^(2m - 1) * u m` is integral.
   set A : QbarEis := ((2 * D_R : ℕ) : QbarEis)
   have hA_int : IsIntegral ℤ A := isIntegral_natCast (a := 2 * D_R)
   have hu_int : ∀ m : ℕ, 1 ≤ m → IsIntegral ℤ (A ^ (2 * m - 1) * u m) := by
@@ -390,7 +388,7 @@ theorem monicInitialPrefix_deg_two
       have hi1 : 1 ≤ i := (Finset.mem_Ico.mp hi).1
       have him : i < m := (Finset.mem_Ico.mp hi).2
       exact (ih i him hi1).mul (ih (m - i) (by omega) (by omega))
-  -- Step 4: Conclude for `D_μ = 2 * (2 * D_R) ^ (2 * ν)`.
+  -- Conclude for `D_μ = 2 * (2 * D_R) ^ (2 * ν)`.
   set D_μ : ℕ := 2 * (2 * D_R) ^ (2 * ν)
   have hDμ_pos : 1 ≤ D_μ := Nat.mul_pos (by decide) (Nat.pow_pos (Nat.mul_pos (by decide) hDR))
   refine ⟨D_μ, hDμ_pos, ?_, ?_⟩
@@ -435,7 +433,7 @@ theorem monicInitialPrefix_deg_two
         rw [hpow, mul_assoc]
         exact (hA_int.pow _).mul (hu_int m hm_pos)
 
-/-! ### 3. Resultant Degree Bound `ν ≤ (2 * d - 1) * D_s` -/
+/-! ## The degree bound `ν ≤ (2 * d - 1) * D_s` -/
 
 /-- The Sylvester resultant `Res(G, G')` of a bivariate polynomial `G` of `Y`-degree `d` and
 `T`-degree `≤ D_s` has `T`-degree at most `(2 * d - 1) * D_s`. -/
@@ -480,9 +478,9 @@ theorem resultant_natDegree_le {d D_s : ℕ} (hd : 1 ≤ d)
     _ = (d + (d - 1)) * D_s := by simp
     _ = (2 * d - 1) * D_s := by congr 1; omega
 
-/-! ### 4. Reduction `MonicInitialPrefixHyp → BranchInitialPrefixHyp` -/
+/-! ## From monic equations to arbitrary branches -/
 
-/-- **Main Reduction**: `MonicInitialPrefixHyp` implies full `BranchInitialPrefixHyp`. -/
+/-- The initial coefficient bound for monic equations implies the general branch bound. -/
 theorem branchInitialPrefixHyp_of_monic (hm : MonicInitialPrefixHyp) :
     BranchInitialPrefixHyp := by
   obtain ⟨C_m, e_m, hMon⟩ := hm

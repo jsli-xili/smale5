@@ -17,8 +17,8 @@ open Polynomial
 variable {K Γ k : Type*} [Field K] [Field k] [LinearOrderedCommGroupWithZero Γ]
   {v : Valuation K Γ} {G : Polynomial (Polynomial K)} {d ν a e : ℕ}
 
-/-- Matching the support of the reduction under T = U^e up to the stated
-order. In particular no spurious exponents occur in the trace row. -/
+/-- Under `T = U^e`, the product of the truncated linear factors has the same support as the
+reduction through the specified order. -/
 def MatchesSupport (v : Valuation K Γ) (G : Polynomial (Polynomial K))
     (r : Fin d → k[X]) (e B : ℕ) : Prop :=
   ∀ j ≤ d, ∀ n ≤ B, ((product r).coeff j).coeff n ≠ 0 ↔

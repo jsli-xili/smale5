@@ -21,14 +21,10 @@ open Smale5.Machine
 
 namespace Smale5
 
-/-! ### 8. Completeness from Any `CanonicalParam` -/
+/-! ## Feasibility witnesses from canonical parametrizations -/
 
-/-- **Canonical Parametrization Completeness (All 4 Cases of Lemma 4)**:
-Given any `g ∣ f` with a `CanonicalParam g` and a coprime `(u₀, v₀)` producing an integer point:
-- In all 4 cases, there is an explicit bitstring witness `w` accepted by `feasibilityVerifyBits`.
-- In cases (1) and (4) (the infinite cases), there is an explicit bitstring witness `w` accepted
-  by `infinitudeVerifyBits` (and in cases (2) and (3), only finitely many integer points are
-  covered by coprime `(u, v)`). -/
+/-- A coprime parameter pair giving an integer point yields a feasibility witness in each of the
+four denominator cases. -/
 theorem feasibility_witness_of_canonicalParam {f g : IntBivPoly} (hdvd : g ∣ f)
     (cp : CanonicalParam g) {u₀ v₀ : ℤ}
     (hcop : IsCoprime u₀ v₀) (hC0 : evalInt cp.C u₀ v₀ ≠ 0)
@@ -55,11 +51,10 @@ theorem feasibility_witness_of_canonicalParam {f g : IntBivPoly} (hdvd : g ∣ f
       witness_of_realQuad hdvd cp.hA_deg cp.hB_deg cp.hon hc hD hnonsq hK he hC hbez hnc hcop hC0 hdivA hdivB
     exact ⟨true :: true :: encodePellWitness f pw, hfeas⟩
 
-/-! ### 9. Finiteness of Cases (2) and (3), Explicit Polynomial Witness Lengths, Soundness and Completeness -/
+/-! ## Finite images and length bounds for infinitude certificates -/
 
-/-- **Case (2) Finiteness (`C = c * U^a * V^b`)**: coprime `(u, v)` yielding integer points
-lie in the finite box `[-|Ku|, |Ku|] × [-|Kv|, |Kv|]`, so they produce only finitely many
-integer points on `g`. -/
+/-- In the split case, the admissible coprime pairs lie in `[-|Ku|, |Ku|] × [-|Kv|, |Kv|]` and
+hence yield only finitely many integer points. -/
 theorem finite_intPoints_of_splitLinear {A B C : IntBivPoly}
     {Ku Kv : ℤ} (hKu : Ku ≠ 0) (hKv : Kv ≠ 0)
     (hbez : ∀ u v : ℤ, IsCoprime u v → evalInt C u v ∣ evalInt A u v →
@@ -80,8 +75,8 @@ theorem finite_intPoints_of_splitLinear {A B C : IntBivPoly}
   refine ⟨(u, v), ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩, ?_⟩
   exact Prod.ext hx.symm hy.symm
 
-/-- **Case (3) Finiteness (`C = c * (U^2 - D V^2)^e`, `D < 0`)**: positive-definiteness confines
-coprime `(u, v)` to `[-|K|, |K|]^2`, so they produce only finitely many integer points on `g`. -/
+/-- When `D < 0`, positive definiteness confines the admissible coprime pairs to `[-|K|, |K|]²`,
+so their image is finite. -/
 theorem finite_intPoints_of_imagQuad {A B C : IntBivPoly}
     {D K : ℤ} (hD : D < 0) (hK : K ≠ 0)
     (hbez : ∀ u v : ℤ, IsCoprime u v → evalInt C u v ∣ evalInt A u v →
@@ -178,10 +173,9 @@ def canonicalWitnessLengthBound (L S : ℕ) : ℕ :=
   100000000 * (L + S + 2) ^ 10
 
 set_option maxHeartbeats 400000 in
-/-- **Polynomial-Length Feasibility Completeness (All 4 Cases of Lemma 4)**:
-Given any `g ∣ f` with a `CanonicalParam g` and a coprime `(u₀, v₀)` producing an integer point,
-there is an explicit bitstring witness `w` accepted by `feasibilityVerifyBits` with length
-explicitly bounded by `canonicalWitnessLengthBound (encodeDense f).length cp.bitSize`. -/
+/-- For `g ∣ f`, a coprime pair giving an integer point under `cp : CanonicalParam g` yields a
+feasibility witness of length at most
+`canonicalWitnessLengthBound (encodeDense f).length cp.bitSize`. -/
 theorem feasibility_witness_poly_of_canonicalParam {f g : IntBivPoly} (hdvd : g ∣ f)
     (cp : CanonicalParam g) {u₀ v₀ : ℤ}
     (hcop : IsCoprime u₀ v₀) (hC0 : evalInt cp.C u₀ v₀ ≠ 0)
@@ -390,12 +384,8 @@ theorem feasibility_witness_poly_of_canonicalParam {f g : IntBivPoly} (hdvd : g 
     omega
 
 set_option maxHeartbeats 400000 in
-/-- **Polynomial-Length Infinitude Completeness (Lemma 4)**:
-If a `CanonicalParam g` (for `g ∣ f`) produces infinitely many integer points from coprime `(u, v)`,
-then Cases (2) `splitLinear` and (3) `imagQuad` are ruled out by `finite_intPoints_of_splitLinear`
-and `finite_intPoints_of_imagQuad`, so Case (1) or (4) holds and produces an explicit bitstring
-witness `w` of length `≤ canonicalWitnessLengthBound (encodeDense f).length cp.bitSize` accepted
-by `infinitudeVerifyBits`. -/
+/-- If coprime pairs yield infinitely many integer points on the component, the bit length of an
+infinitude witness is polynomial in the input and parametrization sizes. -/
 theorem infinitude_witness_poly_of_canonicalParam {f g : IntBivPoly} (hdvd : g ∣ f)
     (cp : CanonicalParam g)
     (hinf : ({ p : ℤ × ℤ | ∃ u v : ℤ, IsCoprime u v ∧ evalInt cp.C u v ≠ 0 ∧
@@ -516,7 +506,7 @@ theorem infinitude_witness_poly_of_canonicalParam {f g : IntBivPoly} (hdvd : g �
     change _ ≤ 100000000 * N ^ 10
     omega
 
-/-- **Soundness of accepted feasibility witnesses**: any bitstring `w` accepted by
+/-- Any bitstring `w` accepted by
 `feasibilityVerifyBits (encodeDense f)` certifies `HasIntZero f`. -/
 theorem canonical_feasibility_sound (f : IntBivPoly) (w : List Bool)
     (hacc : feasibilityVerifyBits (Smale5.encodeDense f) w = true) :
@@ -526,7 +516,7 @@ theorem canonical_feasibility_sound (f : IntBivPoly) (w : List Bool)
   rw [decodeDense_encodeDense] at hdec
   exact Option.some.inj hdec ▸ hzero
 
-/-- **Soundness of accepted infinitude witnesses**: any bitstring `w` accepted by
+/-- Any bitstring `w` accepted by
 `infinitudeVerifyBits (encodeDense f)` certifies `HasInfinitelyManyIntZeros f`. -/
 theorem canonical_infinitude_sound (f : IntBivPoly) (w : List Bool)
     (hacc : infinitudeVerifyBits (Smale5.encodeDense f) w = true) :

@@ -11,7 +11,7 @@ namespace Smale5
 
 open Polynomial
 
-/-! ### 1. Cauchy Product of Formal Power Series -/
+/-! ## The Cauchy product -/
 
 section CauchyProduct
 
@@ -97,7 +97,7 @@ lemma cauchyMul_eq_zero_of_lt (f g : ℕ → R) {a b n : ℕ}
 
 end CauchyProduct
 
-/-! ### 2. Bounded Power Series Gauss's Lemma (Discrete Valuation) -/
+/-! ## Gauss's lemma for bounded power series -/
 
 section BoundedSeriesGauss
 
@@ -121,8 +121,7 @@ def IsBoundedSeries (v : Valuation K (WithZero (Multiplicative ℤ)))
     (ρ : WithZero (Multiplicative ℤ)) (f : ℕ → K) : Prop :=
   ∃ B : WithZero (Multiplicative ℤ), ∀ k : ℕ, v (f k) * ρ ^ k ≤ B
 
-/-- **Attained Maximum for Discrete Bounded Power Series**:
-For a discrete valuation `v : Valuation K (WithZero (Multiplicative ℤ))`, a nonzero radius `ρ`,
+/-- For a discrete valuation `v : Valuation K (WithZero (Multiplicative ℤ))`, a nonzero radius `ρ`,
 and a nonzero `ρ`-bounded series `f : ℕ → K`, there exist a maximum `M > 0` and a least index
 `i₀ : ℕ` where `v(f i₀) * ρ^i₀ = M`. -/
 theorem exists_max_val_index_of_bounded
@@ -201,7 +200,7 @@ theorem exists_max_val_index_of_bounded
       exact Nat.find_min hn_spec hk heq
     exact ⟨M, i₀, WithZero.coe_ne_zero, hi₀_eq, hle_M, hlt_M⟩
 
-/-- **Bounded Power Series Gauss's Lemma**:
+/-- Bounded Power Series Gauss's Lemma:
 If `P, Q : ℕ → K` have maxima `M_P, M_Q` at radius `ρ ≠ 0` attained at least indices `i₀, j₀`,
 then `cauchyMul P Q` has maximum `M_P * M_Q` attained at index `i₀ + j₀`. -/
 theorem bounded_series_gauss_mul
@@ -269,8 +268,7 @@ theorem bounded_series_gauss_mul
     (fun i => P i * Q (i₀ + j₀ - i)) (Finset.mem_range.mpr (by omega)) hstrict
   rw [hval_eq, hdiag_eq]
 
-/-- **Unit-Factor Stability for Bounded Power Series**:
-If `P, Q : ℕ → K` are bounded at `ρ = 1` with `P 0 = 1`, `Q 0 = 1`, and
+/-- If `P, Q : ℕ → K` are bounded at `ρ = 1` with `P 0 = 1`, `Q 0 = 1`, and
 `∀ k, v (cauchyMul P Q k) ≤ 1`, then `∀ k, v (P k) ≤ 1` and `∀ k, v (Q k) ≤ 1`. -/
 theorem unit_series_factor_of_mul
     (v : Valuation K (WithZero (Multiplicative ℤ)))
@@ -313,7 +311,7 @@ theorem unit_series_factor_of_mul
 
 end BoundedSeriesGauss
 
-/-! ### 3. Unit-Discriminant Preservation under Series Factorization -/
+/-! ## Unit discriminants under factorization -/
 
 section UnitDiscSeriesProduct
 
@@ -335,8 +333,7 @@ private lemma series_order_of_cauchyMul_ne_zero
     unfold cauchyMul
     exact Finset.sum_eq_zero fun i _ => by rw [hall (ν - i), mul_zero]
 
-/-- **Unit-Discriminant Preservation under Integral Series Factorization**:
-If `v`-integral series `Δ_F, Δ_H : ℕ → K` satisfy `cauchyMul Δ_F Δ_H = Δ_G`, where `Δ_G` has
+/-- If `v`-integral series `Δ_F, Δ_H : ℕ → K` satisfy `cauchyMul Δ_F Δ_H = Δ_G`, where `Δ_G` has
 `T`-order `ν` and satisfies the unit-discriminant condition `∀ k, v (Δ_G k) ≤ v (Δ_G ν)`, then
 `Δ_F` and `Δ_H` have exact orders `ν_F, ν_H` with `ν_F + ν_H = ν`, and both inherit the
 unit-discriminant condition: `∀ k, v (Δ_F k) ≤ v (Δ_F ν_F)` and `∀ k, v (Δ_H k) ≤ v (Δ_H ν_H)`. -/
@@ -435,7 +432,7 @@ theorem unitDisc_preserved_by_two_series_product
       rwa [mul_one, ← mul_assoc, mul_inv_cancel₀ hne, one_mul, ← hk_eq] at h2
   exact ⟨ν_F, ν_H, hsum_eq, hF_ne, hF_lt, hH_ne, hH_lt, hF_unit, hH_unit⟩
 
-/-- **Unit-Discriminant Preservation under Coprime Hensel Discriminant Identity**:
+/-- Unit-Discriminant Preservation under Coprime Hensel Discriminant Identity:
 If `v`-integral series `Δ_F, Δ_H, S : ℕ → K` satisfy `v (S 0) = 1` and
 `cauchyMul (cauchyMul Δ_F Δ_H) (cauchyMul S S) = Δ_G`, where `Δ_G` satisfies the
 unit-discriminant condition at `ν`, then `Δ_F` and `Δ_H` inherit exact orders `ν_F + ν_H = ν`
@@ -483,13 +480,13 @@ theorem unitDisc_preserved_by_series_product
 
 end UnitDiscSeriesProduct
 
-/-! ### 4. Uniqueness of Mod-`X^M` Hensel Lifts -/
+/-! ## Uniqueness of Hensel lifts modulo `X^M` -/
 
 section HenselUniqueness
 
 variable {K : Type*} [Field K] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
 
-/-- **Uniqueness of Mod-`X^M` Coprime Hensel Lifts**:
+/-- Uniqueness of Mod-`X^M` Coprime Hensel Lifts:
 If `F₁, H₁` and `F₂, H₂` are two monic lifts of coprime `F₀, H₀` (`v(Res(F₀, H₀)) = 1`)
 satisfying `F₁ * H₁ ≡ F₂ * H₂ (mod X^M)`, then `F₁ ≡ F₂ (mod X^M)` and `H₁ ≡ H₂ (mod X^M)`. -/
 theorem hensel_lift_unique_mod_X_pow (v : Valuation K Γ₀)

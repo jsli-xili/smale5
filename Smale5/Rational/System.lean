@@ -5,10 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Rational.Divisor
 import Smale5.Parametrization.InfinityDivisorParam
 
-/-! # A uniform bound independent of the height of the rational lift
-Specialize the estimates of AdjointBitSizePoly to a triple of forms.
-Keep both degrees and coefficient bit lengths, before denominator reduction.
--/
+/-! # Uniform degree and height bounds for the three forms -/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper

@@ -3,14 +3,14 @@ Copyright (c) 2026 Jiashuo Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
+import Smale5.Paper.IntegralPlaces
 import Smale5.Rational.Conclusions
 import Smale5.Local.LocalPrefixNuTwoGeneral
 import Statements.EffectiveMordellSharpProvedB
 
-/-! # Binary Diophantine Equations and Smale's Fifth Problem
+/-! # Smale's fifth problem and its stronger NP formulation
 
-The four numbered results are followed by the two machine statements
-of Corollary 3 on dense encodings of arbitrary integer polynomials.
+`smale_fifth` and `feasibility_np` give the two machine statements of Corollary 3.
 -/
 
 set_option autoImplicit false
@@ -30,19 +30,19 @@ theorem theorem1 :
     InCoNP (fun x => ∀ f : IntBivPoly, decodeDense x = some f → HasFinitelyManyIntZeros f) :=
   Paper.theorem1_via_lemma4 quantitativeSiegel_proved
 
-/-- Theorem 2. Feasibility for absolutely irreducible nonhyperbolic curves. -/
+/-- Theorem 2. Integer feasibility for absolutely irreducible nonhyperbolic curves is in promise-NP. -/
 theorem theorem2 : InPromiseNP NonhyperbolicPromise FeasibilityLang :=
   Paper.theorem2_via_lemma4_frozen
 
-/-- Corollary 3. Integer feasibility for arbitrary dense inputs. -/
+/-- Corollary 3. Integer feasibility is in NP and in deterministic exponential time. -/
 theorem corollary3 : InNP FeasibilityLang ∧ InExpTime FeasibilityLang :=
   Paper.corollary3_via_lemma4 quantitativeSiegel_proved
 
-/-- Lemma 4. Polynomial-size parametrization from a nonsingular rational point. -/
-theorem lemma4 : Paper.Lemma4 :=
-  Paper.lemma4_unconditional
+/-- Lemma 4. Polynomial-size parametrization with the Galois action at infinity. -/
+theorem lemma4 : Paper.Lemma4WithPlaces :=
+  Paper.lemma4_iff_places.mp Paper.lemma4_unconditional
 
-/-- The paper's logarithmic size and the actual number of input bits (Section 1). -/
+/-- The length of the dense encoding is linear in the logarithmic size from Section 1. -/
 theorem dense_length_bounds (f : IntBivPoly) :
     Paper.paperSize f ≤ ((encodeDense f).length : ℝ) ∧
     ((encodeDense f).length : ℝ) ≤ 10 * Paper.paperSize f + 2 := by
@@ -53,8 +53,8 @@ theorem dense_length_bounds (f : IntBivPoly) :
     exact_mod_cast encodeDense_length_le_denseSize f
   exact ⟨lo.trans h₁, by linarith⟩
 
-/-- Smale's fifth problem. A single finite-alphabet machine decides integer
-solvability in deterministic time exponential in a polynomial in the input length. -/
+/-- Smale's fifth problem. One finite-alphabet machine decides whether `f` has an
+integer zero in at most `2^(C * (n + 1)^D)` steps on inputs of length `n`. -/
 theorem smale_fifth :
     ∃ (M : FiniteAlphabetMachine) (C D : ℕ) (dec : List Bool → Bool),
       (∀ x, MachineDecidesInTime M x (dec x) (2 ^ (C * (x.length + 1)^D))) ∧
@@ -63,8 +63,8 @@ theorem smale_fifth :
   obtain ⟨M, C, D, dec, time, correct⟩ := corollary3.2
   exact ⟨M, C, D, dec, time, fun f => (Paper.feasible f).symm.trans (correct (encodeDense f))⟩
 
-/-- The stronger NP statement. The verifier and both polynomial bounds are
-fixed before the input polynomial is chosen. -/
+/-- The stronger NP statement. The certificate length is polynomial in the input length.
+One fixed machine verifies certificates in time polynomial in the combined length. -/
 theorem feasibility_np :
     ∃ (M : FiniteAlphabetMachine) (Cw Dw Ct Dt : ℕ) (acc : List Bool → List Bool → Bool),
       (∀ x w : List Bool, MachineDecidesInTime M (pairBits x w) (acc x w)
@@ -77,7 +77,7 @@ theorem feasibility_np :
   exact ⟨M, Cw, Dw, Ct, Dt, acc, time, fun f =>
     (Paper.feasible f).symm.trans (correct (encodeDense f))⟩
 
-/-- Both machine guarantees on all bit strings, including malformed inputs. -/
+/-- On malformed inputs the decider rejects and no certificate within the length bound is accepted. -/
 theorem machines : Paper.MachineClaims :=
   Paper.corollary3_iff_machines.mp corollary3
 
@@ -85,5 +85,18 @@ theorem machines : Paper.MachineClaims :=
 theorem main :
     Theorem1Statement ∧ Theorem2Statement ∧ Corollary3Statement ∧ Paper.MachineClaims :=
   ⟨theorem1, theorem2, corollary3, machines⟩
+
+/-- An absolutely irreducible curve with infinitely many integer points has genus zero
+and either one rational place or a real conjugate pair at infinity. -/
+theorem infinite_places {F : IntBivPoly} (hf : IsAbsIrreducible F)
+    (hi : HasInfinitelyManyIntZeros F) : Paper.Places.OneOrRealPair F :=
+  Paper.Places.infinite_places (Paper.geometry_of_height_bound quantitativeSiegel_proved)
+    lemma4 hf hi
+
+/-- The four results, including the arithmetic classification in Lemma 4, and both machine bounds. -/
+theorem paper :
+    Theorem1Statement ∧ Theorem2Statement ∧ Corollary3Statement ∧
+      Paper.Lemma4WithPlaces ∧ Paper.MachineClaims :=
+  ⟨theorem1, theorem2, corollary3, lemma4, machines⟩
 
 end Smale5

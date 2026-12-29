@@ -29,7 +29,7 @@ private abbrev QbarFun := RatFunc AlgebraicNumbers
 def toRatFuncQbar (p : ℤ[X]) : QbarFun :=
   algebraMap (Polynomial Qbar) QbarFun (p.map (Int.castRingHom Qbar))
 
-/-! ### 1. Bivariate-to-Ternary Homogenization (`homogBiv`) -/
+/-! ## Homogenizing a bivariate polynomial -/
 
 /-- Exponent vector `(i, j, k) : Fin 3 →₀ ℕ` for ternary monomials `X₀^i X₁^j X₂^k`. -/
 def monomialExp3 (i j k : ℕ) : Fin 3 →₀ ℕ :=
@@ -151,7 +151,7 @@ lemma evalInt_g_of_evalInt3_homogBiv_eq_zero {g : IntBivPoly} {d : ℕ}
   rw [ha, hb, mul_one, h0, evalInt3_homogBiv_one] at hsc
   exact (mul_eq_zero.mp hsc.symm).resolve_left (pow_ne_zero d hc)
 
-/-! ### 2. Univariate-to-Bivariate Homogenization (`homogUniv`) -/
+/-! ## Homogenizing a univariate polynomial -/
 
 /-- Homogenization of `p ∈ ℤ[X]` to degree `N` in `ℤ[u, v]`. -/
 def homogUniv (p : ℤ[X]) (N : ℕ) : IntBivPoly :=
@@ -295,7 +295,7 @@ lemma evalQbar_one_zero_homogUniv (p : ℤ[X]) (N : ℕ) :
     simp [monomialExp, zero_pow (by omega : N - i ≠ 0)]
   · intro hnot; exact False.elim (hnot (Finset.mem_range.mpr (Nat.lt_succ_self N)))
 
-/-! ### 3. Gauss's Lemma Helpers for Clearing Denominators and Divisibility in `ℤ[X]` -/
+/-! ## Gauss's lemma and divisibility over `ℤ[X]` -/
 
 private lemma clear_denom_poly (gQ : ℚ[X]) (hgQ : gQ ≠ 0) :
     ∃ (D : ℤ[X]) (q₀ : ℚ), D.IsPrimitive ∧ D ≠ 0 ∧ q₀ ≠ 0 ∧
@@ -414,14 +414,12 @@ private lemma maxCoeff1_factor_le {p q : ℤ[X]} {N H : ℕ}
       _ ≤ (N + 1) ^ 2 * (2 * N + 2) ^ (2 * N) * H :=
           Nat.mul_le_mul (Nat.mul_le_mul h1 h2) hqH
 
-/-! ### 4. Base-Point Removal for Homogeneous Binary Forms -/
+/-! ## Removing common projective zeros -/
 
-/-- **Base-Point Removal (`remove_basepoints_homog`)**:
-Given homogeneous degree-`N` binary forms `(A, B, C)` with `C ≠ 0`, `maxCoeff2 ≤ H`, and
-nonconstant rational map `(A/C, B/C)`, divides out the exact projective GCD to produce
-base-point-free homogeneous forms `(A', B', C')` of degree `1 ≤ N' ≤ N` with explicit
-coefficient height bound `(N + 1)^2 * (2 * N + 2)^(2 * N) * H`, identical `RatFunc ℚ̄`
-rational functions, and preserved integer evaluations. -/
+/-- Removing the common projective factors of degree-`N` forms `A, B, C` preserves the map
+`(A/C, B/C)` wherever `C ≠ 0`. If the map is nonconstant and the coefficients are bounded by
+`H`, the resulting forms have positive degree at most `N` and coefficients bounded by
+`(N + 1)^2 * (2 * N + 2)^(2 * N) * H`. -/
 theorem remove_basepoints_homog {A B C : IntBivPoly} {N H : ℕ}
     (hA : A.IsHomogeneous N) (hB : B.IsHomogeneous N) (hC : C.IsHomogeneous N)
     (hC0 : C ≠ 0)
@@ -764,8 +762,7 @@ theorem remove_basepoints_homog {A B C : IntBivPoly} {N H : ℕ}
   exact ⟨N', G, A', B', C', hN'_pos, hN'_le, hG_hom, hG_ne, hA'_hom, hB'_hom, hC'_hom, hC'_ne,
     hA_eq, hB_eq, hC_eq, hA'_H, hB'_H, hC'_H, hcop', hrat_A, hrat_B, heval_compat, hnonconst'⟩
 
-/-- **Curve Membership Preservation Under Base-Point Removal**:
-If `(A, B, C) = (G * A', G * B', G * C')` with `G ≠ 0` and the homogeneous curve equation
+/-- If `(A, B, C) = (G * A', G * B', G * C')` with `G ≠ 0` and the homogeneous curve equation
 `pullback3 (homogBiv g d) A B C = 0` holds in `ℤ[u, v]`, then `pullback3 (homogBiv g d) A' B' C' = 0`,
 so every integer evaluation of `(A'/C', B'/C')` lies on `g = 0`. -/
 theorem onCurve_of_remove_basepoints {g : IntBivPoly} {d : ℕ} (hd : g.totalDegree ≤ d)
@@ -784,7 +781,7 @@ theorem onCurve_of_remove_basepoints {g : IntBivPoly} {d : ℕ} (hd : g.totalDeg
     rw [← evalInt_pullback3, hpoly']; simp [evalInt]
   exact evalInt_g_of_evalInt3_homogBiv_eq_zero hd hev hC0 hdivA hdivB
 
-/-! ### 5. Surjectivity-Preserving Step 4 → Step 5 Canonicalization -/
+/-! ## Lifting parameter pairs after normalization -/
 
 private lemma canonicalParam_of_quadForm_ABC {g A B C : IntBivPoly} {e : ℕ}
     (he : 1 ≤ e)
@@ -816,10 +813,8 @@ private lemma canonicalParam_of_quadForm_ABC {g A B C : IntBivPoly} {e : ℕ}
   · simp only [hD, ↓reduceDIte, and_self]
   · simp only [hD, ↓reduceDIte, and_self]
 
-/-- **Surjectivity-Preserving Unified Step 4 → Step 5 (`CanonicalParam g`) Theorem**:
-Upgrades `canonicalParam_of_step4_placesAtInf_le_two` so that the constructed `CanonicalParam g`
-not only satisfies the explicit polynomial bit-size bound, but also preserves **every** integer
-point attained by `(A, B, C)` via a **coprime** integer pair `(u', v')`. -/
+/-- Normalization preserves the integer points attained by the three forms and gives a coprime
+parameter pair for each. -/
 theorem canonicalParam_of_step4_placesAtInf_le_two_surj
     {g A B C : IntBivPoly} {m H : ℕ}
     (hm : 1 ≤ m)

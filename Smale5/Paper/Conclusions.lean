@@ -2,16 +2,16 @@
 Copyright (c) 2026 Jiashuo Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Smale5.Paper.Sections34
+import Smale5.Paper.Sections3And4
 import Smale5.PaperSemantics
 import Smale5.SiegelTypeBridge
 
-/-! # The published complexity statements with their separate mathematical inputs -/
+/-! # Complexity bounds from geometric hypotheses -/
 set_option autoImplicit false
 namespace Smale5.Paper
 open Smale5.Machine
 
-/-- This type check compares the Siegel-free version with the statement in Section 1. -/
+/-- The two formulations of Theorem 1 agree by definition. -/
 theorem section3_goal_eq : Section3Goal = Theorem1Statement := rfl
 
 theorem theorem1_from_manuscript (h4 : Lemma4) (hgeom : InfinitudeGeometry) :
@@ -36,8 +36,8 @@ theorem manuscript_machines (h4 : Lemma4) (h : EffectiveMordellSharpSiegel) :
   corollary3_iff_machines.mp (corollary3_from_manuscript h4
     (quantitativeSiegelHyp_of_effectiveMordellSharp h))
 
-/-- The first conclusion uses the qualitative input alone besides Lemma 4.
-The second does not require either finiteness input. -/
+/-- Lemma 4 gives Theorem 2 directly. Theorem 1 uses qualitative finiteness, and Corollary 3 uses
+the quantitative Siegel bound. -/
 theorem manuscript_reduction (h4 : Lemma4) :
     (InfinitudeGeometry → Theorem1Statement) ∧ Theorem2Statement ∧
       (QuantitativeSiegelHyp → Corollary3Statement) :=

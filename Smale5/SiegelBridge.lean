@@ -6,11 +6,11 @@ Authors: Jiashuo Li
 
 import Smale5.Definitions
 
-/-! # Height and bit length of integer points
+/-! # Heights and bit lengths of integer points
 
-The quantitative Siegel bound of Alpöge, his anonymous collaborator and Claude controls
-the absolute logarithmic heights of the two coordinates. Here we convert those bounds to
-the height used in the paper and to binary lengths.
+The quantitative Siegel theorem of Alpöge, his anonymous collaborator and Claude bounds the
+absolute logarithmic heights of both coordinates. These bounds control the height used in
+Section 4 and the number of bits needed to write an integer point.
 -/
 
 set_option autoImplicit false
@@ -34,8 +34,8 @@ def QuantitativeSiegelHyp : Prop :=
       intAbsLogHeight x ≤ (f.totalDegree : ℝ) ^ (2 ^ 420) * (H + 1) ∧
       intAbsLogHeight y ≤ (f.totalDegree : ℝ) ^ (2 ^ 420) * (H + 1)
 
-/-- Conversion from `intAbsLogHeight` to the paper's height `logHeight x y = log(2 + max(|x|, |y|))`:
-if `h_abs(x) ≤ B` and `h_abs(y) ≤ B`, then `logHeight x y ≤ log 3 + B`. -/
+/-- If both absolute logarithmic heights are at most `B`, then the paper's height
+`log(2 + max(|x|, |y|))` is at most `log 3 + B`. -/
 theorem logHeight_le_of_intAbsLogHeight_le {x y : ℤ} {B : ℝ}
     (hx : intAbsLogHeight x ≤ B) (hy : intAbsLogHeight y ≤ B) :
     logHeight x y ≤ Real.log 3 + B := by
@@ -62,8 +62,8 @@ theorem logHeight_le_of_intAbsLogHeight_le {x y : ℤ} {B : ℝ}
     _ = Real.log 3 + Real.log M := Real.log_mul (by norm_num) (ne_of_gt hMpos)
     _ ≤ Real.log 3 + B := by linarith
 
-/-- Corollary of `QuantitativeSiegelHyp` in the paper's `logHeight` notation:
-`logHeight x y ≤ log 3 + d^(2^420) * (H + 1)`. -/
+/-- The quantitative Siegel bound gives `logHeight x y ≤ log 3 + d^(2^420) * (H + 1)` on a
+hyperbolic curve of degree `d` and coefficient height at most `H`. -/
 theorem hyperbolic_logHeight_bound (hSiegel : QuantitativeSiegelHyp)
     (f : IntBivPoly) (H : ℝ) (hhyp : IsHyperbolic f)
     (hcoeff : ∀ e : Fin 2 →₀ ℕ, intAbsLogHeight (f.coeff e) ≤ H)

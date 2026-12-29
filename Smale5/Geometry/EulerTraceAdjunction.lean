@@ -28,7 +28,7 @@ open scoped Classical
 private abbrev QbarE := AlgebraicNumbers
 private abbrev QbarFunE := RatFunc AlgebraicNumbers
 
-/-! ### 1. General Euler-Lagrange Trace and Dual-Basis Theorem -/
+/-! ## The Euler–Lagrange trace formula and dual bases -/
 
 /-- The `k`-th Euler dual polynomial `b_k(Y) = ∑_{r=0}^{d-1-k} m_{k+1+r} Y^r` associated with a
 polynomial `m ∈ R[X]` of degree `d`. -/
@@ -188,7 +188,7 @@ private lemma coeff_lagrange_basis_eq_eulerDual_div_deriv {F ι : Type*} [Field 
       exact absurd (Finset.mem_range.mpr (by omega)) hnot
   rw [hcoeff_sum]; ring
 
-/-- **Euler-Lagrange Dual-Basis Coefficient Identity**:
+/-- Euler-Lagrange Dual-Basis Coefficient Identity:
 Let `K` be a characteristic-zero field and `E / K` a finite extension with `E = K(α)` and
 `m = minpoly K α` of degree `d = finrank K E ≥ 1`. Then for every `Q ∈ K[X]` with `Q.natDegree < d`
 and every `k < d`:
@@ -309,7 +309,7 @@ theorem trace_mul_eulerDual_div_derivative_eq_coeff
     rw [← hmap_dual, Polynomial.eval_map, ← Polynomial.aeval_def, Polynomial.aeval_algHom_apply]
   rw [hQ_ev, hm'_ev, hdual_ev, mul_div_assoc]
 
-/-- **Euler's Trace Formula**: for `deg Q < d` (`Q = 0` allowed),
+/-- Euler's Trace Formula: for `deg Q < d` (`Q = 0` allowed),
 `Tr_{E/K}(Q(α) / m'(α)) = Q.coeff (d - 1)`. -/
 theorem trace_div_derivative_eq_coeff
     {K E : Type*} [Field K] [CharZero K] [Field E] [Algebra K E] [FiniteDimensional K E]
@@ -330,7 +330,7 @@ theorem trace_div_derivative_eq_coeff
   rw [hdual_top, map_one, mul_one] at h
   exact h
 
-/-- **Explicit Dual-Basis Expansion**: for every `u ∈ E = K(α)`,
+/-- For every `u ∈ E = K(α)`,
 `u = ∑_{k < d} Tr_{E/K}(u * b_k(α) / m'(α)) * α^k`. -/
 theorem dual_basis_expansion_eq
     {K E : Type*} [Field K] [CharZero K] [Field E] [Algebra K E] [FiniteDimensional K E]
@@ -406,7 +406,7 @@ theorem dual_basis_expansion_eq
   rw [trace_mul_eulerDual_div_derivative_eq_coeff α hgen P hP_deg k hkd, hP_coeff k hkd]
   simp [Polynomial.aeval_C, Polynomial.aeval_X]
 
-/-! ### 2. Pure Polynomial Trace Regularity for `M(T) = A(T) - x C(T)` -/
+/-! ## Polynomial traces for `A(T) - x C(T)` -/
 
 /-- Pure polynomial Bézout + truncated geometric series identity in `ℚ̄[x][T]`:
 Given coprime `A, C ∈ ℚ̄[T]` with `C.natDegree = d ≥ 1`, `A.natDegree ≤ d`, any `r : ℕ`,
@@ -434,9 +434,9 @@ theorem poly_partial_fraction_for_trace
   intro lift M
   have hC_ne : C ≠ 0 := fun h => by rw [h, Polynomial.natDegree_zero] at hC_deg; omega
   have hlcC_ne : C.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hC_ne
-  -- Step 1: `A` and `C^{r+1}` are coprime in `ℚ̄[T]`, so `∃ U V, U * A + V * C^{r+1} = 1`.
+  -- `A` and `C^{r+1}` are coprime in `ℚ̄[T]`, so `∃ U V, U * A + V * C^{r+1} = 1`.
   obtain ⟨U, V, hUV⟩ := hcop.pow_right (n := r + 1)
-  -- Step 2: Form the truncated geometric series `G = lift (P * U) * ∑_{k=0}^r (C(X) * lift (C * U))^k`
+  -- Form the truncated geometric series `G = lift (P * U) * ∑_{k=0}^r (C(X) * lift (C * U))^k`
   -- in `(ℚ̄[X])[T]`, and reduce it modulo the monicized polynomial `lift (C^{r+1})`.
   set c_inv : QbarE := (C.leadingCoeff ^ (r + 1))⁻¹
   have hc_inv_mul : c_inv * C.leadingCoeff ^ (r + 1) = 1 :=
@@ -450,7 +450,7 @@ theorem poly_partial_fraction_for_trace
     rw [Polynomial.natDegree_C_mul (inv_ne_zero (pow_ne_zero (r + 1) hlcC_ne)),
       Polynomial.natDegree_pow, hC_deg]
   -- Define `q_k ∈ ℚ̄[T]` as `(P * U * (C * U)^k) %ₘ C_pow_monic` for each `k ≤ r`.
-  -- This keeps `deg_x` manifestly `≤ r` and `deg_T < (r + 1) * d` automatically.
+  -- The degrees satisfy `deg_x ≤ r` and `deg_T < (r + 1) * d`.
   let qk : ℕ → Polynomial QbarE := fun k => (P * U * (C * U) ^ k) %ₘ C_pow_monic
   let Q_C : Polynomial (Polynomial QbarE) :=
     ∑ k ∈ Finset.range (r + 1), Polynomial.C (Polynomial.X ^ k) * lift (qk k)
@@ -484,7 +484,7 @@ theorem poly_partial_fraction_for_trace
       exact Polynomial.degree_modByMonic_lt _ hCpow_monic
     have h0 : (qk k).coeff n = 0 := Polynomial.coeff_eq_zero_of_degree_lt (lt_of_lt_of_le hlt_qk (WithBot.coe_le_coe.mpr hn))
     rw [h0, map_zero, mul_zero]
-  -- Step 3: Prove `lift (C^{r+1}) ∣ lift P - Q_C * M` in `(ℚ̄[X])[T]`.
+  -- Prove `lift (C^{r+1}) ∣ lift P - Q_C * M` in `(ℚ̄[X])[T]`.
   have hdvd_Cpow : (lift C) ^ (r + 1) ∣ lift P - Q_C * M := by
     -- Express `Q_C` as `∑_{k ≤ r} C(X^k) * lift (P * U * (C * U)^k)` modulo `(lift C)^(r+1)`.
     have hqk_mod : ∀ k : ℕ,
@@ -558,7 +558,7 @@ theorem poly_partial_fraction_for_trace
     Polynomial.leadingCoeff_map_of_injective Polynomial.C_injective f
   have hlift_ne : ∀ f : Polynomial QbarE, f ≠ 0 → lift f ≠ 0 := fun f hf =>
     (Polynomial.map_ne_zero_iff Polynomial.C_injective).mpr hf
-  -- Step 4: Degree bound `Q_M.degree < d` and leading coefficient identity.
+  -- Degree bound `Q_M.degree < d` and leading coefficient identity.
   have hCpow_lift_deg : ((lift C) ^ (r + 1)).natDegree = (r + 1) * d := by
     rw [← map_pow, hlift_natDeg, Polynomial.natDegree_pow, hC_deg]
   have hCpow_lift_lc : ((lift C) ^ (r + 1)).leadingCoeff = Polynomial.C (C.leadingCoeff ^ (r + 1)) := by
@@ -598,7 +598,7 @@ theorem poly_partial_fraction_for_trace
       have hQM_mul_eq : Q_M * (lift C) ^ (r + 1) = lift P - Q_C * M := by linear_combination -hmain
       rw [hQM_mul_eq] at hmul_deg
       omega
-  -- Step 5: Extract coefficient of `T^{(r + 2) * d - 1}` from `Q_M * C^{r+1} = lift P - Q_C * M`.
+  -- Extract coefficient of `T^{(r + 2) * d - 1}` from `Q_M * C^{r+1} = lift P - Q_C * M`.
   have htop_coeff :
       (Q_M.coeff (d - 1)) * Polynomial.C (C.leadingCoeff ^ (r + 1)) =
         -(Q_C.coeff ((r + 1) * d - 1)) *
@@ -702,8 +702,7 @@ private lemma adjoin_K_ratFuncXE_eq_top (K : IntermediateField QbarE QbarFunE) :
   obtain ⟨p, q, _, rfl⟩ := IsFractionRing.div_surjective (A := Polynomial QbarE) z
   exact div_mem (hpoly p) (hpoly q)
 
-/-- **Pure Polynomial Trace Regularity**:
-For coprime `A, C ∈ ℚ̄[T]` with `C.natDegree = d ≥ 1`, `A.natDegree ≤ d`, `x = A / C ∈ ℚ̄(t)`
+/-- For coprime `A, C ∈ ℚ̄[T]` with `C.natDegree = d ≥ 1`, `A.natDegree ≤ d`, `x = A / C ∈ ℚ̄(t)`
 transcendental over `ℚ̄`, `K = ℚ̄(x)` with `finrank K ℚ̄(t) = d`, and `W₁ = C A' - A C' ≠ 0`:
 for every `r : ℕ` and every `P ∈ ℚ̄[T]` with `P.natDegree ≤ r * d + (2 * d - 2)`,
 there exists `S ∈ ℚ̄[X]` with `S.natDegree ≤ r` such that
@@ -907,7 +906,7 @@ theorem poly_trace_div_C_pow_mul_W1
   rw [← Polynomial.aeval_algHom_apply (IsScalarTower.toAlgHom QbarE K QbarFunE) xK S]
   rfl
 
-/-! ### 3. Full `Y`-Degree Parametrization Properties (`IsCoprime A C` and `m = d`) -/
+/-! ## Coprimality and parameter degree when the degree in `Y` is maximal -/
 
 private lemma isCoprime_of_no_common_root_E
     {p q : Polynomial QbarE} (hq : q ≠ 0)
@@ -1367,7 +1366,7 @@ theorem param_deg_eq_totalDegree_of_full_Y_deg
     omega
   exact ⟨by omega, hfd, hfin_eq_d, hy_gen, hminpoly_y⟩
 
-/-! ### 4. Euler-Trace Adjunction Surjectivity, Conductor Divisor and `finrank ≥ 3` -/
+/-! ## The conductor and the dimension of the adjoint space -/
 
 /-- Homogenized polynomial evaluation `C^N * p(A / C)` as a polynomial in `ℚ̄[t]`. -/
 private noncomputable def homogPolyEval (p : Polynomial QbarE) (N : ℕ)
@@ -1543,7 +1542,7 @@ private lemma toRat_pderiv1_homogBiv_eq {g : IntBivPoly} {d : ℕ}
     rw [hpow_split]
     field_simp [hC_rat_ne]
 
-/-- **Euler-Trace Adjunction Surjectivity**:
+/-- Euler-Trace Adjunction Surjectivity:
 Under full `Y`-degree (`g.coeff (0, d) ≠ 0`, `d ≥ 2`), for every `q ∈ ℚ̄[t]` with
 `q.natDegree ≤ 2 * d - 2`, there exists a homogeneous ternary form `P` of degree `d - 1`
 such that `P(A, B, C) * W₁ = q * F_Y(A, B, C)`. -/
@@ -1807,14 +1806,8 @@ theorem euler_trace_adjunction_surjective
   rw [map_inv₀]
   field_simp [hC_rat_ne, hW₁_rat_ne, hcd_rat_ne]
 
-/-- **Conductor Divisor & Adjunction Surjectivity**:
-Under full `Y`-degree (`g.coeff (0, d) ≠ 0`, `d ≥ 2`), there exists a nonzero conductor divisor
-`D_cond ∈ ℚ̄[t]` such that:
-1. `D_cond * W_i = F_i(A, B, C)` for all `i ∈ {0, 1, 2}` (where `W₀ = B C' - C B'`,
-   `W₁ = C A' - A C'`, `W₂ = A B' - B A'`),
-2. `D_cond.eval t₀ ≠ 0` at every finite nonsingular lift `t₀`,
-3. for every `q ∈ ℚ̄[t]` with `q.natDegree ≤ 2 * d - 2`, there exists a homogeneous form `P`
-   of degree `d - 1` with `P(A, B, C) = D_cond * q`. -/
+/-- When the degree in `Y` equals the total degree, adjoint forms realize the multiples
+`D_cond * q` for `q` of degree at most `2 * d - 2`. -/
 theorem exists_conductor_divisor_with_adjunction
     {g : IntBivPoly} {d m : ℕ}
     (hg : IsAbsIrreducible g) (htd : g.totalDegree = d) (hd2 : 2 ≤ d)
@@ -1964,11 +1957,8 @@ theorem exists_conductor_divisor_with_adjunction
   rw [hP_eq, ← hP₁]
   ring
 
-/-- **`finrank ≥ 3` for the Adjoint Subspace `V_{d-1}(D_cond * D_inf)`**:
-For any `d ≥ 3` with `g.coeff (0, d) ≠ 0` and any nonzero infinity divisor `D_inf ∈ ℚ̄[t]`
-of degree `≤ 2 * d - 4`, the `ℚ̄`-subspace of homogeneous ternary forms `P` of degree `d - 1`
-such that `D_cond * D_inf ∣ P(A, B, C)` has dimension at least `3` — unconditionally for
-arbitrary singularities (nodes, cusps, higher-multiplicity points). -/
+/-- The adjoint subspace cut out by `D_cond * D_inf` has dimension at least three when `D_inf` is
+nonzero and has degree at most `2 * d - 4`. -/
 theorem finrank_qbar_adjoint_subspace_ge_three
     {g : IntBivPoly} {d m : ℕ}
     (hg : IsAbsIrreducible g) (htd : g.totalDegree = d) (hd3 : 3 ≤ d)

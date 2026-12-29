@@ -23,7 +23,7 @@ open Polynomial
 private abbrev QbarA := AlgebraicNumbers
 private abbrev QbarFunA := RatFunc AlgebraicNumbers
 
-/-! ### 1. Uniform Arbitrary-Degree Factor Height Bound and `C²` Bounds -/
+/-! ## Factor heights and bounds for the square of the denominator -/
 
 /-- Uniform height bound for linear/quadratic denominator factors of a homogeneous binary form
 of arbitrary degree `N ≥ 1` and max-coefficient `H_C`. -/
@@ -141,7 +141,7 @@ private lemma maxCoeff2_sq_le {C : IntBivPoly} {N H_C : ℕ}
     (le_trans (maxCoeff1_dehomog_le hC) hHC)
     (le_trans (maxCoeff1_dehomog_le hC) hHC)
 
-/-! ### 2. Parity of Irreducible Multiplicity in a Square and Square-Root Extraction -/
+/-! ## Even multiplicities and square roots -/
 
 private lemma even_of_sq_eq_C_mul_irred_pow_mul {p q r : ℚ[X]} {c : ℚ} {k : ℕ}
     (hc : c ≠ 0) (hq : Irreducible q) (hndvd : ¬ q ∣ r)
@@ -442,10 +442,9 @@ private lemma dehomog_eq_of_evalInt_eq {C : IntBivPoly} {N : ℕ} {q : ℤ[X]}
     Finset.sum_congr rfl fun i _ => by simp
   rw [hsum, sub_self]
 
-/-! ### 3. Arbitrary-Degree 3-Branch Denominator Factorization (`N ≥ 1`) -/
+/-! ## Denominator factorization in arbitrary degree -/
 
-/-- **Arbitrary-Degree Homogeneous Binary Form 3-Branch Factorization (`N ≥ 1`)**:
-Every nonzero homogeneous binary form `C ∈ ℤ[u, v]` of arbitrary degree `N ≥ 1` with
+/-- Every nonzero homogeneous binary form `C ∈ ℤ[u, v]` of arbitrary degree `N ≥ 1` with
 `maxCoeff2 C ≤ H_C` and `projRoots C ⊆ {pt₁, pt₂}` factors over `ℤ` into one of the three
 canonical forms, with `|c₀| ≤ H_C` and all linear/quadratic coefficients bounded by
 `L = denomFactorHeightBoundArb N H_C`. Note that Branch 3 (inert quadratic) only occurs
@@ -616,7 +615,7 @@ theorem denom_factor_of_projRoots_subset_pair_arbDeg {C : IntBivPoly} {N H_C : �
         fun hd => hirr.not_isUnit (isUnit_of_dvd_one hd)
       exact heven (even_of_sq_eq_C_mul_irred_pow_mul (Int.cast_ne_zero.mpr hc₀) hirr hndvd1 hrat_eq)
 
-/-! ### 4. Arbitrary-Degree Step 4 → Step 5 (`CanonicalParam g`) with Coprime Lifting -/
+/-! ## Normalization with coprime lifts -/
 
 /-- Uniform bit-size bound for `canonicalParam_of_step4_placesAtInf_le_two_surj_arbDeg`. -/
 def canonicalParamBitSizeBoundArb (N H : ℕ) : ℕ :=
@@ -651,12 +650,8 @@ private lemma canonicalParam_of_quadForm_ABC_arb {g A B C : IntBivPoly} {e : ℕ
   · simp only [hD, ↓reduceDIte, and_self]
   · simp only [hD, ↓reduceDIte, and_self]
 
-/-- **Arbitrary-Degree Surjectivity-Preserving Step 4 → Step 5 (`CanonicalParam g`) Theorem**:
-For any degree `N ≥ 1`, given base-point-free homogeneous binary forms `(A, B, C)` of degree `N`
-on `g = 0` with `maxCoeff2 ≤ H`, nonconstant `(A/C, B/C)`, and at most `2` places at infinity,
-constructs `p : CanonicalParam g` with explicit polynomial bit-size bound
-`canonicalParamBitSizeBoundArb N H` and coprime preimage lifting on all integer evaluations
-where `evalInt C u v ≠ 0`. -/
+/-- Normalize a base-point-free triple of arbitrary positive degree, preserving lifts to coprime
+parameter pairs. -/
 theorem canonicalParam_of_step4_placesAtInf_le_two_surj_arbDeg
     {g A B C : IntBivPoly} {N H : ℕ}
     (hN : 1 ≤ N)
@@ -872,17 +867,10 @@ theorem canonicalParam_of_step4_placesAtInf_le_two_surj_arbDeg
       Nat.mul_le_mul (by omega) hLsz
     omega
 
-/-! ### 5. Arbitrary-Degree Birational Parametrization → `CanonicalParam g` -/
+/-! ## Birational parametrizations in arbitrary degree -/
 
-/-- **Arbitrary-Degree Birational Parametrization → `CanonicalParam g` Bridge**:
-Given an absolutely irreducible nonhyperbolic curve `g ∈ ℤ[X, Y]` (`deg_X g ≥ 1`, `deg_Y g ≥ 1`,
-`totalDegree ≤ d`) and **any** degree-`N` (`N ≥ 1`) homogeneous integer parametrization `(A, B, C)`
-with `maxCoeff2 ≤ H`, `pullback3 (homogBiv g d) A B C = 0`, `dehomog C ≠ 0`, and birationality
-`IntermediateField.adjoin ℚ̄ {A/C, B/C} = ⊤`, removes all common base points unconditionally
-(yielding arbitrary degree `1 ≤ N' ≤ N`) and constructs `p : CanonicalParam g` with:
-1. explicit polynomial bit-size bound `p.bitSize ≤ canonicalParamBitSizeBoundArb N' H'`, where
-   `H' = (N + 1)^2 * (2 * N + 2)^(2 * N) * H`, and
-2. coprime preimage lifting for every non-base-point integer evaluation of `(A, B, C)`. -/
+/-- For a birational parametrization of arbitrary degree, bound the size of the normalized forms
+and lift evaluations away from the base points. -/
 theorem canonicalParam_of_birational_param
     {g A B C : IntBivPoly} {d N H : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)

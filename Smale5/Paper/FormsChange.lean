@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Paper.ParameterChange
 import Smale5.Geometry.AdjointToCanonicalParam
 
-/-! # Transport of all three forms through a nonsingular integer substitution -/
+/-! # Invertible linear substitutions in the three forms -/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper

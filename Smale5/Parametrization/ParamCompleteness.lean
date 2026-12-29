@@ -32,7 +32,7 @@ namespace Smale5
 
 open Smale5.Machine Polynomial
 
-/-! ### 2. Helper bounds for `congruence_lifting_poly` and bivariate evaluation -/
+/-! ## Congruence lifting and evaluation bounds -/
 
 lemma natAbs_evalInt_le (A : IntBivPoly) (u v : ℤ) :
     (evalInt A u v).natAbs ≤
@@ -252,7 +252,7 @@ theorem exists_congruence_lift_div (A : IntBivPoly) {den M a b : ℤ}
   rw [h1, h2] at hev
   exact hev.symm
 
-/-! ### 2b. Bit-size (`Nat.size`) and polynomial bit-width bounds -/
+/-! ## Bit lengths and coefficient widths -/
 
 lemma nat_size_add_le (a b : ℕ) : (a + b).size ≤ max a.size b.size + 1 := by
   rw [Nat.size_le]
@@ -351,7 +351,7 @@ lemma maxCoeff2_size_le_encodeDense_length (f : IntBivPoly) :
   · rw [Finset.not_nonempty_iff_eq_empty] at hne
     simp [hne]
 
-/-! ### 3. Canonical Parametrization Data (Lemma 4's four denominator types) -/
+/-! ## The four denominator cases -/
 
 /-- The four canonical denominator shapes of Lemma 4, each carrying its integer Bézout
 divisibility bound `K ≠ 0` (from no common geometric zero of `(A, B, C)` on `ℙ¹`). -/
@@ -416,12 +416,10 @@ def CanonicalParam.paramBound {g : IntBivPoly} (cp : CanonicalParam g) : ℕ :=
   | .imagQuad c D K _ _ _ _ _ _ _ => max base (max c.natAbs (max D.natAbs K.natAbs))
   | .realQuad c D K _ _ _ _ _ _ _ _ _ => max base (max c.natAbs (max D.natAbs K.natAbs))
 
-/-! ### 4. Case (1): `C = c V^m` → Affine Line Witness (`encodeAffineLineWitness`) -/
+/-! ## Case 1. An affine-line witness when `C = c V^m` -/
 
-/-- **Case (1) Completeness (`C = c * V^m`)**: Given a coprime `(u₀, v₀)` producing an integer
-point of `g ∣ f`, congruence lifting along `u = M * t + u₀` yields univariate integer polynomials
-`(P, Q)` of degree `≤ m` and bounded coefficients, whose `encodeAffineLineWitness` is accepted
-by `infinitudeVerifyBits` (and `feasibilityVerifyBits`). -/
+/-- For `C = c V^m`, lifting the congruence along `u = M t + u₀` gives two integer polynomials of
+degree at most `m`. They certify both infinitude and feasibility. -/
 theorem witness_of_singleLinear {f g : IntBivPoly} (hdvd : g ∣ f)
     {m : ℕ} {A B C : IntBivPoly} (hA_deg : A.totalDegree ≤ m) (hB_deg : B.totalDegree ≤ m)
     (hon : ∀ u v : ℤ, evalInt C u v ≠ 0 → evalInt C u v ∣ evalInt A u v →
@@ -573,11 +571,10 @@ theorem witness_of_singleLinear {f g : IntBivPoly} (hdvd : g ∣ f)
   · exact hacc
   · exact hacc
 
-/-! ### 5. Case (2): `C = c U^a V^b` → Short Point Witness and Finiteness -/
+/-! ## Case 2. Short points for a split denominator -/
 
-/-- **Case (2) Completeness (`C = c * U^a * V^b`)**: every coprime `(u, v)` yielding an integer
-point `(x, y)` of `g ∣ f` has `|u| ≤ |Ku|` and `|v| ≤ |Kv|`, so `(x, y)` has explicit polynomial
-bit-length and `encodePointWitness f x y` is accepted by `feasibilityVerifyBits`. -/
+/-- In the split case `C = c U^a V^b`, the divisibilities `u ∣ Ku` and `v ∣ Kv` bound the
+coordinates of the integer point used as a feasibility witness. -/
 theorem witness_of_splitLinear {f g : IntBivPoly} (hdvd : g ∣ f)
     {m : ℕ} {A B C : IntBivPoly} (hA_deg : A.totalDegree ≤ m) (hB_deg : B.totalDegree ≤ m)
     (hon : ∀ u v : ℤ, evalInt C u v ≠ 0 → evalInt C u v ∣ evalInt A u v →
@@ -622,11 +619,10 @@ theorem witness_of_splitLinear {f g : IntBivPoly} (hdvd : g ∣ f)
     exact Nat.mul_le_mul_right _ (Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) 2)
       (le_trans (Nat.pow_le_pow_left (by omega) _) (Nat.pow_le_pow_right (by omega) hB_deg)))
 
-/-! ### 6. Case (3): `C = c (U^2 - D V^2)^e` with `D < 0` → Short Point Witness and Finiteness -/
+/-! ## Case 3. Short points for an imaginary quadratic pair -/
 
-/-- **Case (3) Completeness (`C = c * (U^2 - D V^2)^e`, `D < 0`)**: positive-definiteness gives
-`u^2 + v^2 ≤ u^2 - D v^2 ≤ |K|`, so `(x, y)` has explicit polynomial bit-length and
-`encodePointWitness f x y` is accepted by `feasibilityVerifyBits`. -/
+/-- For `D < 0`, positive definiteness gives `u² + v² ≤ u² - D v² ≤ |K|`. The resulting integer
+point serves as a feasibility witness. -/
 theorem witness_of_imagQuad {f g : IntBivPoly} (hdvd : g ∣ f)
     {m : ℕ} {A B C : IntBivPoly} (hA_deg : A.totalDegree ≤ m) (hB_deg : B.totalDegree ≤ m)
     (hon : ∀ u v : ℤ, evalInt C u v ≠ 0 → evalInt C u v ∣ evalInt A u v →

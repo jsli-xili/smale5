@@ -6,7 +6,7 @@ import Smale5.Definitions
 import Mathlib.Data.Set.Card
 import Mathlib.Tactic.Ring
 
-/-! # The pair of consecutive directions in the opening of Lemma 4 -/
+/-! # Consecutive directions preserving pole orders -/
 set_option autoImplicit false
 namespace Smale5.Paper
 variable {Ω : Type} [Field Ω] [Algebra AlgebraicNumbers Ω]

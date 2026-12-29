@@ -4,9 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Smale5.Paper.ConicProjection
 
-/-! # The conic parametrization in Lemma 4 starting with a rational point
-The inverse is stated as a ratio of two linear forms on the image.
-The given rational point need not have bounded height. -/
+/-! # Parametrizing a conic from a rational point
+
+The inverse is a ratio of linear forms. The bounds are uniform in the chosen point.
+-/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper

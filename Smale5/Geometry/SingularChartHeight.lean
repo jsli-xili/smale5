@@ -19,7 +19,7 @@ namespace Smale5
 
 open Polynomial Matrix
 
-/-! ### 0. Local `Nat.size` helper for factorials -/
+/-! ## Bit lengths of factorials -/
 
 private lemma nat_factorial_le_pow (n : ℕ) : n.factorial ≤ n ^ n := by
   induction n with
@@ -32,7 +32,7 @@ private lemma nat_factorial_le_pow (n : ℕ) : n.factorial ≤ n ^ n := by
 private lemma nat_size_factorial_le (n : ℕ) : n.factorial.size ≤ n * n.size + 1 := by
   exact le_trans (Nat.size_le_size (nat_factorial_le_pow n)) (nat_size_pow_le n n)
 
-/-! ### 1. Bivariate `ℤ[X][X]` Representation and `Y`-Derivative Height Bounds -/
+/-! ## Coefficient bounds for the polynomial and its partial derivative in `Y` -/
 
 /-- Ring homomorphism `ℤ[X, Y] →+* ℤ[X][Y]` viewing `X` as the inner variable and `Y` as the
 outer polynomial variable. -/
@@ -188,7 +188,7 @@ theorem eval_map_bivToPolyYHom {K : Type*} [CommRing K] (g : IntBivPoly) (α β 
       · simp [lhs, rhs, bivToPolyYHom]
   exact congrArg (fun f => f g) hEq
 
-/-! ### 2. Singular-Locus Elimination Resultant and Factor Height Bounds -/
+/-! ## Elimination at singular points and factor heights -/
 
 /-- The `Y`-elimination resultant `Res_Y(g, ∂_Y g) ∈ ℤ[X]` at degrees `(d, d - 1)`. -/
 noncomputable def singularResultantX (g : IntBivPoly) (d : ℕ) : ℤ[X] :=
@@ -245,8 +245,7 @@ theorem singularChart_factor_coeff_le (g : IntBivPoly) (d HF : ℕ)
     (fun k => maxCoeff1_deriv_bivToPolyYHom_coeff_le g d HF k hdeg hHF)
     hdvd hf hR i
 
-/-- **Exact Elimination Soundness for `singularResultantX`**:
-Over any commutative ring `K`, if `(α, β)` is a `Y`-critical point of `g` (i.e., `g(α, β) = 0`
+/-- Over any commutative ring `K`, if `(α, β)` is a `Y`-critical point of `g` (i.e., `g(α, β) = 0`
 and `(∂_Y g)(α, β) = 0`), then `singularResultantX g d` vanishes at `α`. -/
 theorem singularResultantX_aeval_eq_zero {K : Type*} [CommRing K]
     (g : IntBivPoly) (d : ℕ) (hd : 1 ≤ d) (hdeg : g.totalDegree ≤ d)
@@ -330,7 +329,7 @@ theorem size_le_of_singularChartHeightBound (d HF : ℕ) :
     rw [Nat.add_mul]
   omega
 
-/-! ### 3. Effective Integer `y`-Chart Extraction via Cramer's Kernel Bound -/
+/-! ## A bounded integral coordinate from Cramer's rule -/
 
 /-- Height bound for an integer `y`-chart `(lc_y, g_y)` extracted from a degree-`≤ D` linear
 system of entry height `≤ H_M`. -/
@@ -347,12 +346,8 @@ theorem size_le_of_singularYChartHeightBound (D H_M : ℕ) :
   have h3 := nat_size_pow_le (max 1 H_M) (D + 1)
   omega
 
-/-- **Effective Integer `y`-Chart Extraction**:
-Given an integer matrix `A : Matrix (Fin M) (Fin (D + 1)) ℤ` with entry height `≤ H_M` (encoding
-the linear relations on `(lc_y, g_y.coeff 0, ..., g_y.coeff (D - 1))`), if `A` admits a rational
-kernel vector `v` with nonzero leading denominator `v 0 ≠ 0`, then there exists an **integer**
-chart `(lc_y, g_y)` in the kernel of `A` with `lc_y ≠ 0`, `g_y.natDegree ≤ D`, and both
-`lc_y.natAbs` and all `(g_y.coeff i).natAbs` bounded by `singularYChartHeightBound D H_M`. -/
+/-- Extract an integral chart for `y` with degree at most `D` and coefficient bound
+`singularYChartHeightBound D H_M`. -/
 theorem effective_y_chart_from_linear_system {M D : ℕ}
     (A : Matrix (Fin M) (Fin (D + 1)) ℤ) (H_M : ℕ)
     (hA : ∀ i j, (A i j).natAbs ≤ H_M)
@@ -416,10 +411,10 @@ theorem effective_y_chart_from_linear_system {M D : ℕ}
     · exact ht_bound ⟨i + 1, Nat.succ_lt_succ hi⟩
     · simp
 
-/-! ### 4. Adjoint estimates in terms of degree and height -/
+/-! ## Adjoint estimates in terms of degree and height -/
 
-/-- Package a singular-locus constraint whose `x`-minimal polynomial divides `singularResultantX g d`
-into an `AdjointConstraint (singularChartDegBound d) (singularChartHeightBound d HF) H_gy`. -/
+/-- A minimal polynomial dividing `singularResultantX g d` gives an adjoint constraint with
+bounded degree and height. -/
 def mkSingularAdjointConstraint (g : IntBivPoly) (d HF H_gy : ℕ)
     (hdeg : g.totalDegree ≤ d) (hHF : maxCoeff2 g ≤ HF)
     (hR : singularResultantX g d ≠ 0)
@@ -443,13 +438,8 @@ def mkSingularAdjointConstraint (g : IntBivPoly) (d HF H_gy : ℕ)
   hHgy := hHgy
   hlcy := hlcy
 
-/-- **`(d, HF)`-Grounded Singular-Chart Adjoint → Step 2 → Step 3 → Step 3b → Step 4
-Pipeline**:
-Takes singular-locus constraints whose `x`-polynomials divide `singularResultantX g d` (so
-`D_max = singularChartDegBound d` and `H_fx = singularChartHeightBound d HF` are completely
-determined by `(d, HF)`), binds their polynomial bit-sizes, and chains directly into
-`effective_stacked_adjoint_to_step4_pipeline` to produce the pulled-back degree-`2 * m`
-parametrization forms `(A, B, C)` on `g = 0` with explicit polynomial bit-size bounds. -/
+/-- The singular-locus constraints give adjoint forms and a conic parametrization with bounds in
+terms of `d` and `HF`. -/
 theorem effective_singular_chart_to_step4_pipeline
     (g : IntBivPoly) (F : IntTernPoly) (d k m T HF H_gy r_max : ℕ)
     (hk_pos : 1 ≤ k)

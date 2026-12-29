@@ -6,11 +6,10 @@ Authors: Jiashuo Li
 
 import Smale5
 
-/-! # Checking the paper statements
+/-! # Paper statements and machine bounds
 
-The first examples compare the decision languages with the integer
-quantifiers on the original polynomial. The remaining examples check
-the encoding, machine bounds and the statements proved in Section 2.
+The examples compare integer solvability and infinitude with their encoded languages.
+They also identify the two machine bounds and the Galois action in Lemma 4.
 -/
 
 set_option autoImplicit false
@@ -18,7 +17,7 @@ set_option relaxedAutoImplicit false
 
 namespace Smale5.Verification
 
--- Section 1, Corollary 3. No irreducibility or geometric promise is imposed.
+-- Corollary 3 applies to every bivariate integer polynomial.
 example (f : MvPolynomial (Fin 2) ℤ) :
     Smale5.FeasibilityLang (Smale5.encodeDense f) ↔
       ∃ a b : ℤ, MvPolynomial.eval ![a,b] f = 0 :=
@@ -28,6 +27,11 @@ example (f : Smale5.IntBivPoly) :
     Smale5.Paper.paperSize f ≤ ((Smale5.encodeDense f).length : ℝ) ∧
     ((Smale5.encodeDense f).length : ℝ) ≤ 10 * Smale5.Paper.paperSize f + 2 :=
   Smale5.dense_length_bounds f
+
+example (f : Smale5.IntBivPoly) :
+    Smale5.Paper.smaleSize f ≤ ((Smale5.encodeDense f).length : ℝ) ∧
+    ((Smale5.encodeDense f).length : ℝ) ≤ 30 * Smale5.Paper.smaleSize f + 2 :=
+  Smale5.Paper.smale_length_bounds f
 
 example : Smale5.InNP Smale5.FeasibilityLang ∧ Smale5.InExpTime Smale5.FeasibilityLang :=
   Smale5.corollary3
@@ -59,8 +63,8 @@ example (f : Smale5.IntBivPoly) :
       ∃ g r : ℕ, Smale5.HasCurveType f g r ∧ 2 * (g : ℤ) - 2 + r ≤ 0 :=
   Smale5.Paper.promise f
 
--- Public declarations checked against the fixed statements.
-example : Smale5.Paper.Lemma4 := Smale5.lemma4
+-- The four statements and the machine bounds
+example : Smale5.Paper.Lemma4WithPlaces := Smale5.lemma4
 example : Smale5.Theorem1Statement := Smale5.theorem1
 example : Smale5.Theorem2Statement := Smale5.theorem2
 example : Smale5.Corollary3Statement := Smale5.corollary3
@@ -70,7 +74,37 @@ example : Smale5.Theorem1Statement ∧ Smale5.Theorem2Statement ∧
     Smale5.Corollary3Statement ∧ Smale5.Paper.MachineClaims :=
   Smale5.main
 
--- 1. Core polynomial and zero-set semantics
+-- Lemma 4 with the Galois action on the places at infinity
+example : Smale5.Theorem1Statement ∧ Smale5.Theorem2Statement ∧
+    Smale5.Corollary3Statement ∧ Smale5.Paper.Lemma4WithPlaces ∧
+    Smale5.Paper.MachineClaims := Smale5.paper
+
+example : Smale5.Paper.Lemma4 ↔ Smale5.Paper.Lemma4WithPlaces :=
+  Smale5.Paper.lemma4_iff_places
+
+example (F : Smale5.IntBivPoly) (hf : Smale5.IsAbsIrreducible F)
+    (hi : Smale5.HasInfinitelyManyIntZeros F) :
+    Smale5.Paper.Places.OneOrRealPair F := Smale5.infinite_places hf hi
+
+open Smale5.Paper.Places in
+example {F : Smale5.IntBivPoly} {m H k : ℕ}
+    {Ω : Type} [Field Ω] [Algebra K Ω] {x y : Ω}
+    (hf : Smale5.IsAbsIrreducible F) (h : Model F x y)
+    (p : Smale5.Paper.Forms F m H) (hd : Smale5.Paper.Denominator p.C m 2 k) :
+    (SplitRat x y ↔ SplitShape p.C m) ∧ (Pair x y ↔ PairShape p.C m k) :=
+  two_place_cases hf h p hd
+
+open Smale5.Paper.Places in
+example {F : Smale5.IntBivPoly} {m H : ℕ}
+    {Ω : Type} [Field Ω] [Algebra K Ω] {x y : Ω}
+    (hf : Smale5.IsAbsIrreducible F) (h : Model F x y)
+    (p : Smale5.Paper.Forms F m H) :
+    ∃ e : Ω ≃ₐ[K] R, Set.BijOn (pointAt e) (Smale5.projRoots p.C) (infinity x y) ∧
+      ∀ (σ : G) (q t : Option K), Moves x y σ (pointAt e q) (pointAt e t) ↔ q.map σ = t := by
+  obtain ⟨e,he⟩ := correspondence hf h p
+  exact ⟨e,he.2.2.1,he.2.2.2.2⟩
+
+-- Integer zeros and finiteness
 example : Smale5.IntBivPoly = MvPolynomial (Fin 2) ℤ := rfl
 example (f : Smale5.IntBivPoly) :
     Smale5.HasIntZero f ↔ ∃ x y : ℤ, Smale5.evalInt f x y = 0 :=
@@ -79,7 +113,7 @@ example (f : Smale5.IntBivPoly) :
     Smale5.HasFinitelyManyIntZeros f ↔ ¬ Smale5.HasInfinitelyManyIntZeros f :=
   Smale5.hasFinitelyManyIntZeros_iff_not_infinite f
 
--- 2. Dense encoding faithfulness and edge cases
+-- Dense encoding faithfulness and edge cases
 example (f : Smale5.IntBivPoly) :
     Smale5.decodeDense (Smale5.encodeDense f) = some f ∧
     Smale5.denseSize f ≤ (Smale5.encodeDense f).length ∧
@@ -91,7 +125,7 @@ example : Smale5.decodeDense (Smale5.encodeDense 0) = some 0 := Smale5.decodeDen
 example : Smale5.decodeDense (Smale5.encodeNatBits 1 ++ Smale5.encodeIntList [0, 0, 0]) = none :=
   Smale5.decodeDense_padded_zero_rejected
 
--- 3. Public statements (Theorems 1–2 and Corollary 3)
+-- Complexity classes in Theorems 1 and 2 and Corollary 3
 example : Smale5.Theorem1Statement =
     (Smale5.InNP Smale5.InfinitudeLang ∧
      Smale5.InCoNP (fun x => ∀ f : Smale5.IntBivPoly,
@@ -106,7 +140,7 @@ example : Smale5.Corollary3Statement =
 example : Smale5.ConditionalCorollary3Statement =
     (Smale5.QuantitativeSiegelHyp → Smale5.Corollary3Statement) := rfl
 
--- 4. Proved Section 3 algebraic theorems and Siegel bridge
+-- Divisibility, certificate soundness and the Siegel bound
 example (A L S₁ T₁ S₂ T₂ : Smale5.IntBivPoly) (K lam u v : ℤ) (m : ℕ)
     (hcop : IsCoprime u v)
     (h1 : S₁ * A + T₁ * L = MvPolynomial.C K * Smale5.varX ^ (m + 1))
@@ -136,7 +170,7 @@ example (hSiegel : Smale5.QuantitativeSiegelHyp)
     y.natAbs.size ≤ Nat.ceil (((f.totalDegree : ℝ) ^ (2 ^ 420) * (H + 1)) / Real.log 2) + 1 :=
   Smale5.siegel_height_and_bit_length_bridge hSiegel f H hhyp hcoeff x y hzero
 
--- 5. The rational-point argument and its exact inputs
+-- The geometric hypotheses used in each result
 example : Smale5.Paper.Lemma4 := Smale5.Paper.lemma4_unconditional
 example : Smale5.Theorem2Statement := Smale5.Paper.theorem2_via_lemma4_frozen
 example (h : Smale5.QuantitativeSiegelHyp) : Smale5.Theorem1Statement :=

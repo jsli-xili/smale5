@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Smale5.Paper.LinePlace
 
-/-! # Lemma 4 for all lines, including vertical and horizontal lines -/
+/-! # Lemma 4 for affine lines -/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper
@@ -80,10 +80,10 @@ private theorem line_pullback {g : IntBivPoly} (hd : g.totalDegree = 1)
   field_simp
   exact Or.inr (hs.trans (mul_zero _).symm)
 
-theorem lemma4_line {g : IntBivPoly} {r : ℕ} (hd : g.totalDegree ≤ 1)
-    (ht : HasCurveType g 0 r) (hr : 1 ≤ r) :
+theorem line_forms {g : IntBivPoly} (hd : g.totalDegree ≤ 1)
+    (hg : IsAbsIrreducible g) :
     let n := 2*(encodeDense g).length+4
-    ∃ (H : ℕ) (P : Forms g 1 H), H.size ≤ n ∧ Denominator P.C 1 r n := by
+    ∃ (H : ℕ) (P : Forms g 1 H), H.size ≤ n ∧ Denominator P.C 1 1 n := by
   intro n
   let a := coeffIJ g 1 0
   let b := coeffIJ g 0 1
@@ -96,7 +96,7 @@ theorem lemma4_line {g : IntBivPoly} {r : ℕ} (hd : g.totalDegree ≤ 1)
   have ha : a.natAbs ≤ H := natAbs_coeff_le_maxCoeff2 g _
   have hb : b.natAbs ≤ H := natAbs_coeff_le_maxCoeff2 g _
   have hc : c.natAbs ≤ H := natAbs_coeff_le_maxCoeff2 g _
-  have hab : a ≠ 0 ∨ b ≠ 0 := line_coeff hd ht.1
+  have hab : a ≠ 0 ∨ b ≠ 0 := line_coeff hd hg
   have hn : D ≠ 0 := sumsq_ne hab
   have hd1 : g.totalDegree = 1 := by
     rcases hab with h|h
@@ -110,7 +110,6 @@ theorem lemma4_line {g : IntBivPoly} {r : ℕ} (hd : g.totalDegree ≤ 1)
       rw [Finsupp.sum_fintype _ _ (by simp),Fin.sum_univ_two] at h'
       simp [monomialExp] at h'
       omega
-  have hr1 := line_places hd ht hr
   have hD : D.natAbs ≤ H*H+H*H := by
     unfold D
     apply (Int.natAbs_add_le _ _).trans
@@ -158,12 +157,20 @@ theorem lemma4_line {g : IntBivPoly} {r : ℕ} (hd : g.totalDegree ≤ 1)
     rw [Int.natAbs_zero]
     omega
   refine ⟨bound,⟨A,B,C,le_rfl,lin_hom _ _,lin_hom _ _,lin_hom _ _,hc0,hA,hB,hbound,hfree,
-    line_pullback hd1 a b c rfl rfl rfl hn,hinv.generates hc0⟩,?_,D,hn,Or.inl ⟨hr1,hC⟩⟩
+    line_pullback hd1 a b c rfl rfl rfl hn,hinv.generates hc0⟩,?_,D,hn,Or.inl ⟨rfl,hC⟩⟩
   have h1 := nat_size_mul_le H H
   have h2 := nat_size_add_le H (H*H)
   have h3 := nat_size_add_le (H+H*H) (H*H)
   have hs : H.size ≤ (encodeDense g).length := maxCoeff2_size_le_encodeDense_length g
   unfold bound n
   omega
+
+theorem lemma4_line {g : IntBivPoly} {r : ℕ} (hd : g.totalDegree ≤ 1)
+    (ht : HasCurveType g 0 r) (hr : 1 ≤ r) :
+    let n := 2*(encodeDense g).length+4
+    ∃ (H : ℕ) (P : Forms g 1 H), H.size ≤ n ∧ Denominator P.C 1 r n := by
+  have hr1 := line_places hd ht hr
+  subst r
+  exact line_forms hd ht.1
 
 end Smale5.Paper

@@ -3,8 +3,6 @@ Copyright (c) 2026 Jiashuo Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiashuo Li
 -/
--- Based on MMN/BitPolySoundness.lean from Jiashuo Li’s matching-mimicking-networks (Apache 2.0).
-
 import Smale5.Machine.BitPolyClosures
 import Mathlib.Tactic.DeriveFintype
 
@@ -26,7 +24,7 @@ private theorem runN_chain {K Λ σ : Type} [DecidableEq K] (M : Λ → Stmt K �
     runN M (a + b) c₁ = c₃ := by
   rw [runN_add, h1, h2]
 
-/-! ## 2-way and 3-way branching (`CleanPolyTM.cond2`, `CleanPolyTM.cond`) -/
+/-! ## Two-way and three-way branching -/
 
 private inductive Cond2K (Kc Kf Kt : Type) : Type
   | kc (k : Kc)
@@ -422,7 +420,7 @@ private theorem CleanPolyTM.isNonEmpty : CleanPolyTM isNonEmptyBits := by
     · simp [S₁, S₀]
     · exact absurd rfl hk
 
-/-- 3-way branching derived directly from two calls to `CleanPolyTM.cond2`. -/
+/-- Two calls to `CleanPolyTM.cond2` implement a three-way branch. -/
 theorem CleanPolyTM.cond {c f₀ f₁ f₂ : List Bool → List Bool}
     (hc : CleanPolyTM c) (h0 : CleanPolyTM f₀) (h1 : CleanPolyTM f₁) (h2 : CleanPolyTM f₂) :
     CleanPolyTM (fun x => match c x with | [] => f₀ x | false :: _ => f₁ x | true :: _ => f₂ x) := by
@@ -440,7 +438,7 @@ theorem CleanPolyTM.cond {c f₀ f₁ f₂ : List Bool → List Bool}
     | cons b bs => cases b <;> rfl
   rwa [heq] at houter
 
-/-! ## Single-state polynomial-time iterator `CleanPolyTM.iter` and `CleanPolyTM.boundedRec` -/
+/-! ## Iteration and bounded recursion -/
 
 /-- Iterate a unary bitstring transition `clock.length` times. -/
 def iterN (step : List Bool → List Bool) : List Bool → List Bool → List Bool
@@ -1059,7 +1057,7 @@ theorem CleanPolyTM.boundedRec
     rw [hlen_rev, List.take_length, List.reverse_reverse]
   rwa [heq] at hFinal
 
-/-! ## Cobham soundness into Mathlib `Turing.FinTM2` -/
+/-! ## Cobham soundness for Mathlib's `Turing.FinTM2` -/
 
 /-- The clean-machine closure properties. -/
 theorem cleanPolyTMClosures : CleanPolyTMClosures :=
@@ -1186,8 +1184,8 @@ private theorem toTM2Cfg_halt (M : BitStackMachine) (c : Cfg M.K M.Λ M.σ)
       simp
     · simp only [hk, ↓reduceDIte]; exact hclean k hk
 
-/-- Unconditional bridge: every `CleanPolyTM f` is realized in polynomial
-`Turing.TM2OutputsInTime` steps by `toFinTM2 M` (with `Bool` on every stack). -/
+/-- Every `CleanPolyTM` gives a polynomial-time `FinTM2` machine with a Boolean alphabet on each
+stack. -/
 
 theorem cleanPolyTM_to_finTM2 {f : List Bool → List Bool} (hf : CleanPolyTM f) :
     ∃ (M : BitStackMachine) (C D : ℕ),

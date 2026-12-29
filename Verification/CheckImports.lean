@@ -1,6 +1,6 @@
 import Lean.Elab.Import
 
-/- Read a list of source paths from stdin and report the actual imports of each file. -/
+/- Read the Lean imports of each source file listed on standard input. -/
 open Lean
 
 def main : IO Unit := do

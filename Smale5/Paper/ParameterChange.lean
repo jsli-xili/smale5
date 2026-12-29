@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Paper.Lemma4
 import Mathlib.Tactic.LinearCombination
 
-/-! # Invertible coordinate changes on the parameter line preserve birationality -/
+/-! # Birationality under a change of parameter -/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper

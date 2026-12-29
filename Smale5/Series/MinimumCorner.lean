@@ -45,15 +45,15 @@ theorem exists_minimum_corner (M : StrictUnitLeadingCornerModel d) :
   exact (not_lt_of_ge (Nat.find_min' h (show Q (cornerRank P) from ⟨P, rfl⟩)))
     ((cornerRank_lt N P hp).trans_eq he)
 
-/-- A corner whose lower Newton face can be used over the number field itself.
-The quantifier over k includes all terms, not only terms surviving reduction. -/
+/-- A lower Newton face over the number field, with the bound below the face imposed on every
+coefficient before reduction. -/
 def CleanCorner (M : StrictUnitLeadingCornerModel d) : Prop :=
   ∃ a b : ℕ, 1 ≤ b ∧ b ≤ d ∧ Nat.Coprime a b ∧ a*M.b < M.a*b ∧
     (∀ j < d, ∀ k, b*k < (d-j)*a → M.c₁ j k = 0) ∧
     (∃ j < d, ∃ k, b*k = (d-j)*a ∧ M.w.valuation M.L (M.c₁ j k) = 1)
 
-/-- Every corner has a lower slope with only small coefficients below it.
-This statement uses the actual coefficient family of M. -/
+/-- Every corner admits a lower rational slope with denominator at most `d`. The coefficients
+strictly below the corresponding face lie in the maximal ideal. -/
 theorem lower_face_data (M : StrictUnitLeadingCornerModel d) :
     ∃ a b : ℕ, 1 ≤ b ∧ b ≤ d ∧ Nat.Coprime a b ∧ a*M.b < M.a*b ∧
     (∀ j < d, ∀ k, b*k < (d-j)*a → M.w.valuation M.L (M.c₁ j k) < 1) ∧

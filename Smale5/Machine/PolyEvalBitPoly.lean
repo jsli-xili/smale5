@@ -23,7 +23,7 @@ namespace Smale5.Machine
 
 open BitPolyAlgebra Binary BitPolyArith
 
-/-! ### 1. Bounded quantifiers and `bitsEq` in `BitPoly` -/
+/-! ## Bounded quantifiers and `bitsEq` in `BitPoly` -/
 
 /-- `buildRowAux` value-zero characterization: `Binary.value (buildRowAux pred xs) = 0`
 iff `pred` returns `false` on every proper tail of `xs`. -/
@@ -196,7 +196,7 @@ theorem bitsEq_eq (x y : List Bool) :
     exact BitPoly.boolOr (BitPoly.boolAnd hnx hny) (BitPoly.boolAnd (BitPoly.boolNot hnx) (BitPoly.boolNot hny))
   exact BitPoly.boolAnd (BitPoly.unaryEq hx hy) (forallRange_bitPoly hpred hx)
 
-/-! ### 2. Length bounds for signed arithmetic, bounded summation, and exponentiation -/
+/-! ## Length bounds for signed arithmetic, bounded summation, and exponentiation -/
 
 theorem binSub_length (xs ys : List Bool) :
     (binSub xs ys).length = xs.length + ys.length := by
@@ -403,7 +403,7 @@ theorem signedPow_length_le (x k : List Bool) :
   | cons b cs ih =>
     cases b <;> (change signedMulBits (recBits _ _ _ cs ![fx v]) (fx v) = _; rw [ih, signedPow])
 
-/-! ### 3. Canonical dense re-encoding from fixed-width signed tables in `BitPoly` -/
+/-! ## Dense encoding from fixed-width tables -/
 
 /-- Strip leading `false` bits from an MSB-first list (used on reversed LSB-first lists). -/
 def stripLeadingFalse : List Bool → List Bool
@@ -773,9 +773,8 @@ theorem reencodeDenseFromTable_eq (dU wU table : List Bool) :
     · intro u v huv
       rw [sliceAt_length_dep wU wU table u v rfl huv]
 
-/-- Key soundness bridge: if `reencodeDenseFromTable dU wU table = x` and
-`topRowNonzero dU wU table = [true]`, then `decodeDense x = some (polyFromTable dU.length wU.length table)`
-and `x = encodeDense (polyFromTable dU.length wU.length table)`. -/
+/-- A table with a valid top row re-encodes to the canonical dense representation of its
+polynomial. -/
 theorem reencodeDense_sound (dU wU table x : List Bool)
     (heq : reencodeDenseFromTable dU wU table = x)
     (htop : topRowNonzero dU wU table = [true]) :
@@ -1022,7 +1021,7 @@ theorem reencodeDense_sound (dU wU table x : List Bool)
     subst h12
     simp [List.getElem_zip]
 
-/-! ### 4. Univariate and bivariate polynomial evaluation in `BitPoly` -/
+/-! ## Univariate and bivariate polynomial evaluation in `BitPoly` -/
 
 /-- Evaluate univariate polynomial `∑_{i=0}^{mU.length} coeffs[i] * x^i` in `BitPoly`. -/
 def evalPoly1Bits (mU wU coeffs xWord : List Bool) : List Bool :=
@@ -1223,7 +1222,7 @@ theorem evalPoly2Bits_val (dU wU table xWord yWord : List Bool) :
     rw [List.toFinset_range]
     rfl
 
-/-! ### 5. Univariate range-vanishing and bivariate grid-vanishing soundness over `ℤ` -/
+/-! ## Vanishing on intervals and grids -/
 
 /-- A univariate integer polynomial of degree `≤ D` vanishing on `0, 1, ..., D` is identically zero. -/
 theorem poly1_eq_zero_of_eval_range (p : Polynomial ℤ) (D : ℕ)

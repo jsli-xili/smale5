@@ -6,15 +6,14 @@ Authors: Jiashuo Li
 
 import Smale5
 
-/-!
-# Axiom audit
+/-! # Axiom audit
 
-Prints the transitive axioms of the selected declarations exported by `Smale5`.
-Checked by `Verification/check_axioms.py` to allow only `propext`, `Classical.choice`,
-and `Quot.sound`.
+`Verification/check_axioms.py` checks the transitive axioms of the declarations below.
 -/
 
 -- Main theorems, machine bounds and the quantitative Siegel theorem
+#print axioms Smale5.paper
+#print axioms Smale5.infinite_places
 #print axioms Smale5.main
 #print axioms Smale5.smale_fifth
 #print axioms Smale5.feasibility_np
@@ -797,7 +796,7 @@ and `Quot.sound`.
 #print axioms Smale5.Paper.time_and_size
 #print axioms Smale5.Paper.paperSize_bounds
 
--- The manuscript argument
+-- Parametrization and certificates
 #print axioms Smale5.Paper.AffineParam.to_forms
 #print axioms Smale5.Paper.Forms.to_affine
 #print axioms Smale5.Paper.lemma4_iff_affine
@@ -921,6 +920,34 @@ and `Quot.sound`.
 #print axioms Smale5.Paper.bounded_of_budget
 #print axioms Smale5.Paper.bounded_of_matrix
 #print axioms Smale5.Paper.bounded_of_full_divisor
+
+#print axioms Smale5.Paper.smaleSize_bounds
+#print axioms Smale5.Paper.smale_length_bounds
+
+-- Places at infinity
+#print axioms Smale5.Paper.line_forms
+#print axioms Smale5.Paper.lemma4_iff_places
+#print axioms Smale5.Paper.Places.root_iff
+#print axioms Smale5.Paper.Places.correspondence
+#print axioms Smale5.Paper.Places.model_exists
+#print axioms Smale5.Paper.Places.moves_as_action
+#print axioms Smale5.Paper.Places.preserves_infinity
+#print axioms Smale5.Paper.Places.rational_parameter
+#print axioms Smale5.Paper.Places.real_parameter
+#print axioms Smale5.Paper.Places.change_model
+#print axioms Smale5.Paper.Places.exists_embedding
+#print axioms Smale5.Paper.Places.one_class
+#print axioms Smale5.Paper.Places.split_class
+#print axioms Smale5.Paper.Places.pair_class
+#print axioms Smale5.Paper.Places.classify
+#print axioms Smale5.Paper.Places.denominator_iff_classified
+#print axioms Smale5.Paper.Places.two_place_cases
+#print axioms Smale5.Paper.Places.infinite_image
+#print axioms Smale5.Paper.Places.finite_split
+#print axioms Smale5.Paper.Places.quadratic_divisor
+#print axioms Smale5.Paper.Places.finite_imaginary
+#print axioms Smale5.Paper.Places.line_case
+#print axioms Smale5.Paper.Places.infinite_places
 
 -- Main results
 #print axioms Smale5.Paper.theorem2_via_lemma4_frozen

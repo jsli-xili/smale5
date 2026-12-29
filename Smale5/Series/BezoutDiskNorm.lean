@@ -16,7 +16,7 @@ open Polynomial
 
 namespace Smale5
 
-/-! ### 1. Canonical Adjugate Sylvester–Bézout Cofactors and Mod-`X^M` Stability -/
+/-! ## Sylvester–Bézout cofactors and stability modulo `X^M` -/
 
 section CanonicalSylvesterBezout
 
@@ -316,7 +316,7 @@ theorem val_sylvesterBezoutV_le_one {K : Type*} [Field K]
 
 end CanonicalSylvesterBezout
 
-/-! ### 2. Canonical Formal Power-Series Bézout Cofactor `seriesBezoutCofactor` -/
+/-! ## The power series Bézout cofactor -/
 
 section SeriesBezoutCofactor
 
@@ -381,7 +381,7 @@ theorem seriesBezoutCofactor_eq_trunc (c : ℕ → ℕ → K) (y : ℕ → K) {d
   rw [Polynomial.coeff_sub] at h0
   exact sub_eq_zero.mp h0
 
-/-- **Exact All-Orders Formal Power-Series Bézout Identity**:
+/-- Exact All-Orders Formal Power-Series Bézout Identity:
 for any monic series `c` of degree `d ≥ 1` and any formal root `y`,
 `cauchyMul (seriesBezoutCofactor c y d) (seriesDerivEval c y d) k = seriesDiscCoeff c d k`
 for every `k : ℕ`. -/
@@ -423,7 +423,7 @@ theorem cauchyMul_seriesBezoutCofactor_seriesDerivEval
   rw [hcoeff]
   exact seriesDiscCoeff_eq_trunc c (Nat.lt_succ_self k)
 
-/-- Clean weighted sum bound for `valRat v`. -/
+/-- If each term has weighted valuation at most one, so does the finite sum. -/
 private lemma valRat_finset_sum_mul_pow_le_one
     (v : Valuation K (WithZero (Multiplicative ℤ)))
     {ι : Type*} (s : Finset ι) (f : ι → K) (c : WithZero (Multiplicative ℚ))
@@ -548,7 +548,7 @@ theorem diskGauss_seriesDerivEval_le_one
 
 end SeriesBezoutCofactor
 
-/-! ### 3. Algebraic Newton-Polygon Constant-Slope Rigidity on `(0, R₀)` -/
+/-! ## Constant Newton slope on the open disk -/
 
 section ConstantSlopeRigidity
 
@@ -609,7 +609,7 @@ private lemma mul_pow_lt_iff_lt_root {a b r ρ : WithZero (Multiplicative ℚ)} 
   · intro h
     exact pow_lt_pow_left₀ h (le_of_lt hρ) (by omega)
 
-/-- Helper: in `WithZero (Multiplicative ℚ)`, if `0 < ρ₁ < R₀`, there exists `ρ'` with
+/-- In `WithZero (Multiplicative ℚ)`, if `0 < ρ₁ < R₀`, there exists `ρ'` with
 `ρ₁ < ρ' < R₀`. -/
 private lemma exists_between_rat {ρ₁ R₀ : WithZero (Multiplicative ℚ)}
     (hρ₁_pos : 0 < ρ₁) (hρ₁_lt : ρ₁ < R₀) :
@@ -626,7 +626,7 @@ private lemma exists_between_rat {ρ₁ R₀ : WithZero (Multiplicative ℚ)}
         WithZero.coe_lt_coe.mpr (by change Multiplicative.toAdd r1 < mid; dsimp [mid]; linarith),
         WithZero.coe_lt_coe.mpr (by change mid < Multiplicative.toAdd r0; dsimp [mid]; linarith)⟩
 
-/-- Helper: in `WithZero (Multiplicative ℚ)`, if `a * ρ ^ m ≤ b * ρ ^ n` for all `0 < ρ < R₀`
+/-- In `WithZero (Multiplicative ℚ)`, if `a * ρ ^ m ≤ b * ρ ^ n` for all `0 < ρ < R₀`
 (with `0 < R₀`), then `a * R₀ ^ m ≤ b * R₀ ^ n`. -/
 theorem le_at_radius_of_forall_lt {a b R₀ : WithZero (Multiplicative ℚ)} {m n : ℕ}
     (hR₀ : 0 < R₀)
@@ -694,7 +694,7 @@ theorem le_at_radius_of_forall_lt {a b R₀ : WithZero (Multiplicative ℚ)} {m 
         dsimp only [gap] at hmn_δ
         linarith
 
-/-- Helper: in `WithZero (Multiplicative ℚ)`, if `0 < q < 1` and `0 < ε`, then `B * q ^ k < ε`
+/-- In `WithZero (Multiplicative ℚ)`, if `0 < q < 1` and `0 < ε`, then `B * q ^ k < ε`
 for all sufficiently large `k`. -/
 private lemma exists_mul_pow_lt_of_lt_one_bdn {q B ε : WithZero (Multiplicative ℚ)}
     (hq_pos : 0 < q) (hq_lt : q < 1) (hε : 0 < ε) :
@@ -725,7 +725,7 @@ private lemma exists_mul_pow_lt_of_lt_one_bdn {q B ε : WithZero (Multiplicative
           mul_le_mul_of_nonneg_right hkN (le_of_lt hpos)
         linarith
 
-/-- **Algebraic Newton-Polygon Constant-Slope Rigidity**:
+/-- Algebraic Newton-Polygon Constant-Slope Rigidity:
 if `f : ℕ → K` has exact vanishing order `μ` (`f μ ≠ 0` and `∀ k < μ, f k = 0`), is bounded on
 every circle `0 < ρ < R₀`, and has a singleton disk Gauss maximizer `IsDiskGaussMax v ρ f M a a`
 on every circle `0 < ρ < R₀`, then the maximizing index is identically `μ` for all `0 < ρ < R₀`,
@@ -754,7 +754,7 @@ theorem isDiskGaussMax_const_slope_of_singleton
     have hMpos := hmax₁.1
     rw [← hmax₁.2.2.2.1, h0, map_zero, map_zero, zero_mul] at hMpos
     exact lt_irrefl 0 hMpos
-  -- Step 1: pick `ρ'` with `ρ₁ < ρ' < R₀` and bound the tail `k > N` uniformly for all `0 < ρ ≤ ρ₁`.
+  -- pick `ρ'` with `ρ₁ < ρ' < R₀` and bound the tail `k > N` uniformly for all `0 < ρ ≤ ρ₁`.
   obtain ⟨ρ', hρ₁_lt_ρ', hρ'_lt_R₀⟩ := exists_between_rat hρ₁_pos hρ₁_lt
   have hρ'_pos : 0 < ρ' := lt_trans hρ₁_pos hρ₁_lt_ρ'
   obtain ⟨B, hB⟩ := hbdd ρ' hρ'_pos hρ'_lt_R₀
@@ -796,7 +796,7 @@ theorem isDiskGaussMax_const_slope_of_singleton
           mul_le_mul_of_nonneg_left hpow_ratio zero_le
       _ < (valToRat (v (f μ)) * ρ₁ ^ μ) * (ρ * ρ₁⁻¹) ^ μ :=
           (mul_lt_mul_iff_left₀ (pow_pos (mul_pos hρ_pos (inv_pos.mpr hρ₁_pos)) μ)).mpr h1
-  -- Step 2: collect the finite nonempty set of competing indices `k ∈ (μ, N]` with `f k ≠ 0`.
+  -- collect the finite nonempty set of competing indices `k ∈ (μ, N]` with `f k ≠ 0`.
   let S : Finset ℕ := (Finset.Ioc μ N).filter (fun k => f k ≠ 0)
   have ha₁_ne : f a₁ ≠ 0 := by
     intro h0
@@ -847,7 +847,7 @@ theorem isDiskGaussMax_const_slope_of_singleton
       exact not_lt_of_ge hle hgt_a₁
     exact lt_of_le_of_lt hle_a₁ hra₁_lt
   have hρ_star_lt_R₀ : ρ_star < R₀ := lt_trans hρ_star_lt_ρ₁ hρ₁_lt
-  -- Step 3: at `ρ_star`, both `μ` and `k_star > μ` attain the maximum `valToRat (v (f μ)) * ρ_star ^ μ`.
+  -- At `ρ_star`, both `μ` and `k_star > μ` attain the maximum `valToRat (v (f μ)) * ρ_star ^ μ`.
   have hk_star_gt : μ < k_star := (Finset.mem_Ioc.mp (Finset.mem_filter.mp hk_star_mem).1).1
   have hM_star_eq : valToRat (v (f k_star)) * ρ_star ^ k_star = valToRat (v (f μ)) * ρ_star ^ μ := by
     have hpow : ρ_star ^ k_star = ρ_star ^ (k_star - μ) * ρ_star ^ μ := by
@@ -889,20 +889,13 @@ theorem isDiskGaussMax_const_slope_of_singleton
 
 end ConstantSlopeRigidity
 
-/-! ### 4. Zero-Free Disk Gauss-Norm Rigidity for `seriesDerivEval` and `seriesBezoutCofactor` -/
+/-! ## Gauss norms of the derivative and the Bézout cofactor -/
 
 section DerivEvalDiskRigidity
 
 variable {K : Type*} [Field K]
 
-/-- **Zero-Free Disk Gauss-Norm Rigidity for `seriesDerivEval` (General `d ≥ 1`, All Places)**:
-for any monic `v`-integral series `c` of degree `d ≥ 1`, any formal root `y` disk-bounded on the
-open disk `0 < ρ < R₀` (`0 < R₀ ≤ 1`), and `IsUnitLeading v (seriesDiscCoeff c d) ν`,
-there exists a unique `μ ≤ ν` (the exact vanishing order of `f = seriesDerivEval c y d`) such that:
-1. `f μ ≠ 0` and `∀ k < μ, f k = 0`;
-2. `∀ ρ, 0 < ρ → ρ < R₀ → IsDiskGaussMax v ρ f (valToRat (v (f μ)) * ρ ^ μ) μ μ`;
-3. `∀ k, valToRat (v (f k)) * R₀ ^ k ≤ valToRat (v (f μ)) * R₀ ^ μ`;
-4. `valToRat (v (seriesDiscCoeff c d ν)) * R₀ ^ (ν - μ) ≤ valToRat (v (f μ))`. -/
+/-- On a zero-free disk, the first nonzero derivative coefficient controls the Gauss norm. -/
 theorem seriesDerivEval_diskGaussMax_of_open_disk
     (v : Valuation K (WithZero (Multiplicative ℤ)))
     {d ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
@@ -1031,8 +1024,7 @@ theorem seriesDerivEval_diskGaussMax_of_open_disk
     exact (mul_le_mul_iff_left₀ (pow_pos hρ_pos μ)).mp h1
   exact ⟨μ, hμ_le_ν, hfμ, hf_lt, hconst_f, hbd_f, hΔ_le_fμ⟩
 
-/-- **Unit-Leading Rigidity of `seriesDerivEval` for `v`-Integral Roots (`R₀ = 1`)**:
-for any monic `v`-integral series `c` of degree `d ≥ 1`, any `v`-integral formal root `y`, and
+/-- For any monic `v`-integral series `c` of degree `d ≥ 1`, any `v`-integral formal root `y`, and
 `IsUnitLeading v (seriesDiscCoeff c d) ν`, there exists `μ ≤ ν` such that
 `IsUnitLeading v (seriesDerivEval c y d) μ` and
 `v (seriesDiscCoeff c d ν) ≤ v (seriesDerivEval c y d μ)`. -/
@@ -1063,8 +1055,7 @@ theorem seriesDerivEval_isUnitLeading_of_integral
     exact hΔ_le
   exact ⟨μ, hμ_le, hul, hval_le⟩
 
-/-- **Unit-Leading Derivative Corollary when `v (Δ_ν) = 1`**:
-if `v (seriesDiscCoeff c d ν) = 1` and `y` is `v`-integral, then `seriesDerivEval c y d` is
+/-- If `v (seriesDiscCoeff c d ν) = 1` and `y` is `v`-integral, then `seriesDerivEval c y d` is
 `IsUnitLeading` at some `μ ≤ ν` with unit leading coefficient `v (seriesDerivEval c y d μ) = 1`. -/
 theorem seriesDerivEval_leading_val_eq_one_of_val_disc_eq_one
     (v : Valuation K (WithZero (Multiplicative ℤ)))

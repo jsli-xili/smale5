@@ -20,7 +20,7 @@ namespace Smale5.Machine
 
 open BitPolyAlgebra Binary BitPolyArith
 
-/-! ### 1. Signed equality, positivity, and strict inequality in `BitPoly` -/
+/-! ## Signed equality, positivity, and strict inequality in `BitPoly` -/
 
 /-- Check `signedBitsVal x = signedBitsVal y`. -/
 def signedEqBits (x y : List Bool) : List Bool :=
@@ -155,7 +155,7 @@ theorem signedOneWord_val : signedBitsVal signedOneWord = 1 := by
 theorem signedTwoWord_val : signedBitsVal signedTwoWord = 2 := by
   simp [signedTwoWord, signedBitsVal, Binary.value]
 
-/-! ### 2. Table accessors for DAG states (7 words/node) and steps (14 words/node) -/
+/-! ## Access to certificate states and steps -/
 
 /-- Extract the `k`-th word (`0 ≤ k < 7`) of node `iU` from `states`. -/
 def stateField (wU states iU : List Bool) (k : ℕ) : List Bool :=
@@ -202,7 +202,7 @@ def decodeFormResState (wU states : List Bool) (i : ℕ) : Smale5.FormResState :
     rBar := signedBitsVal (stateField wU states iU 5)
     sBar := signedBitsVal (stateField wU states iU 6) }
 
-/-! ### 3. Base, unimodular, and compose step verifiers -/
+/-! ## Checking base, unimodular and composition steps -/
 
 /-- Base step check (`tag = 0`): state equals `(1, 0, -D, 1, 0, 0, 1)`. -/
 def lagariasBaseCheck (wU DWord states iU : List Bool) : List Bool :=
@@ -620,7 +620,7 @@ theorem lagariasCompCheck_sound (wU DWord MWord states steps : List Bool) (i : �
   · unfold decodeFormResState; dsimp only; simpa [mul_assoc] using hr3
   · unfold decodeFormResState; dsimp only; simpa [mul_assoc] using hs3
 
-/-! ### 4. Full Lagarias DAG verifier -/
+/-! ## Verifying a Lagarias certificate -/
 
 /-- Witness layout for `lagariasDagVerifyBits`:
 `packPair dagLenU (packPair states (packPair steps (packPair p1Tab (packPair p2Tab (packPair g0 (packPair qa qb))))))`.

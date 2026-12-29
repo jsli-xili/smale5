@@ -31,8 +31,7 @@ lemma val_natCast_eq_one_of_dvd {K : Type*} [Field K]
     _ ≤ v (m : K) * 1 := mul_le_mul_of_nonneg_left hq_le zero_le
     _ = v (m : K) := mul_one _
 
-/-- **General-Degree Tame Integrality Predicate**:
-for a fixed degree `d`, every formal root `y` of every monic `v`-integral series `c` of degree `d`
+/-- For a fixed degree `d`, every formal root `y` of every monic `v`-integral series `c` of degree `d`
 with `IsUnitLeading v (seriesDiscCoeff c d) ν` at any tame finite place `v (d! : K) = 1` of any
 number field `K` is globally `v`-integral (`∀ n, v (y n) ≤ 1`). -/
 def TameIntegralityForDeg (d : ℕ) : Prop :=
@@ -46,7 +45,7 @@ def TameIntegralityForDeg (d : ℕ) : Prop :=
     (∀ M, (Polynomial.X : Polynomial K) ^ M ∣ (bivTrunc c M d).eval (seqTrunc y M)) →
     ∀ n : ℕ, v.valuation K (y n) ≤ 1
 
-/-- Unconditional base cases `d = 1` and `d = 2` for `TameIntegralityForDeg`. -/
+/-- Tame integrality in degrees one and two. -/
 theorem tameIntegralityForDeg_le_two {d : ℕ} (hd1 : 1 ≤ d) (hd2 : d ≤ 2) :
     TameIntegralityForDeg d := by
   intro K _ _ v ν c y hvfac hc_mon hc_val hΔ_ul hroot n
@@ -55,8 +54,7 @@ theorem tameIntegralityForDeg_le_two {d : ℕ} (hd1 : 1 ≤ d) (hd2 : d ≤ 2) :
   rw [hvfac, one_pow, one_pow, mul_one, inv_one] at h
   exact h
 
-/-- **General-Degree Tame Unit-Constant Inductive Step**:
-assuming `TameIntegralityForDeg d'` for all `1 ≤ d' < d`, any tame (`v(d!) = 1`) monic `v`-integral
+/-- Assuming `TameIntegralityForDeg d'` for all `1 ≤ d' < d`, any tame (`v(d!) = 1`) monic `v`-integral
 series `c` of degree `d ≥ 2` with `v(c (d - 1) 0) < 1` and `∃ j < d, v(c j 0) = 1` has every
 formal root `y` globally `v`-integral. -/
 theorem tameIntegralityForDeg_of_unit_const
@@ -91,7 +89,7 @@ theorem tameIntegralityForDeg_of_unit_const
       hwd₁ hc₁_mon hc₁_val ⟨hΔ₁_ne, hΔ₁_lt, hΔ₁_unit⟩ hroot₁
   exact pullback_series_le_one v w hwv hyL_le
 
-/-- **General-Degree Tame Zero-Constant Unit-Newton-Face Inductive Step**:
+/-- General-Degree Tame Zero-Constant Unit-Newton-Face Inductive Step:
 assuming `TameIntegralityForDeg d'` for all `1 ≤ d' < d`, any tame (`v(d!) = 1`) monic `v`-integral
 series `c` of degree `d ≥ 2` with `∀ j < d, c j 0 = 0` whose minimal Newton blowup `(a, b)` of
 `seriesTschirnhaus d c` has a `v`-unit constant term (`∃ j < d, v(c_blow j 0) = 1`) has every
@@ -156,7 +154,7 @@ theorem tameIntegralityForDeg_of_zero_const_unit_face
   rw [map_mul, map_inv₀, hvd, inv_one, one_mul]
   exact hc_val (d - 1) m
 
-/-- **Irreducible Tame Single-Cluster Core Predicate for Degree `d`**:
+/-- Irreducible Tame Single-Cluster Core Predicate for Degree `d`:
 restricts `TameIntegralityForDeg d` (assuming IH on `< d`) to the exact normalized core:
 `c (d - 1) = 0`, `∀ j < d, v(c j 0) < 1`, and `∃ j < d, ∃ k, v(c j k) = 1`. -/
 def TameSingleClusterCoreHyp (d : ℕ) : Prop :=
@@ -174,8 +172,7 @@ def TameSingleClusterCoreHyp (d : ℕ) : Prop :=
     (∀ M, (Polynomial.X : Polynomial K) ^ M ∣ (bivTrunc c M d).eval (seqTrunc y M)) →
     ∀ n : ℕ, v.valuation K (y n) ≤ 1
 
-/-- Tame integrality up to a finite cutoff. A proof for a low degree does
-not require a core theorem for any higher degree. -/
+/-- Tame integrality by induction up to a fixed degree. -/
 theorem tameIntegralityForDeg_up_to_of_core (D : ℕ)
     (hcore : ∀ d : ℕ, 3 ≤ d → d ≤ D → TameSingleClusterCoreHyp d) :
     ∀ d : ℕ, 1 ≤ d → d ≤ D → TameIntegralityForDeg d := by
@@ -191,16 +188,16 @@ theorem tameIntegralityForDeg_up_to_of_core (D : ℕ)
       intro K _ _ v ν c y hvfac hc_mon hc_val hΔ_ul hroot
       have hvd : v.valuation K (d : K) = 1 :=
         val_natCast_eq_one_of_dvd (v.valuation K) (Nat.dvd_factorial (by omega) le_rfl) hvfac
-      -- Step 1: Tschirnhaus depress `c` to `c_t` with `c_t (d - 1) = 0`.
+      -- Tschirnhaus depress `c` to `c_t` with `c_t (d - 1) = 0`.
       let c_t := seriesTschirnhaus d c
       let y_t : ℕ → K := fun n => y n + (d : K)⁻¹ * c (d - 1) n
       obtain ⟨hct_mon, hct_tr, hct_val, _, hct_Δne, hct_Δlt, hct_Δunit, hct_root⟩ :=
         seriesTschirnhaus_unitDisc (v.valuation K) (by omega) hvd hc_mon hc_val
           hΔ_ul.1 hΔ_ul.2.1 hΔ_ul.2.2 hroot
       have hyt_int : ∀ n : ℕ, v.valuation K (y_t n) ≤ 1 := by
-        -- Step 2: Check whether all non-leading coefficients lie in `𝔪_v`.
+        -- Check whether all non-leading coefficients lie in `𝔪_v`.
         by_cases hunit_any : ∃ j < d, ∃ k, v.valuation K (c_t j k) = 1
-        · -- Step 3: Either `∃ j < d, v(c_t j 0) = 1` (Hensel split) or core.
+        · -- A unit among the lower coefficients gives a Hensel splitting. Otherwise the roots form one cluster.
           by_cases hunit0 : ∃ j < d, v.valuation K (c_t j 0) = 1
           · exact tameIntegralityForDeg_of_unit_const (by omega) ih' v hvfac hct_mon hct_val
               (by rw [hct_tr 0, map_zero]; exact zero_lt_one) hunit0
@@ -254,18 +251,16 @@ theorem tameIntegralityForDeg_up_to_of_core (D : ℕ)
       rw [map_mul, map_inv₀, hvd, inv_one, one_mul]
       exact hc_val (d - 1) n
 
-/-- **Strong Induction Reduction of General-Degree Tame Integrality**:
-if `TameSingleClusterCoreHyp d` holds for every `d ≥ 3`, then `TameIntegralityForDeg d` holds
-unconditionally for **every** `d ≥ 1` (all tame places `v(d!) = 1`, all `ν : ℕ`). -/
+/-- Strong induction reduces tame integrality to `TameSingleClusterCoreHyp` in degrees at least
+three. -/
 theorem tameIntegralityForDeg_all_of_core
     (hcore : ∀ d : ℕ, 3 ≤ d → TameSingleClusterCoreHyp d) :
     ∀ d : ℕ, 1 ≤ d → TameIntegralityForDeg d := by
   intro d hd1
   exact tameIntegralityForDeg_up_to_of_core d (fun m hm _ => hcore m hm) d hd1 le_rfl
 
-/-- **Cubic case.**
-every tame (`v(6) = 1`) monic `v`-integral depressed cubic with `∃ j < 3, v(c j 0) = 1`
-(including the balanced-cancellation double-root branch) is unconditionally `v`-integral. -/
+/-- Integrality of formal roots of a tame depressed cubic with a unit among the lower
+coefficients at the origin. -/
 theorem tame_deg_three_unit_const_complete
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))

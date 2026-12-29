@@ -22,7 +22,7 @@ open MvPolynomial Polynomial Matrix
 private abbrev QbarK := AlgebraicNumbers
 private abbrev QbarFunK := RatFunc AlgebraicNumbers
 
-/-! ### 1. Exact Ternary Monomial Count -/
+/-! ## Counting ternary monomials -/
 
 private lemma sum_range_sub_eq (m : ℕ) :
     (Finset.range (m + 1)).sum (fun a => m + 1 - a) = (m + 1) * (m + 2) / 2 := by
@@ -89,7 +89,7 @@ theorem card_ternMonoms_sub_one_eq {d : ℕ} (hd : 1 ≤ d) :
   have h2 : d - 1 + 2 = d + 1 := by omega
   rw [h1, h2]
 
-/-! ### 2. Field-Extension Invariance of Matrix Kernel Dimension -/
+/-! ## Kernel dimensions under field extension -/
 
 /-- Lifting a `K`-linearly independent family in `Fin n → K` along `algebraMap K L` produces an
 `L`-linearly independent family in `Fin n → L`. -/
@@ -126,7 +126,7 @@ theorem finrank_ker_map_eq {K L : Type*} [Field K] [Field L] [Algebra K L]
       Module.finrank L (LinearMap.ker (Matrix.mulVecLin (M.map (algebraMap K L)))) := by
   let φ : K →+* L := algebraMap K L
   let M' : Matrix (Fin m) (Fin n) L := M.map φ
-  -- Step 1: `finrank K (ker M) ≤ finrank L (ker M')`.
+  -- `finrank K (ker M) ≤ finrank L (ker M')`.
   have hker_le : Module.finrank K (LinearMap.ker (Matrix.mulVecLin M)) ≤
       Module.finrank L (LinearMap.ker (Matrix.mulVecLin M')) := by
     let r := Module.finrank K (LinearMap.ker (Matrix.mulVecLin M))
@@ -154,7 +154,7 @@ theorem finrank_ker_map_eq {K L : Type*} [Field K] [Field L] [Algebra K L]
       exact hli_L
     have hcard := hli_ker.fintype_card_le_finrank
     simpa [r] using hcard
-  -- Step 2: `finrank K (range M) ≤ finrank L (range M')`.
+  -- `finrank K (range M) ≤ finrank L (range M')`.
   have hrange_le : Module.finrank K (LinearMap.range (Matrix.mulVecLin M)) ≤
       Module.finrank L (LinearMap.range (Matrix.mulVecLin M')) := by
     let s := Module.finrank K (LinearMap.range (Matrix.mulVecLin M))
@@ -182,7 +182,7 @@ theorem finrank_ker_map_eq {K L : Type*} [Field K] [Field L] [Algebra K L]
       exact hli_L
     have hcard := hli_rng.fintype_card_le_finrank
     simpa [s] using hcard
-  -- Step 3: Rank-nullity forces both inequalities to be equalities.
+  -- Rank-nullity forces both inequalities to be equalities.
   have hrn_K := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin M)
   have hrn_L := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin M')
   simp only [Module.finrank_fin_fun] at hrn_K hrn_L
@@ -202,7 +202,7 @@ theorem finrank_ker_intMap_qbar_eq_rat {M N : ℕ} (A : Matrix (Fin M) (Fin N) �
   rw [hmap]
   exact (finrank_ker_map_eq (K := ℚ) (L := QbarK) (A.map (Int.castRingHom ℚ))).symm
 
-/-! ### 3. `ℚ̄`-Coefficient Ternary Forms and Evaluation Injectivity (`k < d`) -/
+/-! ## Injectivity of evaluation in degree `k < d` -/
 
 /-- Build a homogeneous degree-`k` ternary polynomial over `ℚ̄` from a coefficient vector indexed
 by `Fin (ternMonoms k).card`. -/
@@ -369,8 +369,7 @@ private lemma totalDegree_mul_eq_add' {a b : MvPolynomial (Fin 2) QbarK}
   rw [hcomp_eq] at hcomp0
   exact hprod_ne hcomp0
 
-/-- **Homogeneous Evaluation Injectivity on `C` for `k < d`**:
-If `g` is absolutely irreducible of total degree `d` with `1 ≤ deg_X g`, `1 ≤ deg_Y g`,
+/-- If `g` is absolutely irreducible of total degree `d` with `1 ≤ deg_X g`, `1 ≤ deg_Y g`,
 `(A, B, C)` is a transcendental parametrization on `g = 0` with `C ≠ 0`, and
 `P ∈ ℚ̄[X, Y, Z]` is homogeneous of degree `k < d`, then `P(A, B, C) = 0 → P = 0`. -/
 theorem aeval_homog_eq_zero_of_lt_deg
@@ -451,7 +450,7 @@ theorem ternPolyOfVecQbar_aeval_injective_of_lt_deg
   have hv0 : v - w = 0 := ternPolyOfVecQbar_injective k (by simpa [ternPolyOfVecQbar] using hP0)
   exact sub_eq_zero.mp hv0
 
-/-! ### 4. Quotient-by-Divisor Kernel Dimension Lower Bound -/
+/-! ## The kernel after division by the divisor -/
 
 /-- The monic normalization `C D.leadingCoeff⁻¹ * D` of a nonzero polynomial `D ∈ ℚ̄[t]`. -/
 noncomputable def monicNorm (D : Polynomial QbarK) : Polynomial QbarK :=
@@ -515,8 +514,8 @@ theorem mem_ker_evalModDivisor_iff {k : ℕ} {A B C D : Polynomial QbarK} (hD : 
     change ((MvPolynomial.aeval ![A, B, C] (ternPolyOfVecQbar k v)) %ₘ monicNorm D).coeff i.1 = 0
     rw [hr0, Polynomial.coeff_zero]
 
-/-- **Quotient-by-Divisor Kernel Dimension Lower Bound**:
-`(ternMonoms k).card ≤ finrank ℚ̄ (ker (evalModDivisor k A B C D)) + D.natDegree`. -/
+/-- Reduction modulo `D` imposes at most `D.natDegree` independent linear conditions on the
+pullbacks of degree-`k` ternary forms. -/
 theorem finrank_ker_evalModDivisor_ge (k : ℕ) (A B C D : Polynomial QbarK) :
     (ternMonoms k).card ≤
       Module.finrank QbarK (LinearMap.ker (evalModDivisor k A B C D)) + D.natDegree := by
@@ -530,8 +529,7 @@ theorem finrank_ker_evalModDivisor_ge (k : ℕ) (A B C D : Polynomial QbarK) :
     Submodule.finrank_le (LinearMap.range (evalModDivisor k A B C D))
   omega
 
-/-- **Rational Kernel Dimension Lower Bound from Divisor Inclusion**:
-If an integer matrix `A_cond` vanishes on every degree-`k` ternary form over `ℚ̄` whose pullback
+/-- If an integer matrix `A_cond` vanishes on every degree-`k` ternary form over `ℚ̄` whose pullback
 `P(A, B, C)` is divisible by `D`, then
 `(ternMonoms k).card ≤ finrank ℚ (ker (A_cond.map (Int.castRingHom ℚ))) + D.natDegree`. -/
 theorem finrank_ker_intMatrix_ge_of_divisor_sub_ker
@@ -556,7 +554,7 @@ theorem finrank_ker_intMatrix_ge_of_divisor_sub_ker
   have hdiv := finrank_ker_evalModDivisor_ge k A B C D
   omega
 
-/-- **Adjoint Riemann-Roch Dimension Bound (`k = d - 1`, `d ≥ 3`)**:
+/-- Adjoint Riemann-Roch Dimension Bound (`k = d - 1`, `d ≥ 3`):
 If `2 * D.natDegree ≤ (d - 1) * (d - 2)` and the integer conductor matrix `A_cond` vanishes on
 all degree-`(d - 1)` ternary forms over `ℚ̄` whose pullback is divisible by `D`, then
 `2 * d - 1 ≤ finrank ℚ (ker (A_cond.map (Int.castRingHom ℚ)))`. -/

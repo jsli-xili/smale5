@@ -7,11 +7,7 @@ Authors: Jiashuo Li
 import Smale5.Geometry.AdjointConductorBridge
 import Smale5.Parametrization.ParamCompleteness
 
-/-! # Bit lengths in the adjoint construction
-
-The bounds for the successive adjoint and parametrization steps give a uniform
-polynomial bound in the dense input size for curves of degree at least three.
--/
+/-! # Bit lengths in the adjoint construction -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -23,7 +19,7 @@ open MvPolynomial Polynomial Matrix
 private abbrev QbarP2 := AlgebraicNumbers
 private abbrev QbarFunP2 := RatFunc AlgebraicNumbers
 
-/-! ### 1. Elementary `Nat.size` Bounds -/
+/-! ## Bounds on `Nat.size` -/
 
 private lemma nat_size_le_self' (n : ℕ) : n.size ≤ n := by
   induction n using Nat.binaryRec with
@@ -90,7 +86,7 @@ private lemma nat_size_denomFactorHeightBoundArb_le (N H : ℕ) :
     omega
   nlinarith
 
-/-! ### 2. Modular Stage-by-Stage Size Bounds -/
+/-! ## Intermediate size bounds in the adjoint construction -/
 
 private lemma size_HP_le {N_k H_A L S : ℕ} (hL3 : 3 ≤ L) (hS1 : 1 ≤ S)
     (hNk : N_k ≤ L ^ 2) (hHA : H_A.size ≤ S) :
@@ -273,19 +269,15 @@ private lemma size_Hprime_le {m H_ψ H_Q L S : ℕ} (hL3 : 3 ≤ L) (hS1 : 1 ≤
   have h1_L9 : 1 ≤ L ^ 9 * S := Nat.mul_pos (Nat.one_le_pow 9 L (by omega)) hS1
   omega
 
-/-! ### 3. Polynomial bit bounds for adjoint forms -/
+/-! ## Polynomial bit bounds for adjoint forms -/
 
 /-- Uniform multiplicative constant for the degree-`(e_A + 10)` polynomial bit-size bound of the
 adjoint parametrization. -/
 def adjointPolyConst (C_A : ℕ) : ℕ :=
   2000000 * max 1 C_A
 
-/-- **Polynomial bit bounds for adjoint forms**:
-For `3 ≤ d`, `1 ≤ m ≤ d`, `d ≤ L`, `HF.size ≤ L`, and `H_A.size ≤ C_A * L ^ e_A`
-(for any constants `C_A, e_A`), the full bit-size bound `canonicalParamBitSizeBoundArb N' H'`
-output by `effective_adjoint_matrix_to_canonicalParam` at `k = d - 1` satisfies
-`canonicalParamBitSizeBoundArb N' H' ≤ adjointPolyConst C_A * L ^ (e_A + 10)` for all
-`N' ≤ 2 * m`. -/
+/-- A polynomial bound on the bit lengths of the adjoint matrix entries gives a polynomial bound
+on every normalized parametrization in the stated degree range. -/
 theorem canonicalParamBitSizeBoundArb_adjoint_le
     {d m HF H_A N' L C_A e_A : ℕ}
     (hd3 : 3 ≤ d) (_hm : 1 ≤ m) (hmd : m ≤ d) (hdL : d ≤ L)
@@ -379,7 +371,7 @@ theorem canonicalParamBitSizeBoundArb_adjoint_le
     omega
   exact hfin _ hH'
 
-/-! ### 4. Bounds in the form required by `NonhyperbolicParamHyp` -/
+/-! ## Polynomial bounds for `NonhyperbolicParamHyp` -/
 
 private lemma totalDegree_le_encodeDense_length' (f : IntBivPoly) :
     f.totalDegree ≤ (encodeDense f).length := by
@@ -405,12 +397,8 @@ private lemma totalDegree_le_encodeDense_length' (f : IntBivPoly) :
   rw [hsum_eq] at h3
   omega
 
-/-- **`NonhyperbolicParamHyp`-Format Conductor + Basepoints Bridge (`d ≥ 3`)**:
-Upgrades `conductor_plus_basepoints_to_canonicalParam` with the uniform polynomial bit-size
-collapse: whenever `H_cond.size` and `H_base.size` are bounded by `C_A * (|encodeDense g| + 1) ^ e_A`,
-unconditionally produces `cp : CanonicalParam g` satisfying
-`cp.bitSize ≤ adjointPolyConst C_A * ((encodeDense g).length + 1) ^ (e_A + 10)` and full
-nonsingular integer-point surjectivity. -/
+/-- A polynomial bound on the conductor and base point matrices gives a polynomial bound on the
+bit size of the parametrization. -/
 theorem conductor_plus_basepoints_to_poly_canonicalParam
     {g : IntBivPoly} {d m M_cond M_base H_cond H_base C_A e_A : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)

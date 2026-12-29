@@ -41,7 +41,7 @@ private lemma coeff_mul_add_of_natDegree_le {P Q : Polynomial QbarP} {m n : ℕ}
   · intro hnot
     exact absurd (Finset.mem_antidiagonal.mpr (rfl : m + n = m + n)) hnot
 
-/-! ### 1. Coprimality, Non-constancy, and Sheared Degree Bound (`m ≤ d`) -/
+/-! ## Coprimality, nonconstancy and the degree bound `m ≤ d` -/
 
 /-- Over an algebraically closed field, two polynomials with `q ≠ 0` and no common root are
 coprime. -/
@@ -222,8 +222,7 @@ private lemma totalDegree_shearBiv_le (lam : QbarP) (G : MvPolynomial (Fin 2) Qb
   exact le_trans (by simpa [mul_assoc] using hmul1)
     (hsum_e ▸ MvPolynomial.le_totalDegree he)
 
-/-- **Tight Parametrization Degree Bound (`m ≤ d`)**:
-Every basepoint-free birational polynomial parametrization `(A, B, C)` of an absolutely irreducible
+/-- Every basepoint-free birational polynomial parametrization `(A, B, C)` of an absolutely irreducible
 curve `g` over `ℚ̄` satisfies `max (deg A) (max (deg B) (deg C)) ≤ g.totalDegree`. -/
 theorem max_natDegree_le_totalDegree_of_param
     {g : IntBivPoly} (hg : IsAbsIrreducible g)
@@ -327,7 +326,7 @@ theorem max_natDegree_le_totalDegree_of_param
           (IntermediateField.algebraMap_mem _ lam)
           (IntermediateField.subset_adjoin QbarP _ (Set.mem_insert_of_mem _ (Set.mem_singleton _))))
     · exact IntermediateField.subset_adjoin QbarP _ (Set.mem_insert_of_mem _ (Set.mem_singleton _))
-  -- 5. Shear `toAlgClosure g` to `G := shearBiv lam (toAlgClosure g)` and bound `finrank QbarP(u) QbarFunP ≤ g.totalDegree`.
+  -- Shear `toAlgClosure g` to `G := shearBiv lam (toAlgClosure g)` and bound `finrank QbarP(u) QbarFunP ≤ g.totalDegree`.
   let G : MvPolynomial (Fin 2) QbarP := shearBiv lam (toAlgClosure g)
   have hG_ne : G ≠ 0 := by
     intro h0
@@ -489,7 +488,7 @@ theorem max_natDegree_le_totalDegree_of_param
   rw [hmax_eq] at hm_le_finrank
   exact le_trans hm_le_finrank hfinrank_le
 
-/-! ### 2. Homogenization Partial Derivatives, Euler's Identity, and Chain Rule -/
+/-! ## Homogenization, Euler's identity and the chain rule -/
 
 /-- `pderiv 0 (homogBiv g d)` equals `homogBiv (pderiv 0 g) (d - 1)` whenever `1 ≤ d` and
 `g.totalDegree ≤ d`. -/
@@ -793,7 +792,7 @@ lemma eval_homogBiv_map_eq {K : Type*} [Field K] [CharZero K]
   rw [hpow]
   field_simp [hc0, hc1]
 
-/-- **Euler's Homogeneous Function Identity** for ternary polynomials over `ℚ̄`. -/
+/-- Euler's Homogeneous Function Identity for ternary polynomials over `ℚ̄`. -/
 lemma euler_identity_tern {F : MvPolynomial (Fin 3) QbarP} {d : ℕ}
     (hF : F.IsHomogeneous d) :
     MvPolynomial.X 0 * MvPolynomial.pderiv 0 F +
@@ -830,7 +829,7 @@ lemma euler_identity_tern {F : MvPolynomial (Fin 3) QbarP} {d : ℕ}
           = ((e 0 + e 1 + e 2 : ℕ) : QbarP) * F.coeff e := by push_cast; ring
       _ = (d : QbarP) * F.coeff e := by rw [hsum_deg]
 
-/-- **Chain Rule** for substituting univariate polynomials `A, B, C ∈ ℚ̄[t]` into a ternary
+/-- Chain Rule for substituting univariate polynomials `A, B, C ∈ ℚ̄[t]` into a ternary
 polynomial `F ∈ ℚ̄[X₀, X₁, X₂]`. -/
 lemma derivative_aeval_tern (F : MvPolynomial (Fin 3) QbarP) (A B C : Polynomial QbarP) :
     Polynomial.derivative (MvPolynomial.aeval ![A, B, C] F) =
@@ -910,7 +909,7 @@ lemma natDegree_aeval_homog_le' {H : MvPolynomial (Fin 3) QbarP} {r m : ℕ}
     (le_trans Polynomial.natDegree_pow_le (Nat.mul_le_mul_left _ hB))) le_rfl) ?_
   rw [← hdeg_e]; nlinarith
 
-/-! ### 3. Wronskian Degree Bound and Nonzeroness -/
+/-! ## Nonvanishing and degree of the Wronskian -/
 
 /-- The Wronskian `P * Q' - Q * P'` of two polynomials of degree `≤ m` (`1 ≤ m`) has degree
 `≤ 2 * m - 2`, because the `t ^ (2 * m - 1)` coefficients cancel identically. -/
@@ -1007,18 +1006,10 @@ lemma wronskian_ne_zero_of_transcendental
   rw [hdiv] at htr
   exact htr (isAlgebraic_algebraMap _)
 
-/-! ### 4. Wronskian Conductor Divisor Theorem -/
+/-! ## The conductor divisor from the Wronskian -/
 
-/-- **Wronskian Conductor Divisor Theorem**:
-Given an absolutely irreducible curve `g ∈ ℤ[X, Y]` of total degree `d` (`1 ≤ d`), a polynomial
-parametrization `(A, B, C)` of degree `≤ m` (`1 ≤ m`) with `F(A, B, C) = 0` (where
-`F = (homogBiv g d).map (Int.castRingHom ℚ̄)`), `A / C` transcendental over `ℚ̄`, and a nonsingular
-image at `t = ∞` (`(∂_X F)(A_m, B_m, C_m) ≠ 0`), there exists a nonzero conductor polynomial
-`D_adj ∈ ℚ̄[t]` such that:
-1. `D_adj ∣ (∂_i F)(A, B, C)` for all `i : Fin 3`,
-2. `(d - 1) * m ≤ D_adj.natDegree + (2 * m - 2)`, and
-3. `D_adj.eval t₀ ≠ 0` for every finite `t₀ ∈ ℚ̄` with `C.eval t₀ ≠ 0` mapping to a nonsingular
-   integer zero `(x₀, y₀)` of `g`. -/
+/-- The Wronskian construction gives a conductor divisor that avoids the finite lifts of
+nonsingular integer points. -/
 theorem exists_conductor_divisor_of_param
     {g : IntBivPoly} {d m : ℕ}
     (hd : g.totalDegree = d) (hd_pos : 1 ≤ d) (hm : 1 ≤ m)
@@ -1047,7 +1038,7 @@ theorem exists_conductor_divisor_of_param
   classical
   intro F
   have hF_hom : F.IsHomogeneous d := (isHomogeneous_homogBiv hd.le).map (Int.castRingHom QbarP)
-  -- 1. Prove `aeval ![A, B, C] F = 0` in `Polynomial QbarP`.
+  -- Prove `aeval ![A, B, C] F = 0` in `Polynomial QbarP`.
   have hF_zero : MvPolynomial.aeval ![A, B, C] F = 0 := by
     apply RatFunc.algebraMap_injective QbarP
     rw [map_zero]
@@ -1092,7 +1083,7 @@ theorem exists_conductor_divisor_of_param
       ext n
       simp
     rw [hg_rf, mul_zero]
-  -- 2. Define `F₀, F₁, F₂` and the Wronskians `W₀, W₁, W₂`.
+  -- Define `F₀, F₁, F₂` and the Wronskians `W₀, W₁, W₂`.
   let F₀ : Polynomial QbarP := MvPolynomial.aeval ![A, B, C] (MvPolynomial.pderiv 0 F)
   let F₁ : Polynomial QbarP := MvPolynomial.aeval ![A, B, C] (MvPolynomial.pderiv 1 F)
   let F₂ : Polynomial QbarP := MvPolynomial.aeval ![A, B, C] (MvPolynomial.pderiv 2 F)
@@ -1164,7 +1155,7 @@ theorem exists_conductor_divisor_of_param
     intro h0
     rw [h0, mul_zero] at hW01
     exact mul_ne_zero hF0_ne hW1_ne hW01
-  -- 5. Define `D_adj = gcd(F₀, gcd(F₁, F₂))` and prove `f₀ ∣ W₀`.
+  -- Define `D_adj = gcd(F₀, gcd(F₁, F₂))` and prove `f₀ ∣ W₀`.
   let G12 : Polynomial QbarP := EuclideanDomain.gcd F₁ F₂
   let D_adj : Polynomial QbarP := EuclideanDomain.gcd F₀ G12
   have hD_dvd0 : D_adj ∣ F₀ := EuclideanDomain.gcd_dvd_left F₀ G12
@@ -1223,7 +1214,7 @@ theorem exists_conductor_divisor_of_param
     have hmul_deg : F₀.natDegree = D_adj.natDegree + f₀.natDegree := by
       rw [hf₀, Polynomial.natDegree_mul hD_ne hf₀_ne]
     omega
-  -- 6. Nonvanishing of `D_adj` at every finite nonsingular point `t₀`.
+  -- Nonvanishing of `D_adj` at every finite nonsingular point `t₀`.
   refine ⟨D_adj, hD_ne, ?_, hD_deg, ?_⟩
   · intro i
     fin_cases i
@@ -1289,7 +1280,7 @@ theorem exists_conductor_divisor_of_param
       rw [hF1_t₀] at h1
       exact mul_ne_zero hpow_ne (Int.cast_ne_zero.mpr hdY) h1.symm
 
-/-! ### 5. Exact-Degree Parametrization with Both Finite Nonsingular Lift and Smooth Point at `∞` -/
+/-! ## Parametrization of exact degree with a finite lift and smooth image at infinity -/
 
 /-- For an absolutely irreducible `g ∈ ℤ[X, Y]` with `1 ≤ g.degreeOf 0`, the partial derivative
 `pderiv 0 (toAlgClosure g)` does not vanish on `(A / C, B / C)`. -/
@@ -1743,14 +1734,8 @@ private lemma pderiv_zero_aeval_ne_zero
   · have := Polynomial.natDegree_le_of_dvd h1 hAp_ne; omega
   · have := Polynomial.natDegree_le_of_dvd h2 hBp_ne; omega
 
-/-- **Exact-Degree Parametrization with Finite Nonsingular Lift and Smooth Point at `∞`**:
-Combines `nonhyperbolic_exists_poly_param_with_point`, `max_natDegree_le_totalDegree_of_param`,
-and a Möbius shift avoiding the zeros of `F_X(A₀, B₀, C₀)` to produce a degree `m` (`1 ≤ m ≤ d`)
-basepoint-free birational parametrization `(A, B, C)` with:
-- finite nonsingular lift `t₀ ∈ ℚ̄` of `(x₀, y₀)`,
-- smooth image at `t = ∞` (`(∂_X F)(A_m, B_m, C_m) ≠ 0`), and
-- the nonzero Wronskian conductor divisor `D_adj ∈ ℚ̄[t]` with `(d - 1) * m ≤ deg D_adj + (2 * m - 2)`
-  and `D_adj.eval t₀ ≠ 0`. -/
+/-- Choose a parametrization with a smooth image at infinity and a finite lift `t₀` of the given
+point. The conductor divisor avoids `t₀`. -/
 theorem nonhyperbolic_exists_exact_deg_param_and_conductor
     {g : IntBivPoly} (hg : IsAbsIrreducible g)
     (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)

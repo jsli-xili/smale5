@@ -17,7 +17,7 @@ open Polynomial IsDedekindDomain NumberField
 
 section ValMaxIdealAndDiscCongr
 
-/-- Local helper: ring homomorphisms commute with the Sylvester resultant. -/
+/-- Ring homomorphisms commute with the Sylvester resultant. -/
 private lemma map_resultant_hom_ndb {R S : Type*} [CommRing R] [CommRing S]
     (φ : R →+* S) (f g : Polynomial R) (m n : ℕ) :
     φ (f.resultant g m n) = (f.map φ).resultant (g.map φ) m n := by
@@ -29,7 +29,7 @@ private lemma map_resultant_hom_ndb {R S : Type*} [CommRing R] [CommRing S]
     simp only [Fin.addCases_left, Fin.addCases_right] <;>
     split_ifs <;> simp [Polynomial.coeff_map]
 
-/-- Local helper: mapping a bivariate truncation along a ring homomorphism `φ : R →+* S`. -/
+/-- Mapping a bivariate truncation along a ring homomorphism `φ : R →+* S`. -/
 private lemma bivTrunc_map_ndb {R S : Type*} [CommRing R] [CommRing S]
     (φ : R →+* S) (c : ℕ → ℕ → R) (M d : ℕ) :
     (bivTrunc c M d).map (Polynomial.mapRingHom φ) =
@@ -39,7 +39,7 @@ private lemma bivTrunc_map_ndb {R S : Type*} [CommRing R] [CommRing S]
     bivTrunc_coeff_coeff, bivTrunc_coeff_coeff]
   split_ifs <;> simp
 
-/-- Local helper: `seriesDiscCoeff` commutes with any ring homomorphism `φ : R →+* S`. -/
+/-- `seriesDiscCoeff` commutes with any ring homomorphism `φ : R →+* S`. -/
 private lemma map_seriesDiscCoeff_ndb {R S : Type*} [CommRing R] [CommRing S]
     (φ : R →+* S) (c : ℕ → ℕ → R) (d k : ℕ) :
     φ (seriesDiscCoeff c d k) = seriesDiscCoeff (fun j l => φ (c j l)) d k := by
@@ -67,7 +67,7 @@ lemma mem_valMaxIdeal_iff {K : Type*} [Field K] {Γ₀ : Type*}
     [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation K Γ₀) (x : v.integer) :
     x ∈ valMaxIdeal v ↔ v (x : K) < 1 := Iff.rfl
 
-/-- **Mod-`𝔪_v` Congruence Invariance of `seriesDiscCoeff`**: if two `v`-integral bivariate
+/-- If two `v`-integral bivariate
 series `c₁, c₂` agree modulo `𝔪_v` for all `j ≤ d` and `l ≤ k`, then their `k`-th
 discriminant coefficients agree modulo `𝔪_v`. -/
 theorem val_seriesDiscCoeff_sub_lt_one {K : Type*} [Field K] {Γ₀ : Type*}
@@ -122,8 +122,7 @@ end ValMaxIdealAndDiscCongr
 
 section UnconditionalDiscTransformIdentities
 
-/-- Unconditional discriminant identity for `T`-ramification `seriesRamifyT e c` (`e ≥ 1`),
-requiring no formal root or non-vanishing hypothesis. -/
+/-- The discriminant identity under ramification of order `e ≥ 1`. -/
 theorem seriesDiscCoeff_seriesRamifyT_eq {K : Type*} [Field K]
     {e d : ℕ} (he : 1 ≤ e) (c : ℕ → ℕ → K) (k : ℕ) :
     seriesDiscCoeff (seriesRamifyT e c) d k =
@@ -181,7 +180,7 @@ theorem seriesDiscCoeff_seriesRamifyT_eq {K : Type*} [Field K]
       ← seriesDiscCoeff_eq_trunc c hr_lt]
   · rw [ite_eq_right hdvd, ite_eq_right hdvd]
 
-/-- Local helper: Sylvester diagonal conjugation for `seriesBlowupY` without `hroot` or `hΔ_ne`. -/
+/-- Sylvester diagonal conjugation for `seriesBlowupY` without `hroot` or `hΔ_ne`. -/
 private lemma blowup_disc_shift_dvd_ndb {K : Type*} [Field K]
     {a d : ℕ} {c : ℕ → ℕ → K}
     (hvan : ∀ j < d, ∀ k < (d - j) * a, c j k = 0) (N : ℕ) :
@@ -321,8 +320,8 @@ private lemma blowup_disc_shift_dvd_ndb {K : Type*} [Field K]
     exact mul_left_cancel₀ (pow_ne_zero _ Polynomial.X_ne_zero) hcancel
   rwa [hH_res] at hcongr
 
-/-- Unconditional discriminant vanishing below `d * (d - 1) * a` whenever
-`∀ j < d, ∀ k < (d - j) * a, c j k = 0`. -/
+/-- Vanishing of the lower coefficient terms below slope `a` forces the discriminant to vanish
+below order `d * (d - 1) * a`. -/
 theorem seriesDiscCoeff_eq_zero_of_blowup_vanish {K : Type*} [Field K]
     {a d : ℕ} {c : ℕ → ℕ → K}
     (hvan : ∀ j < d, ∀ k < (d - j) * a, c j k = 0)
@@ -335,7 +334,7 @@ theorem seriesDiscCoeff_eq_zero_of_blowup_vanish {K : Type*} [Field K]
     seriesDiscCoeff_eq_trunc c hM_lt] at h0
   exact h0
 
-/-- Unconditional discriminant shift identity for `seriesBlowupY a d c`. -/
+/-- The discriminant shift under `seriesBlowupY`. -/
 theorem seriesDiscCoeff_seriesBlowupY_eq {K : Type*} [Field K]
     {a d : ℕ} {c : ℕ → ℕ → K}
     (hvan : ∀ j < d, ∀ k < (d - j) * a, c j k = 0) (k : ℕ) :
@@ -352,16 +351,8 @@ end UnconditionalDiscTransformIdentities
 
 section GeneralNewtonSlopeDiscBound
 
-/-- **General-Degree Mod-`𝔪_v` Newton-Slope Discriminant Lower Bound**:
-for any `v`-integral series `c` of degree `d` and positive integers `a, m ≥ 1`, if every
-unit coefficient `c j k` (`j < d`, `v (c j k) = 1`) lies on or above the Newton line of
-slope `a / m` (`a * (d - j) ≤ m * k`), then every discriminant coefficient `Δ_k` with
-`m * k < d * (d - 1) * a` lies in `𝔪_v` (`v (Δ_k) < 1`).
-
-The proof zeros out all coefficients strictly below the slope line (leaving `c` unchanged
-modulo `𝔪_v`), ramifies `T = U^m` to turn the rational slope `a / m` into the integer
-blowup parameter `a`, applies `seriesDiscCoeff_eq_zero_of_blowup_vanish`, and transfers
-the vanishing back modulo `𝔪_v` via `val_seriesDiscCoeff_lt_one_of_congr`. -/
+/-- The Newton slope of the reduced polynomial gives a lower bound on the order of its
+discriminant. -/
 theorem series_mod_m_disc_lt_one_of_lt_newton_slope {K : Type*} [Field K] {Γ₀ : Type*}
     [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation K Γ₀)
     {d a m : ℕ} {c : ℕ → ℕ → K}
@@ -418,7 +409,7 @@ theorem series_unit_disc_nu_ge_newton_slope {K : Type*} [Field K] {Γ₀ : Type*
   have h := series_mod_m_disc_lt_one_of_lt_newton_slope v hm hc_val hslope hlt
   exact ne_of_lt h hΔ_u
 
-/-- **Single-Cluster Discriminant Lower Bound**: for any `v`-integral series of degree
+/-- For any `v`-integral series of degree
 `d ≥ 2` whose reduction modulo `𝔪_v` at `T = 0` has a single cluster at `0`
 (`∀ j < d, v (c j 0) < 1`), every discriminant coefficient `Δ_k` with `k < d - 1`
 satisfies `v (Δ_k) < 1`. -/
@@ -457,7 +448,7 @@ end GeneralNewtonSlopeDiscBound
 
 section PureRadicalAndCubicIntegrality
 
-/-- Local helper: `(seqTrunc y M) ^ m` has `k`-th coefficient `cauchyPow y m k` for `k < M`. -/
+/-- `(seqTrunc y M) ^ m` has `k`-th coefficient `cauchyPow y m k` for `k < M`. -/
 private lemma coeff_seqTrunc_pow_ndb {K : Type*} [Field K] (y : ℕ → K) (M m : ℕ) :
     ∀ k < M, ((seqTrunc y M) ^ m).coeff k = cauchyPow y m k := by
   induction m with
@@ -473,7 +464,7 @@ private lemma coeff_seqTrunc_pow_ndb {K : Type*} [Field K] (y : ℕ → K) (M m 
     have hi_le : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
     rw [ih i (by omega), seqTrunc_coeff, ite_eq_left (by omega)]
 
-/-- Local helper: `cauchyPow y m` vanishes below `m * r` if `y` vanishes below `r`. -/
+/-- `cauchyPow y m` vanishes below `m * r` if `y` vanishes below `r`. -/
 private lemma cauchyPow_eq_zero_of_lt_ndb {K : Type*} [Field K] {y : ℕ → K} {r m k : ℕ}
     (hy : ∀ i < r, y i = 0) (hk : k < m * r) : cauchyPow y m k = 0 := by
   induction m generalizing k with
@@ -487,7 +478,7 @@ private lemma cauchyPow_eq_zero_of_lt_ndb {K : Type*} [Field K] {y : ℕ → K} 
     · have hmul : (m + 1) * r = m * r + r := by ring
       rw [ih (by omega), zero_mul]
 
-/-- Local helper: leading coefficient of `cauchyPow y m` at `m * r`. -/
+/-- Leading coefficient of `cauchyPow y m` at `m * r`. -/
 private lemma cauchyPow_leading_ndb {K : Type*} [Field K] {y : ℕ → K} {r : ℕ}
     (hy : ∀ i < r, y i = 0) (m : ℕ) :
     cauchyPow y m (m * r) = y r ^ m := by
@@ -498,7 +489,7 @@ private lemma cauchyPow_leading_ndb {K : Type*} [Field K] {y : ℕ → K} {r : �
     rw [hmul, cauchyPow, cauchyMul_leading (fun k hk => cauchyPow_eq_zero_of_lt_ndb hy hk) hy,
       ih, pow_succ]
 
-/-- Local helper: `cauchyPow y m` is bounded by `B ^ m` up to index `n` when `v (y i) ≤ B` for
+/-- `cauchyPow y m` is bounded by `B ^ m` up to index `n` when `v (y i) ≤ B` for
 all `i ≤ n`. -/
 private lemma val_cauchyPow_le_of_le_ndb {K : Type*} [Field K] {Γ₀ : Type*}
     [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation K Γ₀)
@@ -518,7 +509,7 @@ private lemma val_cauchyPow_le_of_le_ndb {K : Type*} [Field K] {Γ₀ : Type*}
     rw [map_mul]
     exact mul_le_mul' (ih i (by omega)) (hy (k - i) (by omega))
 
-/-- Local helper: linearization of `cauchyPow y m (n + 1)` around `m * y 0 ^ (m - 1) * y (n + 1)`.
+/-- Linearization of `cauchyPow y m (n + 1)` around `m * y 0 ^ (m - 1) * y (n + 1)`.
 If `v (y i) ≤ v (y 0)` for all `i ≤ n`, then the remainder has valuation `≤ v (y 0) ^ m`. -/
 private lemma val_cauchyPow_linear_rem_le_ndb {K : Type*} [Field K] {Γ₀ : Type*}
     [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation K Γ₀)
@@ -591,7 +582,7 @@ private lemma val_cauchyPow_linear_rem_le_ndb {K : Type*} [Field K] {Γ₀ : Typ
         rw [map_mul]
         exact mul_le_mul' (val_cauchyPow_le_of_le_ndb v hy m i hi_le) (hy (n + 1 - i) hni_le)
 
-/-- **General-Degree Tame Pure-Radical Integrality**: if `y` is a formal power-series root
+/-- If `y` is a formal power-series root
 of `Y^d + q(T) = 0` (`d ≥ 1`, `v(d) = 1`) where `q` is unit-leading at `s` with
 `v (q s) ≤ 1`, then `d ∣ s`, `y` vanishes below `s / d`, and every coefficient of `y`
 satisfies `v (y n) ≤ v (y (s / d)) ≤ 1`. -/
@@ -731,10 +722,7 @@ theorem tame_pure_radical_integrality {K : Type*} [Field K] {Γ₀ : Type*}
     rw [heq_n]
     exact le_trans (hy₁_le (n - m)) (by simpa [y₁] using hym_le_one)
 
-/-- **Tame Depressed Cubic Integrality (`q = 0`)**:
-for any monic `v`-integral unit-discriminant cubic with `v(2) = 1` and `∀ k, c 0 k = 0`,
-every formal root `y` is unconditionally `v`-integral (`∀ n, v (y n) ≤ 1`), with no
-assumption on `v (Δ_ν)`. -/
+/-- Integrality of the formal roots of a tame depressed cubic when the constant term vanishes. -/
 theorem tame_depressed_cubic_integrality_of_q_zero
     {K : Type*} [Field K] [CharZero K]
     (v : Valuation K (WithZero (Multiplicative ℤ)))
@@ -762,10 +750,8 @@ theorem tame_depressed_cubic_integrality_of_q_zero
   rw [hv2, one_pow, mul_one, inv_one] at hn
   exact hn
 
-/-- **Tame Depressed Cubic Integrality (`p = 0`)**:
-for any monic `v`-integral depressed unit-discriminant cubic with `v(3) = 1` and
-`∀ k, c 1 k = 0`, every formal root `y` is unconditionally `v`-integral
-(`∀ n, v (y n) ≤ 1`), with no assumption on `v (Δ_ν)`. -/
+/-- Integrality of the formal roots of a tame depressed cubic when the linear coefficient
+vanishes. -/
 theorem tame_depressed_cubic_integrality_of_p_zero
     {K : Type*} [Field K]
     (v : Valuation K (WithZero (Multiplicative ℤ)))
@@ -825,16 +811,7 @@ theorem tame_depressed_cubic_integrality_of_p_zero
     exact eq_neg_of_add_eq_zero_left h0
   exact (tame_pure_radical_integrality v (d := 3) (by omega) hv3 hq_ul (hc_val 0 (ν / 2)) heq_y3).2.2
 
-/-- **Tame Depressed Cubic Integrality (Clean-Leading Regimes)**:
-for any tame (`v(6) = 1`) depressed monic `v`-integral unit-discriminant cubic over a
-number field `K`, every formal root `y` is unconditionally `v`-integral whenever the
-equation falls into any of the five clean regimes:
-1. `p = 0` (`∀ k, c 1 k = 0`),
-2. `q = 0` (`∀ k, c 0 k = 0`),
-3. `p`-dominant (`c 1 r ≠ 0`, `∀ k < r, c 1 k = 0`, `∀ k, 2 * k ≤ 3 * r → c 0 k = 0`, `v(Δ_ν) = 1`),
-4. `q`-dominant (`c 0 s ≠ 0`, `∀ k < s, c 0 k = 0`, `∀ k, 3 * k ≤ 2 * s → c 1 k = 0`, `v(Δ_ν) = 1`),
-5. balanced with unit leading (`∀ k < 2 * m, c 1 k = 0`, `∀ k < 3 * m, c 0 k = 0`,
-   `v (c 1 (2 * m)) = 1 ∨ v (c 0 (3 * m)) = 1`). -/
+/-- Integrality in the clean leading-term cases for tame depressed cubics. -/
 theorem tame_depressed_cubic_integrality_of_clean_leading
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -886,9 +863,8 @@ end PureRadicalAndCubicIntegrality
 
 section DiskBoundedTransfer
 
-/-- Open-disk boundedness transfers cleanly across `T = U^e` ramification:
-`y(T)` is disk-bounded at radius `r ^ e` iff `y(U^e)` is disk-bounded at radius `r`
-(for `e ≥ 1`). -/
+/-- For `e ≥ 1`, `y(T)` is disk-bounded at radius `r ^ e` if and only if `y(U^e)` is disk-bounded
+at radius `r`. -/
 theorem isDiskBounded_ramifyT_iff {K : Type*} [Field K]
     (v : Valuation K (WithZero (Multiplicative ℤ)))
     {e : ℕ} (he : 1 ≤ e) {y : ℕ → K} {r : WithZero (Multiplicative ℚ)} :

@@ -5,13 +5,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Series.FormalRootTruncation
 import Smale5.Series.Tame.Three
 
-/-!
-# Tame integrality in every degree
+/-! # Tame integrality in every degree
 
-A proper collision produces a split simple fiber in a finite extension.
-Only here is the lower-degree hypothesis used. Its integral roots forbid
-the collision. In particular there is no assumption excluding arbitrary
-strict corners, or any separate regularity hypothesis on repeated roots.
+A proper collision produces a split simple fiber over a finite extension. The induction
+hypothesis in smaller degrees gives integral roots there, excluding the collision.
 -/
 set_option autoImplicit false
 namespace Smale5
@@ -49,8 +46,7 @@ theorem finiteSplitExclusion_all (d : ℕ) (hd : 2 ≤ d) : FiniteSplitExclusion
   finite_exclusion_of_integral_at_unit hd
     (integralAtUnit_of_smaller_degrees hd (fun i hi _ => tameIntegralityForDeg_all i hi))
 
-/-- All input hypotheses of the tame integrality theorem, expanded at the
-point of use. No additional cluster or regularity assumption is required. -/
+/-- Tame integrality with the hypotheses on the polynomial and the formal root written out. -/
 theorem tame_formal_root_integral
     {K : Type} [Field K] [NumberField K] (v : HeightOneSpectrum (𝓞 K))
     {d ν : ℕ} (hd : 1 ≤ d) (c : ℕ → ℕ → K) (y : ℕ → K)

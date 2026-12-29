@@ -29,7 +29,7 @@ open scoped Classical
 private abbrev Qbar := AlgebraicNumbers
 private abbrev QbarFun := RatFunc AlgebraicNumbers
 
-/-! ### 1. Dehomogenization of Homogeneous Binary Forms -/
+/-! ## Dehomogenizing binary forms -/
 
 /-- Dehomogenization `C(X, 1) ∈ ℤ[X]` of a bivariate integer polynomial `C ∈ ℤ[u, v]`. -/
 def dehomog (C : IntBivPoly) : ℤ[X] :=
@@ -294,13 +294,12 @@ lemma evalQbar_smul_of_isHomogeneous {P : IntBivPoly} {N : ℕ} (hP : P.IsHomoge
       = (c ^ i * c ^ (N - i)) * ((((dehomog P).coeff i : ℤ) : Qbar) * u ^ i * v ^ (N - i)) := by ring
     _ = c ^ N * ((((dehomog P).coeff i : ℤ) : Qbar) * u ^ i * v ^ (N - i)) := by rw [hpow]
 
-/-! ### 2. Pole-to-Projective-Root Injection in `RatFunc ℚ̄` -/
+/-! ## From poles to projective roots -/
 
 private def toRatQbar (p : ℤ[X]) : QbarFun :=
   algebraMap (Polynomial Qbar) QbarFun (p.map (Int.castRingHom Qbar))
 
-/-- **Pole-to-Projective-Root Injection**:
-If homogeneous degree-`N` binary forms `(A, B, C)` (`C ≠ 0`) have no common projective root
+/-- If homogeneous degree-`N` binary forms `(A, B, C)` (`C ≠ 0`) have no common projective root
 over `ℚ̄`, then every projective root of `C` induces a distinct pole of
 `x = A(t, 1) / C(t, 1)` or `y = B(t, 1) / C(t, 1)` in `RatFunc ℚ̄`.
 Consequently, `(projRoots C).encard ≤ { v | 1 < v.1 x ∨ 1 < v.1 y }.encard`. -/
@@ -459,7 +458,7 @@ lemma exists_subset_pair_of_encard_le_two {α : Type*} [Nonempty α] {S : Set α
       have : (3 : ENat) ≤ 2 := le_trans hle hcard
       norm_num at this
 
-/-! ### 3. Univariate Integer Polynomial Factorization for `≤ 2` Roots in `ℚ̄` -/
+/-! ## Integer polynomials with at most two geometric roots -/
 
 private lemma int_map_Qbar_eq (p : ℤ[X]) :
     p.map (Int.castRingHom Qbar) = (p.map (Int.castRingHom ℚ)).map (algebraMap ℚ Qbar) := by
@@ -789,13 +788,9 @@ private lemma int_poly_eq_const_mul_linear_pow_of_one_root {p : ℤ[X]} (hp0 : p
     exact ⟨Polynomial.C c₀ * L ^ (d - 1), by ring⟩
   exact ⟨c₀, α, β, hc₀_ne, hα_ne, hp_eq, hc₀_le, hL_dvd⟩
 
-/-- **Univariate 3-Branch Factorization for `≤ 2` Roots in `ℚ̄`**:
-If `p : ℤ[X]` has `p ≠ 0`, `p.natDegree = 2 * m` (`1 ≤ m`), and all roots of `p` in `ℚ̄` lie in
-`{t₁, t₂}`, then `p` factors over `ℤ` into one of:
-1. Single linear power `C c₀ * (C α * X + C β) ^ (2 * m)`,
-2. Split linear product `C c₀ * (C α₁ * X + C β₁) ^ a * (C α₂ * X + C β₂) ^ b` (`a + b = 2 * m`),
-3. Irreducible quadratic power `C c₀ * (C α * X ^ 2 + C β * X + C γ) ^ m` with `¬ IsSquare (β² - 4 α γ)`,
-with `c₀.natAbs ≤ maxCoeff1 p` and every linear/quadratic factor dividing `p` in `ℤ[X]`. -/
+/-- A nonzero integer polynomial of positive even degree with at most two geometric roots is a
+scalar times a power of a linear factor, a product of two linear powers, or a power of an
+irreducible quadratic. -/
 theorem int_poly_two_roots_classification {p : ℤ[X]} {m : ℕ} (hm : 1 ≤ m)
     (hp0 : p ≠ 0) (hdeg : p.natDegree = 2 * m)
     {t₁ t₂ : Qbar}
@@ -834,7 +829,7 @@ theorem int_poly_two_roots_classification {p : ℤ[X]} {m : ℕ} (hm : 1 ≤ m)
       int_poly_eq_const_mul_linear_pow_of_one_root hp0 (by omega) hall2
     rw [hdeg] at heq
     exact ⟨c₀, α, β, hc₀, hα, heq, hle, hdvd⟩
-  -- Both `t₁` and `t₂` are actual roots of `pQbar`, and `t₁ ≠ t₂`.
+  -- The roots `t₁` and `t₂` of `pQbar` are distinct.
   push Not at hall1 hall2
   obtain ⟨z₁, hz₁_root, hz₁_ne⟩ := hall2
   obtain ⟨z₂, hz₂_root, hz₂_ne⟩ := hall1
@@ -1380,7 +1375,7 @@ theorem int_poly_two_roots_classification {p : ℤ[X]} {m : ℕ} (hm : 1 ≤ m)
       exact ⟨Polynomial.C c₀ * Q ^ (m - 1), by ring⟩
     exact ⟨c₀, α, β, γ, hc₀_ne, hα_ne, hnot_sq, hp_eq, hc₀_le, hQ_dvd⟩
 
-/-! ### 4. Homogeneous Binary Form 3-Branch Factorization with Factor Height Bounds -/
+/-! ## Factorization and coefficient bounds for binary forms -/
 
 /-- Explicit factor-coefficient height bound for any linear or quadratic divisor of a degree-`2m`
 polynomial with coefficients bounded by `H_C`. -/
@@ -1407,7 +1402,7 @@ private lemma factor_coeff_le_denomFactorHeightBound {f p : ℤ[X]} {m H_C : ℕ
         ≤ (4 * m + 2) ^ (2 * p.natDegree) := Nat.pow_le_pow_left (by omega) _
       _ ≤ (4 * m + 2) ^ (4 * m) := Nat.pow_le_pow_right (by omega) (by omega)
 
-/-- Helper: reconstruct `evalInt C u v` from a univariate identity `dehomog C = f` (when `C` is
+/-- Reconstruct `evalInt C u v` from a univariate identity `dehomog C = f` (when `C` is
 homogeneous of degree `N` and `evalInt C u v` agrees with the homogenized evaluation of `f`). -/
 private lemma evalInt_eq_of_dehomog_linear_pow {C : IntBivPoly} {N : ℕ} {c₀ α β : ℤ}
     (hC : C.IsHomogeneous N)
@@ -1627,8 +1622,7 @@ private lemma evalInt_eq_of_dehomog_quad_pow {C : IntBivPoly} {m : ℕ} {c₀ α
       _ = (c₀ : ℚ) * ((α : ℚ) * (u : ℚ) ^ 2 + (β : ℚ) * (u : ℚ) * (v : ℚ) + (γ : ℚ) * (v : ℚ) ^ 2) ^ m := by
             rw [h1]
 
-/-- **Homogeneous Binary Form 3-Branch Factorization with Explicit Height Bounds**:
-Every nonzero homogeneous binary form `C ∈ ℤ[u, v]` of degree `2 * m` (`1 ≤ m`) with
+/-- Every nonzero homogeneous binary form `C ∈ ℤ[u, v]` of degree `2 * m` (`1 ≤ m`) with
 `maxCoeff2 C ≤ H_C` and `projRoots C ⊆ {pt₁, pt₂}` factors over `ℤ` into one of the three
 canonical forms of `canonicalParam_of_step4_pullback_bound`, with `|c₀| ≤ H_C` and all
 linear/quadratic coefficients bounded by `denomFactorHeightBound m H_C`. -/
@@ -1820,7 +1814,7 @@ theorem denom_factor_of_projRoots_subset_pair {C : IntBivPoly} {m H_C : ℕ}
                mul_zero, zero_add] at h; exact h,
           hnot_sq, fun u v => evalInt_eq_of_dehomog_quad_pow hC hp_eq u v⟩
 
-/-! ### 5. Bridging Non-Vanishing Conditions to `canonicalParam_of_step4_pullback_bound` -/
+/-! ## Nonvanishing at denominator roots -/
 
 private lemma evalQbar_linSubst (p q r s : ℤ) (P : IntBivPoly) (u v : Qbar) :
     evalQbar (linSubst p q r s P) u v = evalQbar P ((p : Qbar) * u + (q : Qbar) * v)
@@ -1839,7 +1833,7 @@ private lemma evalQbar_linSubst (p q r s : ℤ) (P : IntBivPoly) (u v : Qbar) :
     · intro i; fin_cases i <;> simp [varX, varY]
   exact RingHom.congr_fun hcomp P
 
-private lemma evalQbar_eq_quadEven_add_quadOdd {P : IntBivPoly} {N : ℕ} {D : ℤ}
+lemma evalQbar_eq_quadEven_add_quadOdd {P : IntBivPoly} {N : ℕ} {D : ℤ}
     (hP : P.IsHomogeneous N) {δ : Qbar} (hδ : δ ^ 2 = (D : Qbar)) :
     evalQbar P δ 1 = ((quadEvenSum P N D : ℤ) : Qbar) + δ * ((quadOddSum P N D : ℤ) : Qbar) := by
   rw [evalQbar_eq_sum_dehomog hP δ 1]
@@ -1945,17 +1939,10 @@ private lemma evalInt_neg_ne_zero_of_not_projRoot_linear {P : IntBivPoly} {N : �
     rw [show -(β : Qbar) = ((-β : ℤ) : Qbar) from (Int.cast_neg β).symm, evalQbar_int_eq, h0, Int.cast_zero]
   rw [h2, mul_zero, Int.cast_zero]
 
-/-! ### 6. Step 4 → Step 5 (`CanonicalParam g`) Theorem -/
+/-! ## Normalization from the pole count -/
 
-/-- **Step 4 → Step 5 (`CanonicalParam g`) Theorem from Function-Field Pole Count**:
-Given homogeneous degree-`2 * m` binary forms `(A, B, C)` (`1 ≤ m`) on `g = 0` with
-`maxCoeff2 A ≤ H`, `maxCoeff2 B ≤ H`, `maxCoeff2 C ≤ H`, `C ≠ 0`, such that:
-1. `(A, B, C)` has no common projective root over `ℚ̄` (base-point-free),
-2. `(A/C, B/C)` is nonconstant on integer points where `C ≠ 0`,
-3. the rational functions `x = A(t,1)/C(t,1)` and `y = B(t,1)/C(t,1)` in `RatFunc ℚ̄` have
-   at most `2` places at infinity (`{ v | 1 < v.1 x ∨ 1 < v.1 y }.encard ≤ 2`),
-then there exists a `CanonicalParam g` with explicit polynomial bit-size bound
-`p.bitSize ≤ 4 * H.size + H.size + (13 * m + 4) * (denomFactorHeightBound m H).size + 88 * m + 34`. -/
+/-- The pole count bounds the number of projective roots of the denominator and hence gives a
+bounded normalization. -/
 theorem canonicalParam_of_step4_placesAtInf_le_two
     {g A B C : IntBivPoly} {m H : ℕ}
     (hm : 1 ≤ m)

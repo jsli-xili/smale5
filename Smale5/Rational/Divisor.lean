@@ -5,9 +5,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Rational.Inverse
 import Smale5.Geometry.AdjointDivisorToParam
 
-/-! # A small birational triple from an effective adjoint system
-Rational-point version of AdjointDivisorToParam. The matrix and divisor
-control the height, even when the point supplied to the theorem is large.
+/-! # Bounded forms from the adjoint system
+
+The matrix and divisor control the heights of the three forms uniformly in the chosen
+rational point.
 -/
 set_option autoImplicit false
 noncomputable section
@@ -40,7 +41,7 @@ private lemma eval_homogEvalLinear_eq
   dsimp only [a, b]
   ring
 
-/-- Helper: a homogeneous degree-1 form scales linearly under scalar multiplication of its input. -/
+/-- A homogeneous degree-1 form scales linearly under scalar multiplication of its input. -/
 private lemma eval_homog_one_scale {L : MvPolynomial (Fin 3) QbarD} (hL : L.IsHomogeneous 1)
     (c : QbarD) (v : Fin 3 → QbarD) :
     MvPolynomial.eval (fun i => c * v i) L = c * MvPolynomial.eval v L := by
@@ -220,7 +221,7 @@ theorem forms_of_divisor
   have hP₀_ev := hP_ev hP₀_hom hq₀
   have hP₁_ev := hP_ev hP₁_hom hq₁
   have hP₂_ev := hP_ev hP₂_hom hq₂
-  -- Helper: scaling by `lam` in `QbarFunD` for homogeneous degree-1 `L`.
+  -- Scaling by `lam` in `QbarFunD` for homogeneous degree-1 `L`.
   have haev_L_scale : ∀ {L : MvPolynomial (Fin 3) QbarD}, L.IsHomogeneous 1 →
       MvPolynomial.aeval ![lam * alg q₀, lam * alg q₁, lam * alg q₂] L =
         lam * alg (MvPolynomial.aeval ![q₀, q₁, q₂] L) := by

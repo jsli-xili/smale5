@@ -6,7 +6,7 @@ import Smale5.Paper.ConicChart
 import Smale5.Paper.Normalization
 import Smale5.Parametrization.ExactParamDegree
 
-/-! # Lemma 4 for absolutely irreducible conics with a rational point -/
+/-! # Lemma 4 for absolutely irreducible conics -/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper

@@ -6,7 +6,9 @@ Authors: Jiashuo Li
 
 import Smale5.MainTheorems
 
-/-! # Binary Diophantine Equations and Smale's Fifth Problem
-The joint result is Smale5.main. See Smale5.smale_fifth and Smale5.feasibility_np
-for the machine bounds on arbitrary dense inputs.
+/-! # Smale's fifth problem and its stronger NP formulation
+
+`Smale5.smale_fifth` gives a deterministic decision machine for integer solvability.
+`Smale5.feasibility_np` gives a polynomial-time verifier with polynomial-size certificates.
+`Smale5.paper` collects the four results of the paper and both machine bounds.
 -/

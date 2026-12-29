@@ -4,11 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Smale5.Statements
 
-/-! # Decision problems on dense encodings
+/-! # Integer zeros and dense input length
 
-The equivalences below relate the encoded languages to integer zeros and the geometric
-promise. The final estimates compare the encoding length with the logarithmic size in
-the paper.
+`feasible` relates membership in `FeasibilityLang` to the existence of an integer zero.
+The length estimates compare the number of input bits with the logarithmic sizes used in
+the paper and in Smale's question.
 -/
 set_option autoImplicit false
 namespace Smale5.Paper
@@ -106,5 +106,46 @@ theorem paperSize_bounds (f : IntBivPoly) :
       (log_size (coeffIJ f i (k-i)).natAbs).1
   · exact Finset.sum_le_sum fun k _ => Finset.sum_le_sum fun i _ =>
       (log_size (coeffIJ f i (k-i)).natAbs).2
+
+/-- Smale's sum over all monomials through the total degree. A zero coefficient contributes one. -/
+noncomputable def smaleSize (f : IntBivPoly) : ℝ :=
+  ∑ k ∈ Finset.range (f.totalDegree+1), ∑ i ∈ Finset.range (k+1),
+    max (Real.log ((coeffIJ f i (k-i)).natAbs : ℝ)) 1
+
+private theorem log_comparison (n : ℕ) :
+    max (Real.log (n:ℝ)) 1 ≤ 1 + Real.log (1+(n:ℝ)) ∧
+    1 + Real.log (1+(n:ℝ)) ≤ 3 * max (Real.log (n:ℝ)) 1 := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · norm_num
+  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
+  have hp : (0:ℝ) < n := by positivity
+  have a := Real.log_le_log hp (show (n:ℝ) ≤ 1+n by linarith)
+  have b := Real.log_le_log (by positivity) (show (1:ℝ)+n ≤ 2*n by linarith)
+  rw [Real.log_mul (by norm_num) hp.ne'] at b
+  have c := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
+  have d := Real.log_nonneg hn'
+  refine ⟨max_le (by linarith) (by linarith),?_⟩
+  linarith [le_max_left (Real.log (n:ℝ)) 1,le_max_right (Real.log (n:ℝ)) 1]
+
+theorem smaleSize_bounds (f : IntBivPoly) :
+    smaleSize f ≤ paperSize f ∧ paperSize f ≤ 3 * smaleSize f := by
+  unfold smaleSize paperSize
+  simp only [Finset.mul_sum]
+  constructor
+  · exact Finset.sum_le_sum fun k _ => Finset.sum_le_sum fun i _ =>
+      (log_comparison (coeffIJ f i (k-i)).natAbs).1
+  · exact Finset.sum_le_sum fun k _ => Finset.sum_le_sum fun i _ =>
+      (log_comparison (coeffIJ f i (k-i)).natAbs).2
+
+theorem smale_length_bounds (f : IntBivPoly) :
+    smaleSize f ≤ ((encodeDense f).length : ℝ) ∧
+    ((encodeDense f).length : ℝ) ≤ 30 * smaleSize f + 2 := by
+  obtain ⟨a,b⟩ := smaleSize_bounds f
+  obtain ⟨c,d⟩ := paperSize_bounds f
+  have h₁ : (denseSize f : ℝ) ≤ ((encodeDense f).length : ℝ) := by
+    exact_mod_cast denseSize_le_encodeDense_length f
+  have h₂ : ((encodeDense f).length : ℝ) ≤ 5 * (denseSize f : ℝ) + 2 := by
+    exact_mod_cast encodeDense_length_le_denseSize f
+  exact ⟨a.trans (c.trans h₁),by linarith⟩
 
 end Smale5.Paper

@@ -24,7 +24,7 @@ open Polynomial
 
 namespace Smale5
 
-/-! ### 1. Elementary Univariate Factor Height Bound via Lagrange Interpolation -/
+/-! ## Univariate factor heights by Lagrange interpolation -/
 
 /-- Maximum absolute value of a coefficient of a univariate integer polynomial `p`. -/
 def maxCoeff1 (p : ℤ[X]) : ℕ :=
@@ -93,7 +93,7 @@ private lemma coeff_prod_X_sub_le (s : Finset ℕ) (M : ℕ) (hs : ∀ j ∈ s, 
         ((M + 1 : ℕ) : ℚ) ^ s.card + (M : ℚ) * ((M + 1 : ℕ) : ℚ) ^ s.card := by push_cast; ring
     linarith
 
-/-- **Elementary Univariate Factor Height Bound**: if `p ∣ q` in `ℤ[X]` with `p ≠ 0`, `q ≠ 0`,
+/-- If `p ∣ q` in `ℤ[X]` with `p ≠ 0`, `q ≠ 0`,
 and `d = q.natDegree`, then every coefficient of `p` satisfies
 `(p.coeff k).natAbs ≤ (d + 1) ^ 2 * (2 * d + 2) ^ (2 * d) * maxCoeff1 q`. -/
 theorem univariate_factor_coeff_bound {p q : ℤ[X]} (hdvd : p ∣ q) (hp : p ≠ 0) (hq : q ≠ 0) (k : ℕ) :
@@ -294,7 +294,7 @@ theorem univariate_factor_coeff_bound {p q : ℤ[X]} (hdvd : p ∣ q) (hp : p �
   rw [hpQ_coeff] at hbound_Q
   exact_mod_cast hbound_Q
 
-/-! ### 2. Bivariate Factor Height Bound via Kronecker Substitution -/
+/-! ## Bivariate factor heights by Kronecker substitution -/
 
 /-- Maximum absolute value of a coefficient of a bivariate integer polynomial `f`. -/
 def maxCoeff2 (f : IntBivPoly) : ℕ :=
@@ -508,7 +508,7 @@ lemma totalDegree_le_of_dvd {g f : IntBivPoly} (hdvd : g ∣ f) (hf : f ≠ 0) :
     Polynomial.natDegree_mul (hφ_ne g hg) (hφ_ne h hh)]
   omega
 
-/-- **Bivariate factor height bound**: if `g ∣ f` in `ℤ[X, Y]` with `f ≠ 0`, `d = f.totalDegree`,
+/-- If `g ∣ f` in `ℤ[X, Y]` with `f ≠ 0`, `d = f.totalDegree`,
 and `D = d * (d + 2)`, then every coefficient of `g` satisfies
 `(g.coeff e).natAbs ≤ (D + 1) ^ 2 * (2 * D + 2) ^ (2 * D) * maxCoeff2 f`. -/
 theorem bivariate_factor_coeff_bound {g f : IntBivPoly} (hdvd : g ∣ f) (hf : f ≠ 0)
@@ -546,7 +546,7 @@ theorem bivariate_factor_coeff_bound {g f : IntBivPoly} (hdvd : g ∣ f) (hf : f
                 Nat.pow_le_pow_right (by omega) (by omega)
   · rw [MvPolynomial.mem_support_iff, not_not] at he; simp [he]
 
-/-! ### 3. Irreducible Factor Extraction (`ℤ[X, Y]` → `ℚ[X, Y]`) -/
+/-! ## Irreducible factors over ℤ and ℚ -/
 
 /-- Base-change of `f ∈ ℤ[X, Y]` to `ℚ[X, Y]`. -/
 def toQ (f : IntBivPoly) : MvPolynomial (Fin 2) ℚ :=

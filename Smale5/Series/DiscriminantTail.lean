@@ -201,7 +201,8 @@ theorem exists_residueBivPolynomial_seriesDiscCoeff_of_fixed_tail
   simpa [q, ak, A, Rbar] using hcoeffQ
 
 
-/-- Existential-tail wrapper around the fixed-cutoff residue-polynomial construction. -/
+/-- If all sufficiently late coefficients reduce to zero, a bivariate polynomial represents the
+reduced series. -/
 theorem exists_residueBivPolynomial_seriesDiscCoeff_of_coefficient_tail
     (v : Valuation K Γ₀) {d : ℕ} {c : ℕ → ℕ → K}
     (hc_val : ∀ j k, v (c j k) ≤ 1)
@@ -227,8 +228,8 @@ theorem exists_residueBivPolynomial_seriesDiscCoeff_of_coefficient_tail
   exact ⟨N, Gbar, hGcoeff, hΔcoeff⟩
 
 
-/-- The residue polynomial itself is the resultant of the exposed reduced bivariate
-polynomial. This compatibility wrapper keeps the original API used by the tail bound. -/
+/-- The resultant of the reduced polynomial and its derivative represents the reduced
+discriminant series. -/
 theorem exists_residuePolynomial_seriesDiscCoeff_of_coefficient_tail
     (v : Valuation K Γ₀) {d : ℕ} {c : ℕ → ℕ → K}
     (hc_val : ∀ j k, v (c j k) ≤ 1)
@@ -306,8 +307,8 @@ theorem cornerModel_all_coeffs_eventuallyValLt_one
     ∃ N, ∀ j k, N < k → M.w.valuation M.L (M.c₁ j k) < 1 :=
   ⟨d * M.a, (cornerModel_all_coeffs_eventuallyValLt_one_explicit M)⟩
 
-/-- The discriminant coefficients of a strict unit-leading corner model are eventually
-non-units. The assertion concerns the reduction of the discriminant. -/
+/-- The discriminant of a strict unit-leading corner model reduces to a polynomial since all
+sufficiently high coefficients reduce to zero. -/
 theorem cornerModel_seriesDiscCoeff_eventuallyValLt_one
     {d : ℕ} (M : StrictUnitLeadingCornerModel d) :
     EventuallyValLt (M.w.valuation M.L) (seriesDiscCoeff M.c₁ d) 1 := by

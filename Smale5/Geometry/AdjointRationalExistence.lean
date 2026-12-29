@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiashuo Li
 -/
 
-import Smale5.Geometry.AdjointStep34Auto
+import Smale5.Geometry.AdjointConicPullback
 
 /-! # Rational equations for the adjoint conic
 
@@ -19,7 +19,7 @@ open Polynomial
 private abbrev QbarR := AlgebraicNumbers
 private abbrev QbarFunR := RatFunc QbarR
 
-/-! ### 1. `ℚ`-Linear Retraction `ℚ̄ →ₗ[ℚ] ℚ` and Coefficientwise Polynomial Retraction -/
+/-! ## A ℚ-linear retraction on coefficients -/
 
 /-- There exists a `ℚ`-linear retraction `π : ℚ̄ →ₗ[ℚ] ℚ` satisfying `π 1 = 1`. -/
 theorem exists_ratLinear_retract_qbar :
@@ -156,10 +156,9 @@ lemma mapCoeffRetract_aeval_rat (π : QbarR →ₗ[ℚ] ℚ)
   rw [hprod]
   exact mapCoeffRetract_C_mul_map_rat π (ψ.coeff e) _
 
-/-! ### 2. `ℚ̄ → ℚ` Descent for Step 3 Conic Relation and Step 3b Birational Inverse -/
+/-! ## Descent of the conic relation and inverse to ℚ -/
 
-/-- **Step 3 `ℚ̄ → ℚ` Descent**:
-If `(P₀, P₁, P₂)` satisfies a nontrivial homogeneous quadratic relation modulo `F` over `ℚ̄`,
+/-- If `(P₀, P₁, P₂)` satisfies a nontrivial homogeneous quadratic relation modulo `F` over `ℚ̄`,
 then it satisfies one over `ℚ`. -/
 theorem exists_rat_conic_rel_of_exists_qbar
     {F P₀ P₁ P₂ : IntTernPoly} {d k : ℕ}
@@ -234,8 +233,7 @@ theorem exists_rat_conic_rel_of_exists_qbar
       mapCoeffRetract_C_mul_map_rat, mapCoeffRetract_map_rat_mul] at happ
     simpa only [map_mul] using happ
 
-/-- **Step 3b `ℚ̄ → ℚ` Descent**:
-If `(P₀, P₁, P₂)` admits a homogeneous degree-`m` birational inverse `(ψ₀, ψ₁, ψ₂)` over `ℚ̄`
+/-- If `(P₀, P₁, P₂)` admits a homogeneous degree-`m` birational inverse `(ψ₀, ψ₁, ψ₂)` over `ℚ̄`
 non-vanishing at a rational point `q₀ : Fin 3 → ℚ`, then it admits one over `ℚ`. -/
 theorem exists_rat_birational_inverse_of_exists_qbar
     {F P₀ P₁ P₂ : IntTernPoly} {d k m : ℕ} (q₀ : Fin 3 → ℚ)
@@ -353,7 +351,7 @@ theorem exists_rat_birational_inverse_of_exists_qbar
       mapCoeffRetract_aeval_rat] at happ
     exact happ
 
-/-! ### 3. Homogenization Divisibility over `ℚ̄` -/
+/-! ## Divisibility after homogenization -/
 
 /-- Homogenize a bivariate polynomial `q ∈ ℚ̄[X, Y]` to degree `D` in `ℚ̄[X₀, X₁, X₂]`. -/
 noncomputable def homogBivQbar (q : MvPolynomial (Fin 2) QbarR) (D : ℕ) :
@@ -540,8 +538,7 @@ private lemma totalDegree_mul_eq_add {σ : Type*} [Finite σ]
   rw [← he_deg]
   exact MvPolynomial.le_totalDegree he_AB
 
-/-- **Homogenization Divisibility over `ℚ̄`**:
-If `g ≠ 0` has `g.totalDegree = d`, `H ∈ ℚ̄[X₀, X₁, X₂]` is homogeneous of degree `D ≥ d`,
+/-- If `g ≠ 0` has `g.totalDegree = d`, `H ∈ ℚ̄[X₀, X₁, X₂]` is homogeneous of degree `D ≥ d`,
 and `toAlgClosure g ∣ dehomog3 H`, then there exists a homogeneous `R ∈ ℚ̄[X₀, X₁, X₂]` of
 degree `D - d` with `H = (homogBiv g d).map (Int.castRingHom QbarR) * R`. -/
 theorem homog_dvd_of_dehomog3_dvd {g : IntBivPoly} {d D : ℕ}
@@ -646,9 +643,9 @@ theorem homog_dvd_of_dehomog3_dvd {g : IntBivPoly} {d D : ℕ}
       Fin.prod_univ_three, Fin.prod_univ_two]
     simp [monomialExp3]
 
-/-! ### 4. Step 3 Rational Conic Existence (Pigeonhole `6 > 5`) -/
+/-! ## A conic relation from six quadratic products -/
 
-/-- Helper: `aeval ![x, y] (dehomog3 H) = aeval ![x, y, 1] H` in any `QbarR`-algebra `Ω`. -/
+/-- `aeval ![x, y] (dehomog3 H) = aeval ![x, y, 1] H` in any `QbarR`-algebra `Ω`. -/
 private lemma aeval_dehomog3 {Ω : Type*} [CommRing Ω] [Algebra QbarR Ω]
     (H : MvPolynomial (Fin 3) QbarR) (x y : Ω) :
     MvPolynomial.aeval ![x, y] (dehomog3 H) = MvPolynomial.aeval ![x, y, 1] H := by
@@ -661,12 +658,8 @@ private lemma aeval_dehomog3 {Ω : Type*} [CommRing Ω] [Algebra QbarR Ω]
     intro i; fin_cases i <;> simp
   exact AlgHom.congr_fun h H
 
-/-- **Step 3 Rational Conic Existence**:
-Given an absolutely irreducible curve `g` (`g.totalDegree = d`, `1 ≤ deg_X g`, `1 ≤ deg_Y g`),
-a `RatFunc ℚ̄` parametrization `(x, y)` on `g = 0` (`x` or `y` transcendental), and homogeneous
-degree-`k` forms `(P₀, P₁, P₂)` (`d ≤ 2 * k`) whose projective image `(P₀(x, y, 1), P₁(x, y, 1),
-P₂(x, y, 1))` is proportional to a triple `(q₀, q₁, q₂) ∈ (ℚ̄[X])³` of degree `≤ 2`, unconditionally
-produces a nontrivial **rational** conic relation `hrat_Q` modulo `homogBiv g d`. -/
+/-- Three polynomials of degree at most two have six quadratic products in a space of dimension
+five. The resulting conic relation descends to ℚ. -/
 theorem exists_rat_conic_rel_of_deg_le_two
     {g : IntBivPoly} {d k : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -792,7 +785,7 @@ theorem exists_rat_conic_rel_of_deg_le_two
   obtain ⟨RQ, hRQ_hom, hRQ_eq⟩ := homog_dvd_of_dehomog3_dvd hg_ne hd h2k hH_hom hdvd
   exact ⟨c, RQ, hc_ne, hRQ_hom, hRQ_eq⟩
 
-/-! ### 5. Step 3b Rational Birational Inverse Existence -/
+/-! ## Existence of a rational inverse -/
 
 /-- Homogenize a univariate polynomial `p ∈ ℚ̄[X]` to degree `m` evaluated at two homogeneous
 degree-1 ternary forms `L₁, L₂ ∈ ℚ̄[U, V, W]`:
@@ -840,13 +833,8 @@ private lemma aeval_homogEvalLinear {Ω : Type*} [Field Ω] [Algebra QbarR Ω]
   dsimp only [a, b]
   ring
 
-/-- **Step 3b Rational Birational Inverse Existence**:
-Given an absolutely irreducible curve `g` (`g.totalDegree = d`, `1 ≤ deg_X g`, `1 ≤ deg_Y g`),
-a `RatFunc ℚ̄` parametrization `x = A/C`, `y = B/C` (`A, B, C ∈ ℚ̄[X]` of `natDegree ≤ m`,
-`C ≠ 0`), homogeneous degree-`k` forms `(P₀, P₁, P₂)` (`d ≤ k * m + 1`), and homogeneous
-degree-1 forms `L₁, L₂ ∈ ℚ̄[U, V, W]` recovering the parameter `t = L₁(P(x, y, 1)) / L₂(P(x, y, 1))`
-such that `homogEvalLinear C m L₁ L₂` does not vanish at `q₀ : Fin 3 → ℚ`, unconditionally
-produces the Step 3b **rational** birational inverse `hrat_inv` of degree `m`. -/
+/-- Linear recovery of the parameter gives a rational inverse of degree `m` whose denominator is
+nonzero at the chosen point. -/
 theorem exists_rat_birational_inverse_of_linear_recovery
     {g : IntBivPoly} {d k m : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -998,20 +986,10 @@ theorem exists_rat_birational_inverse_of_linear_recovery
   obtain ⟨R₁B, hR₁_hom, hR₁_eq⟩ := homog_dvd_of_dehomog3_dvd hg_ne hd hdeg_inv hH₁_hom hdvd1
   exact ⟨ψ₀B, ψ₁B, ψ₂B, R₀B, R₁B, hψ₀, hψ₁, hψ₂, hR₀_hom, hR₁_hom, hq₀_ne, hR₀_eq, hR₁_eq⟩
 
-/-! ### 6. A canonical parametrization from the conic image -/
+/-! ## A canonical parametrization from the conic image -/
 
-/-- **Adjoint-to-CanonicalParam Bridge**:
-Given an absolutely irreducible nonhyperbolic curve `g` (`d = g.totalDegree`, `maxCoeff2 g ≤ HF`),
-three `ℚ`-linearly independent homogeneous degree-`k` forms `(P₀, P₁, P₂)` (`k < d ≤ 2 * k`,
-`maxCoeff3 ≤ HP`), an integer zero `(x₀, y₀)` of `g` with `P(x₀, y₀, 1) ≠ (0, 0, 0)`, and a
-`RatFunc ℚ̄` parametrization `(A(t)/C(t), B(t)/C(t))` of degree `≤ m` (`1 ≤ m`, `d ≤ k * m + 1`)
-such that:
-1. `(P₀, P₁, P₂)(x, y, 1)` is proportional to a degree-`≤ 2` polynomial triple `(q₀, q₁, q₂)` in `ℚ̄[t]`;
-2. `t` is linearly recovered as `L₁(P(x, y, 1)) / L₂(P(x, y, 1))` with `homogEvalLinear C m L₁ L₂`
-   non-vanishing at `P(x₀, y₀, 1)`;
-
-unconditionally constructs a full `CanonicalParam g` with explicit polynomial bit-size bound
-(completely independent of `(x₀, y₀)`) and **full nonsingular integer-point surjectivity**. -/
+/-- The conic relation and rational inverse give a parametrization covering every nonsingular
+integer point. Its size bound is independent of the chosen point. -/
 theorem effective_adjoint_to_canonicalParam_of_deg_le_two_and_linear_recovery
     {g : IntBivPoly} {d k m HF HP : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)

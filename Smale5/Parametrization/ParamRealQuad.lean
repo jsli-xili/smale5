@@ -40,7 +40,7 @@ private lemma pellWitness_width_le {f : IntBivPoly} (pw : PellWitnessData f) (B 
     (max_le hD (max_le hq (max_le hM (max_le ha (max_le hb (max_le hlam (max_le hc hsc)))))))
     (max_le (max_le hP (max_le hQ (max_le hH (max_le hHP (max_le hA0 hA1))))) hdag))
 
-/-- **Case (4) Completeness (`C = c * (U^2 - D V^2)^e`, `D > 0` non-square)**:
+/-- Case (4) Completeness (`C = c * (U^2 - D V^2)^e`, `D > 0` non-square):
 Assembles the congruence-lifted bivariate polynomials `P, Q`, the pseudo-division quotient `H`
 and non-constant remainder `(HP, A0, A1)`, and the polynomial-size Lagarias DAG certificate
 `dag` into a `PellWitnessData f`, proving that `encodePellWitness f pw` is accepted by both

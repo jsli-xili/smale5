@@ -4,9 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Smale5.Paper.Lemma4
 import Smale5.Parametrization.ExactParamDegree
-import Smale5.Geometry.AdjointStep34Auto
+import Smale5.Geometry.AdjointConicPullback
 
-/-! # Clearing the generic equation and deleting common factors in Section 2 -/
+/-! # Clearing denominators and removing common factors -/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper

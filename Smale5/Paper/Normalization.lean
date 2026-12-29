@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Paper.PoleCount
 import Smale5.Paper.Section2
 
-/-! # Exact pole count and polynomial size after the three changes of variables -/
+/-! # Pole counts and size bounds after normalization -/
 set_option autoImplicit false
 namespace Smale5.Paper
 open scoped WithZero

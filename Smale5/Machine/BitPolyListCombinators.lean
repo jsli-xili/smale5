@@ -3,8 +3,6 @@ Copyright (c) 2026 Jiashuo Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiashuo Li
 -/
--- Based on MMN/BitPolyGraphRestore.lean from Jiashuo Li’s matching-mimicking-networks (Apache 2.0).
-
 import Smale5.Machine.BitPolyCombinators
 
 /-! # Counting bits and concatenating lists of rows -/

@@ -3,16 +3,14 @@ Copyright (c) 2026 Jiashuo Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiashuo Li
 -/
--- Based on MMN/BitStackToFinTM2.lean from Jiashuo Li’s matching-mimicking-networks (Apache 2.0).
-
 import Smale5.Definitions
 import Smale5.Machine.BitPolySoundness
 import Smale5.Machine.BitPolyCombinators
 
 /-! # Finite-alphabet Turing machines
 
-The compilation of bitstring functions gives Mathlib Turing.FinTM2 machines with
-explicit time bounds. The input pair encodes the instance and its certificate.
+Compiled bitstring functions run on Mathlib's `Turing.FinTM2` machines with explicit time
+bounds.
 -/
 
 set_option autoImplicit false
@@ -55,7 +53,7 @@ theorem bitPoly_soundness_unconditional
           T) :=
   cleanPolyTM_to_polyBitTM2 (BitPoly.toCleanPolyTM_unary cleanPolyTMClosures hf)
 
-/-! ### Self-delimiting pairing inverse `unpairBits` -/
+/-! ## Decoding self-delimiting pairs -/
 
 /-- Parse leading unary `true` run followed by `false` separator. -/
 def stripUnaryPrefix : List Bool → Option (ℕ × List Bool)

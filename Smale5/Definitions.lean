@@ -19,10 +19,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-! # Integer zeros, curve type and bit complexity
 
-A polynomial has two variables and integer coefficients. The curve type uses the
-function-field formulation of Alpöge, his anonymous collaborator and Claude. The
-decision problems use dense binary inputs. The complexity classes below quantify over a
-fixed finite-alphabet machine and uniform bounds.
+We encode all coefficients through the total degree, including the zero coefficients.
 -/
 
 set_option autoImplicit false
@@ -47,15 +44,15 @@ noncomputable def evalInt (f : IntBivPoly) (x y : ℤ) : ℤ :=
 def IntZeros (f : IntBivPoly) : Set (ℤ × ℤ) :=
   { p | evalInt f p.1 p.2 = 0 }
 
-/-- Feasibility: `f(x, y) = 0` has at least one integer solution. -/
+/-- The equation `f(x, y) = 0` has at least one integer solution. -/
 def HasIntZero (f : IntBivPoly) : Prop :=
   (IntZeros f).Nonempty
 
-/-- Infinitude: `f(x, y) = 0` has infinitely many integer solutions. -/
+/-- The equation `f(x, y) = 0` has infinitely many integer solutions. -/
 def HasInfinitelyManyIntZeros (f : IntBivPoly) : Prop :=
   (IntZeros f).Infinite
 
-/-- Finitude: `f(x, y) = 0` has finitely many integer solutions. -/
+/-- The integer zero set of `f` is finite. -/
 def HasFinitelyManyIntZeros (f : IntBivPoly) : Prop :=
   (IntZeros f).Finite
 
@@ -77,9 +74,9 @@ noncomputable def monomialExp (i j : ℕ) : Fin 2 →₀ ℕ :=
 noncomputable def coeffIJ (f : IntBivPoly) (i j : ℕ) : ℤ :=
   f.coeff (monomialExp i j)
 
-/-- Dense total-degree size `s(f) = ∑_{k=0}^d ∑_{i=0}^k (1 + bitLength(|a_{i, k-i}|))`,
-where `d = f.totalDegree`. Internal zero coefficients each contribute `1`, matching
-`∑_{i+j ≤ d} (1 + log(1 + |a_{i,j}|))` up to absolute constant factors. -/
+/-- The integer size counts one bit plus the bit length of the absolute value of each
+coefficient through the total degree. A zero coefficient contributes one.
+`Smale5.Paper.paperSize_bounds` compares this sum with the logarithmic size in Section 1. -/
 noncomputable def denseSize (f : IntBivPoly) : ℕ :=
   ∑ k ∈ Finset.range (f.totalDegree + 1),
     ∑ i ∈ Finset.range (k + 1),
@@ -102,12 +99,11 @@ theorem denseSize_pos (f : IntBivPoly) : 1 ≤ denseSize f := by
 noncomputable def logHeight (x y : ℤ) : ℝ :=
   Real.log (2 + (max x.natAbs y.natAbs : ℝ))
 
-/-! ### Genus and places at infinity
+/-! ## Genus and places at infinity
 
-This is the function-field model from the quantitative Siegel theorem
-of Alpöge, his anonymous collaborator and Claude. Either coordinate may
-be transcendental. In particular, a vertical line has genus zero and one
-place at infinity.
+We use the function-field model in the quantitative Siegel theorem of Alpöge, his anonymous
+collaborator and Claude. Either coordinate may be transcendental, so the definition includes
+vertical lines.
 -/
 
 section Geometry
@@ -150,50 +146,49 @@ def HasCurveType (f : IntBivPoly) (g r : ℕ) : Prop :=
     FunctionFieldGenus Ω g ∧
     { v : CurvePlace Ω | 1 < v.1 x ∨ 1 < v.1 y }.encard = r
 
-/-- Nonhyperbolic curve: `2g - 2 + r ≤ 0`, equivalently `2g + r ≤ 2`. -/
+/-- A curve is nonhyperbolic when `2g - 2 + r ≤ 0`, equivalently `2g + r ≤ 2`. -/
 def IsNonhyperbolic (f : IntBivPoly) : Prop :=
   ∃ g r : ℕ, HasCurveType f g r ∧ 2 * g + r ≤ 2
 
-/-- Hyperbolic curve: `2g - 2 + r > 0`, equivalently `2 < 2g + r`. -/
+/-- A curve is hyperbolic when `2g - 2 + r > 0`, equivalently `2 < 2g + r`. -/
 def IsHyperbolic (f : IntBivPoly) : Prop :=
   ∃ g r : ℕ, HasCurveType f g r ∧ 2 < 2 * g + r
 
 end Geometry
 
-/-! ### Machine model and complexity classes
+/-! ## Machine model and complexity classes
 
-As in Jiashuo Li's matching-mimicking-networks, each stack has a finite
-alphabet. Input and output use bits. The machine and the constants in the
-time and witness bounds are fixed independently of the input.
+The machine and the constants in the time and witness bounds are fixed before the input is
+chosen.
 -/
 
 section Complexity
 
-/-- A fixed `Turing.FinTM2` machine whose every stack has a finite alphabet,
-with `Bool` input and output alphabets. -/
+/-- A `Turing.FinTM2` machine with a finite alphabet on every stack.
+The input and output stacks use bits. -/
 structure FiniteAlphabetMachine where
   tm : Turing.FinTM2
   finiteStackAlphabet : ∀ i : tm.K, Fintype (tm.Γ i)
   inputAlphabet : tm.Γ tm.k₀ ≃ Bool
   outputAlphabet : tm.Γ tm.k₁ ≃ Bool
 
-/-- Self-delimiting pairing of an input bitstring `x` and a certificate bitstring `w`:
-unary length of `x`, separator `false`, `x`, then `w`. -/
+/-- The unary length of `x` followed by a zero bit specifies exactly where to split
+the concatenation of `x` and the certificate `w`. -/
 def pairBits (x w : List Bool) : List Bool :=
   List.replicate x.length true ++ [false] ++ x ++ w
 
-/-- Acceptance predicate on a fixed `FiniteAlphabetMachine`:
-on input `inp`, the machine halts within `t` steps outputting `[b]`. -/
+/-- On input `inp`, the machine halts within `t` steps
+with the single bit `b` on the output stack. -/
 def MachineDecidesInTime (M : FiniteAlphabetMachine) (inp : List Bool) (b : Bool) (t : ℕ) : Prop :=
   Nonempty (Turing.TM2OutputsInTime M.tm
     (inp.map M.inputAlphabet.invFun)
     (some ([b].map M.outputAlphabet.invFun))
     t)
 
-/-- A language `L : List Bool → Prop` belongs to **NP** if there is a fixed finite-alphabet
-`Turing.FinTM2` verifier `M` and uniform polynomial bounds `C_w (|x|+1)^D_w` (certificate length)
-and `C_t (|x|+|w|+1)^D_t` (running time on all inputs `(x, w)`) that is sound on all inputs
-and complete for `L`. -/
+/-- A single finite-alphabet verifier runs in polynomial time on every pair `(x, w)`.
+An input `x` belongs to `L` exactly when the verifier accepts some `w` of length
+at most `Cw * (x.length + 1)^Dw`. The time bound is polynomial in the combined
+length of the input and certificate. -/
 def InNP (L : List Bool → Prop) : Prop :=
   ∃ (M : FiniteAlphabetMachine) (Cw Dw Ct Dt : ℕ) (acc : List Bool → List Bool → Bool),
     (∀ x w : List Bool,
@@ -201,15 +196,15 @@ def InNP (L : List Bool → Prop) : Prop :=
     (∀ x : List Bool,
       L x ↔ ∃ w : List Bool, w.length ≤ Cw * (x.length + 1) ^ Dw ∧ acc x w = true)
 
-/-- A language `L : List Bool → Prop` belongs to **coNP** if its complement belongs to **NP**. -/
+/-- A language `L : List Bool → Prop` belongs to coNP if its complement belongs to NP. -/
 def InCoNP (L : List Bool → Prop) : Prop :=
   InNP (fun x => ¬ L x)
 
-/-- A promise problem `(P, L)` belongs to **promise-NP** if there is a fixed finite-alphabet
-`Turing.FinTM2` verifier `M` running in uniform polynomial time on all inputs `(x, w)` that is:
-- **sound on all inputs**: if `acc x w = true` for some `w`, then `L x` holds;
-- **complete on the promise**: if `P x ∧ L x`, then there exists a polynomial-size certificate `w`
-  with `acc x w = true`. -/
+/-- The verifier runs in polynomial time on all input and certificate pairs.
+It is sound on every input. If it accepts `(x, w)`, then `L x` holds.
+Completeness is required on the promise set `P`. Whenever `P x` and `L x` hold,
+some certificate of length at most `Cw * (x.length + 1)^Dw` is accepted.
+The verifier and the constants are fixed before `x` is chosen. -/
 def InPromiseNP (P L : List Bool → Prop) : Prop :=
   ∃ (M : FiniteAlphabetMachine) (Cw Dw Ct Dt : ℕ) (acc : List Bool → List Bool → Bool),
     (∀ x w : List Bool,
@@ -218,8 +213,8 @@ def InPromiseNP (P L : List Bool → Prop) : Prop :=
     (∀ x : List Bool, P x → L x →
       ∃ w : List Bool, w.length ≤ Cw * (x.length + 1) ^ Dw ∧ acc x w = true)
 
-/-- A language `L : List Bool → Prop` is deterministically decidable in `2^{poly(|x|)}` bit-time
-on a fixed finite-alphabet `Turing.FinTM2`. -/
+/-- One finite-alphabet machine decides `L` on all inputs of length `n`
+in at most `2^(C * (n + 1)^D)` steps for fixed `C` and `D`. -/
 def InExpTime (L : List Bool → Prop) : Prop :=
   ∃ (M : FiniteAlphabetMachine) (C D : ℕ) (dec : List Bool → Bool),
     (∀ x : List Bool,

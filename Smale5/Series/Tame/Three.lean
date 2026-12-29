@@ -17,8 +17,7 @@ theorem tameSingleClusterCore_three : TameSingleClusterCoreHyp 3 :=
   tame_core_of_exclude_decaying_integral_split (by decide : 3 ≤ 3)
     (fun M hg hs _ => no_decaying_split_cubic M hg hs)
 
-/-- For every number field, every tame finite place and every discriminant
-order. No condition on the root beyond the original formal root equations. -/
+/-- Tame integrality in degrees one through three. -/
 theorem tameIntegralityForDeg_le_three {d : ℕ} (h1 : 1 ≤ d) (h3 : d ≤ 3) :
     TameIntegralityForDeg d := by
   refine tameIntegralityForDeg_up_to_of_core 3 ?_ d h1 h3
@@ -38,7 +37,7 @@ theorem tameSingleClusterCore_all_of_ge_four
   · exact tameSingleClusterCore_three
   · exact h d hlt
 
-/-- Sufficient finite version of the higher-degree premise. -/
+/-- For `d ≥ 3`, `FiniteSplitExclusion d` implies the single-cluster induction step. -/
 theorem tameSingleClusterCore_of_finite {d : ℕ} (hd : 3 ≤ d)
     (hf : FiniteSplitExclusion d) : TameSingleClusterCoreHyp d :=
   tame_core_of_exclude_decaying_integral_split hd

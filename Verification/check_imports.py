@@ -15,15 +15,17 @@ IMPORT_RE = re.compile(
     re.MULTILINE,
 )
 
-# Modules that must remain strictly independent of the quantitative Siegel theorem.
-# Prefix-based discovery keeps newly added local-analysis modules inside the audit.
+# These modules and those matching the prefixes below must be independent of the Siegel bound.
 SIEGEL_FREE_EXPLICIT = {
     "Smale5.Definitions",
     "Smale5.Rational.Complete",
+    "Smale5.Paper.Places",
+    "Smale5.Paper.Classification",
+    "Smale5.Paper.IntegralPlaces",
     "Smale5.Local.BranchBounds",
     "Smale5.DenseEncoding",
     "Smale5.Arithmetic.BezoutDivisibility",
-    "Smale5.Complexity.Theorem12",
+    "Smale5.Complexity.Theorems1And2",
     "Smale5.Complexity.Theorem2FromClause3",
 }
 SIEGEL_FREE_PREFIXES = (

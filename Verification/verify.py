@@ -34,6 +34,33 @@ RESULTS = {
     "Smale5.Paper.theorem2_via_lemma4_frozen",
     "Smale5.Paper.corollary3_via_lemma4",
     "Smale5.Paper.all_via_lemma4",
+    "Smale5.paper",
+    "Smale5.infinite_places",
+    "Smale5.Paper.line_forms",
+    "Smale5.Paper.lemma4_iff_places",
+    "Smale5.Paper.Places.root_iff",
+    "Smale5.Paper.Places.correspondence",
+    "Smale5.Paper.Places.model_exists",
+    "Smale5.Paper.Places.moves_as_action",
+    "Smale5.Paper.Places.preserves_infinity",
+    "Smale5.Paper.Places.rational_parameter",
+    "Smale5.Paper.Places.real_parameter",
+    "Smale5.Paper.Places.change_model",
+    "Smale5.Paper.Places.exists_embedding",
+    "Smale5.Paper.Places.one_class",
+    "Smale5.Paper.Places.split_class",
+    "Smale5.Paper.Places.pair_class",
+    "Smale5.Paper.Places.classify",
+    "Smale5.Paper.Places.denominator_iff_classified",
+    "Smale5.Paper.Places.two_place_cases",
+    "Smale5.Paper.Places.infinite_image",
+    "Smale5.Paper.Places.finite_split",
+    "Smale5.Paper.Places.quadratic_divisor",
+    "Smale5.Paper.Places.finite_imaginary",
+    "Smale5.Paper.Places.line_case",
+    "Smale5.Paper.Places.infinite_places",
+    "Smale5.Paper.smaleSize_bounds",
+    "Smale5.Paper.smale_length_bounds",
     "Smale5.main",
     "Smale5.smale_fifth",
     "Smale5.feasibility_np",
@@ -74,7 +101,7 @@ def main():
     parser.add_argument("--preflight", action="store_true", help="Check sources and run Python tests only")
     parser.add_argument("--mathlib-cache", action="store_true", help="Retrieve the pinned Mathlib cache")
     parser.add_argument("--fresh", action="store_true", help="Rehash Lake inputs and replay Smale5 modules")
-    parser.add_argument("--proof-b", action="store_true", help=argparse.SUPPRESS)  # Legacy command
+    parser.add_argument("--proof-b", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--packages", type=Path, help="Reuse an existing .lake/packages directory")
     args = parser.parse_args()
     if args.packages and args.mathlib_cache:
@@ -85,7 +112,7 @@ def main():
     for script in ("test_audit", "check_source", "check_imports", "check_statements"):
         sp.run([sys.executable, "-B", HERE / (script + ".py")], cwd=ROOT, env=env, check=True)
     check_files(ROOT / "paper", PAPER)
-    check_audit(ROOT / "CoreAudit.lean", RESULTS, 898)
+    check_audit(ROOT / "CoreAudit.lean", RESULTS, 925)
     print("Bundled paper and audit queries match.", flush=True)
     sources = check_vendor()
     if args.preflight:

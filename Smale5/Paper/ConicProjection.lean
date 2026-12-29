@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Paper.ConicPoint
 import Smale5.Geometry.AdjointToCanonicalParam
 
-/-! # The conic step of Lemma 4, including geometric base points and a rational inverse -/
+/-! # Base points and the inverse of conic projection -/
 set_option autoImplicit false
 noncomputable section
 namespace Smale5.Paper

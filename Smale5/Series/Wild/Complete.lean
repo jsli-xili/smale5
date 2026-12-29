@@ -6,7 +6,7 @@ import Smale5.Series.Wild.Truncation
 import Smale5.Series.Wild.Valuation
 import Smale5.Series.TameWildSplit
 
-/-! # The general-degree wild estimate, with explicit constants C = 1, e = 3 and B = 1 -/
+/-! # The wild estimate in arbitrary degree -/
 set_option autoImplicit false
 namespace Smale5
 open IsDedekindDomain NumberField WildBranches TameBranches

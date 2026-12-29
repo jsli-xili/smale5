@@ -9,7 +9,7 @@ the certificate length.
 
 namespace Smale5
 
-/-! ### 1. Small-Coefficient Bézout and Algebra Helpers -/
+/-! ## Bézout coefficients of bounded size -/
 
 /-- Bézout identity with coefficients bounded by `|b| + 1` and `|a| + 1`. -/
 theorem exists_small_bezout (a b : ℤ) (ha : a ≠ 0) :
@@ -155,7 +155,7 @@ theorem twist_multiplier_norm {D : ℤ} (hD : 0 ≤ D) (R : FormRep D) (T : SL2S
   rw [ha']
   nlinarith
 
-/-! ### 2. `quadVal` Bounds Under Twists and Fast Reduction -/
+/-! ## Bounds on `quadVal` under twists and reduction -/
 
 /-- Bounds on `|quadVal(R.applyStep T)| / |quadVal(R)|` when `R` is reduced and `T.maxAbs ≤ B`. -/
 theorem quadVal_twist_bounds {D B : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (hB : 1 ≤ B)
@@ -614,9 +614,9 @@ theorem exists_fast_reduce_quadVal {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) 
               exact le_mul_of_one_le_right (by positivity) ha_ge1
           _ ≤ |quadVal D (R.applySteps ts).u (R.applySteps ts).v| := hlo
 
-/-! ### 3. Walking `rho` / `rhoInv` and Halving-by-Squaring Orbit Construction -/
+/-! ## Orbit construction using `rho` and `rhoInv` -/
 
-/-- Helper: walking `k` steps of `rho` from any reduced `R` inside `P`. -/
+/-- Walking `k` steps of `rho` from any reduced `R` inside `P`. -/
 theorem exists_walk_rho {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (hM : 0 < M)
     (P : DagPrefix D M) (idx : ℕ) (hidx : idx < P.reps.length)
     (hr : IsReduced D (P.reps[idx]'hidx).f) (k : ℕ) :
@@ -684,7 +684,7 @@ theorem exists_walk_rho {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (hM : 0 <
       have h1 : P2.reps[j]'(by omega) = P1.reps[j]'(by omega) := List.getElem_append_left (by omega)
       rw [h1, hpres1 j hj]
 
-/-- Helper: walking `k` steps of `rhoInv` from any reduced `R` inside `P`. -/
+/-- Walking `k` steps of `rhoInv` from any reduced `R` inside `P`. -/
 theorem exists_walk_rhoInv {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (hM : 0 < M)
     (P : DagPrefix D M) (idx : ℕ) (hidx : idx < P.reps.length)
     (hr : IsReduced D (P.reps[idx]'hidx).f) (k : ℕ) :
@@ -756,7 +756,7 @@ theorem exists_walk_rhoInv {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (hM : 
       have h1 : P2.reps[j]'(by omega) = P1.reps[j]'(by omega) := List.getElem_append_left (by omega)
       rw [h1, hpres1 j hj]
 
-/-- Helper: `|quadVal|` of `R.rhoIter n` grows by at least `(4/3)^(n/2)` from `R`. -/
+/-- `|quadVal|` of `R.rhoIter n` grows by at least `(4/3)^(n/2)` from `R`. -/
 theorem rhoIter_growth {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
     (R : FormRep D) (hr : IsReduced D R.f) (n : ℕ) :
     ((4 : ℝ) / 3) ^ (n / 2) * |quadVal D R.u R.v| ≤
@@ -800,14 +800,14 @@ theorem rhoIter_two_growth {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
           apply pow_le_pow_right₀ (by norm_num) (by omega)
   exact le_trans (mul_le_mul_of_nonneg_right hpow (abs_nonneg _)) h1
 
-/-- Helper: `R.rhoIter (a + b) = (R.rhoIter a).rhoIter b`. -/
+/-- `R.rhoIter (a + b) = (R.rhoIter a).rhoIter b`. -/
 theorem FormRep.rhoIter_add {D : ℤ} (R : FormRep D) (a b : ℕ) :
     R.rhoIter (a + b) = (R.rhoIter a).rhoIter b := by
   induction b with
   | zero => rfl
   | succ b ih => exact congrArg FormRep.rho ih
 
-/-- Helper: `|quadVal((initFormRep D).rhoIter (m + 1))| ≤ 2 * √D * |quadVal((initFormRep D).rhoIter m)|`. -/
+/-- `|quadVal((initFormRep D).rhoIter (m + 1))| ≤ 2 * √D * |quadVal((initFormRep D).rhoIter m)|`. -/
 theorem rhoIter_succ_le {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
     (R : FormRep D) (hr : IsReduced D R.f) :
     |quadVal D R.rho.u R.rho.v| ≤ 2 * Real.sqrt (D : ℝ) * |quadVal D R.u R.v| := by
@@ -815,19 +815,19 @@ theorem rhoIter_succ_le {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
   have h1 := (rho_factor_bounds hD hns hr).2
   exact mul_le_mul_of_nonneg_right (le_of_lt h1) (abs_nonneg _)
 
-/-- Helper: `|quadVal((initFormRep D).rhoIter 0)| = 1`. -/
+/-- `|quadVal((initFormRep D).rhoIter 0)| = 1`. -/
 theorem initFormRep_abs_quadVal (D : ℤ) :
     |quadVal D (initFormRep D).u (initFormRep D).v| = 1 := by
   unfold initFormRep quadVal; simp
 
-/-- Helper: if `2^(k/6) ≤ C` (for natural `C ≥ 1`), then `k ≤ 6 * Nat.log 2 C + 5`. -/
+/-- If `2^(k/6) ≤ C` (for natural `C ≥ 1`), then `k ≤ 6 * Nat.log 2 C + 5`. -/
 theorem nat_le_six_log_of_pow_sixth_le (k C : ℕ) (hC : 1 ≤ C)
     (hle : (2 : ℝ) ^ (k / 6) ≤ (C : ℝ)) : k ≤ 6 * Nat.log 2 C + 5 := by
   have hnat : 2 ^ (k / 6) ≤ C := by exact_mod_cast hle
   have hlog : k / 6 ≤ Nat.log 2 C := (Nat.le_log_iff_pow_le (by norm_num) (by omega)).mpr hnat
   omega
 
-/-- Helper: `1 ≤ |quadVal((initFormRep D).rhoIter n)|`. -/
+/-- `1 ≤ |quadVal((initFormRep D).rhoIter n)|`. -/
 theorem initFormRep_rhoIter_abs_quadVal_ge_one {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (n : ℕ) :
     1 ≤ |quadVal D ((initFormRep D).rhoIter n).u ((initFormRep D).rhoIter n).v| := by
   have h := rhoIter_two_growth hD hns (initFormRep D) (initReducedForm_isReduced hD) n
@@ -835,7 +835,7 @@ theorem initFormRep_rhoIter_abs_quadVal_ge_one {D : ℤ} (hD : 0 < D) (hns : ¬ 
   have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (n / 6) := one_le_pow₀ (by norm_num)
   linarith
 
-/-- Helper: strictly increasing `|quadVal|` along `(initFormRep D).rhoIter`. -/
+/-- Strictly increasing `|quadVal|` along `(initFormRep D).rhoIter`. -/
 theorem initFormRep_rhoIter_strictMono {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) :
     StrictMono (fun n => |quadVal D ((initFormRep D).rhoIter n).u ((initFormRep D).rhoIter n).v|) := by
   apply strictMono_nat_of_lt_succ
@@ -1556,7 +1556,7 @@ theorem exists_push_fast_reduce {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (
         exists_push_phase2_reduce hD hns hM P idx hidx hbig
       exact ⟨P', idx', hidx', hge, by omega, hmax, hred, hlo, hhi, hpres⟩
 
-/-! ### 4. Halving-by-Squaring Orbit Node Construction (`exists_buildOrbitNode`) -/
+/-! ## Orbit nodes by repeated squaring -/
 
 /-- Step threshold for halving-by-squaring in `exists_buildOrbitNode`. -/
 def orbitStepThresh (D M : ℤ) : ℕ :=
@@ -1570,7 +1570,7 @@ def orbitMaxAbs (D M : ℤ) : ℤ :=
 def orbitLevelBudget (D M : ℤ) : ℕ :=
   8 * Nat.log 2 (orbitStepThresh D M) + 20
 
-/-- Helper: cancelling `rhoIter k` from two reduced forms with equal `k`-th iterates. -/
+/-- Cancelling `rhoIter k` from two reduced forms with equal `k`-th iterates. -/
 private theorem rhoIter_inj_of_isReduced {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
     (k : ℕ) (R1 R2 : FormRep D) (h1 : IsReduced D R1.f) (h2 : IsReduced D R2.f)
     (heq : R1.rhoIter k = R2.rhoIter k) : R1 = R2 := by
@@ -1584,7 +1584,7 @@ private theorem rhoIter_inj_of_isReduced {D : ℤ} (hD : 0 < D) (hns : ¬ IsSqua
     rw [FormRep.rhoInv_rho hD hns _ h1', FormRep.rhoInv_rho hD hns _ h2'] at hinv
     exact ih R1 R2 h1 h2 hinv
 
-/-- Helper: applying `SL2Step.negStep` to `P` at a reduced node keeps `maxAbs` bounded. -/
+/-- Applying `SL2Step.negStep` to `P` at a reduced node keeps `maxAbs` bounded. -/
 private theorem pushNeg_maxAbs_le {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (hM : 0 < M)
     (P : DagPrefix D M) (idx : ℕ) (hidx : idx < P.reps.length)
     (hr : IsReduced D (P.reps[idx]'hidx).f) :
@@ -1616,7 +1616,7 @@ private theorem pushNeg_maxAbs_le {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
   rw [hf_eq, hT]
   exact max_le (max_le (max_le (by omega) (by omega)) (max_le (by omega) (by omega))) (by omega)
 
-/-- Helper: given `V(n) > 1`, there exists `m < n` with `V(m) ≤ √(V(n))` and `V(n) / (4 * D) < V(m)^2`. -/
+/-- Given `V(n) > 1`, there exists `m < n` with `V(m) ≤ √(V(n))` and `V(n) / (4 * D) < V(m)^2`. -/
 private theorem exists_half_orbit_index {D : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D)
     (n : ℕ) (hgt : 1 < |quadVal D ((initFormRep D).rhoIter n).u ((initFormRep D).rhoIter n).v|) :
     ∃ m : ℕ, m < n ∧
@@ -1719,7 +1719,7 @@ private theorem exists_orbit_twist_square {D M : ℤ} (hD : 0 < D) (hns : ¬ IsS
   have hD_pos : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hD
   have hM_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast hM
   set Rm := P1.reps[idxM]'hidxM
-  -- Step 1: Coprime twist `T` on `Rm`
+  -- Coprime twist `T` on `Rm`
   obtain ⟨t11, t12, t21, t22, hdetT, ht11, ht12, ht21, ht22, hgcdT⟩ :=
     exists_coprime_twist hM Rm
   set T : SL2Step := ⟨t11, t12, t21, t22, hdetT⟩
@@ -1832,7 +1832,7 @@ private theorem exists_orbit_twist_square {D M : ℤ} (hD : 0 < D) (hns : ¬ IsS
     exact max_le (max_le (max_le (hDM_poly_le _ (by linarith)) (hDM_poly_le _ (by linarith)))
       (max_le (hDM_poly_le _ (by linarith)) (hDM_poly_le _ (by linarith))))
       (hDM_poly_le _ hM_le2)
-  -- Step 2: Square `Rt` via `pushCompose`
+  -- Square `Rt` via `pushCompose`
   have hRt_a_ne : Rt.f.a ≠ 0 := Rt.a_ne_zero hns
   obtain ⟨bx, by_, hbez, hbx, hby⟩ := exists_small_bezout Rt.f.a (2 * Rt.f.beta) hRt_a_ne
   set g : ℤ := (Int.gcd Rt.f.a (2 * Rt.f.beta) : ℤ)
@@ -2201,9 +2201,10 @@ private theorem exists_orbit_double_step {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSq
   intro j hj
   rw [hpres4 j (by omega), hpres3 j hj]
 
-/-- Core halving-by-squaring orbit construction: given a `DagPrefix` containing `initFormRep D`
-at `idx0`, constructs `(initFormRep D).rhoIter n` for any `n` with `|quadVal(R_n)| ≤ 2^(2^t)`
-in at most `(t + 1) * orbitLevelBudget D M` additional DAG nodes with `maxAbs ≤ max P.maxAbs (orbitMaxAbs D M)`. -/
+/-- Starting from `initFormRep D`, the orbit construction shares intermediate nodes by squaring.
+For `|quadVal(R_n)| ≤ 2^(2^t)`, it reaches `rhoIter n` using at most
+`(t + 1) * orbitLevelBudget D M` additional nodes, with entry bound
+`max P.maxAbs (orbitMaxAbs D M)`. -/
 theorem exists_buildOrbitNode {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (hM : 0 < M)
     (P : DagPrefix D M) (idx0 : ℕ) (hidx0 : idx0 < P.reps.length)
     (hR0 : P.reps[idx0]'hidx0 = initFormRep D)
@@ -2285,12 +2286,12 @@ theorem exists_buildOrbitNode {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (hM
             ≤ Real.sqrt |quadVal D ((initFormRep D).rhoIter n).u ((initFormRep D).rhoIter n).v| := hVm_le
           _ ≤ Real.sqrt (((2 : ℝ) ^ (2 ^ t)) ^ 2) := Real.sqrt_le_sqrt hle2
           _ = (2 : ℝ) ^ (2 ^ t) := Real.sqrt_sq (by positivity)
-      -- Step 1: Recursively build `R_m`
+      -- Recursively build `R_m`
       obtain ⟨P1, idxM, hidxM, hge1, hlen1, hmax1, hrepM, hpres1⟩ :=
         ih P idx0 hidx0 hR0 m hVm_ih
       have hRm_red : IsReduced D (P1.reps[idxM]'hidxM).f := by
         rw [hrepM]; exact FormRep.rhoIter_isReduced hD hns (initFormRep D) (initReducedForm_isReduced hD) m
-      -- Step 2: Twist + square + fast-reduce `R_m`
+      -- Twist + square + fast-reduce `R_m`
       obtain ⟨P4, idxRed, hidxRed, hge4, hlen4, hmax4, hred4, hRred_lo, hRred_hi, hpres4⟩ :=
         exists_orbit_double_step hD hns hM P1 idxM hidxM hRm_red
           |quadVal D ((initFormRep D).rhoIter n).u ((initFormRep D).rhoIter n).v|
@@ -2302,7 +2303,7 @@ theorem exists_buildOrbitNode {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (hM
         have h1 : (1 : ℝ) < |quadVal D ((initFormRep D).rhoIter n).u ((initFormRep D).rhoIter n).v| / (C : ℝ) :=
           (one_lt_div (by positivity : (0 : ℝ) < (C : ℝ))).mpr hsmall
         linarith
-      -- Step 3: Locate `Rred` on the orbit of `initFormRep D` (up to sign) and normalize sign
+      -- Locate `Rred` on the orbit of `initFormRep D` (up to sign) and normalize sign
       obtain ⟨k, hk_eq⟩ := exists_rhoIter_of_isReduced hD hns Rred hred4 hRred_ge1
       have hVk_eq : |quadVal D ((initFormRep D).rhoIter k).u ((initFormRep D).rhoIter k).v| =
           |quadVal D Rred.u Rred.v| := by
@@ -2329,7 +2330,7 @@ theorem exists_buildOrbitNode {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (hM
             exact FormRep.applyStep_inv ((initFormRep D).rhoIter k) SL2Step.negStep
           exact ⟨P5, P5.lastIdx, P5.lastIdx_lt, by omega, by omega, hmax5,
             by rw [hlast5, hrep5], fun j hj => List.getElem_append_left hj⟩
-      -- Step 4: Walk `|k - n|` steps (`rho` or `rhoInv`) from `R_k` to `R_n`
+      -- Walk `|k - n|` steps (`rho` or `rhoInv`) from `R_k` to `R_n`
       have hrK : IsReduced D (P5.reps[idxK]'hidxK).f := by
         rw [hrepK]; exact FormRep.rhoIter_isReduced hD hns (initFormRep D) (initReducedForm_isReduced hD) k
       have hpres_all : ∀ (P6 : DagPrefix D M) (hge6 : P5.reps.length ≤ P6.reps.length),
@@ -2388,7 +2389,7 @@ theorem exists_buildOrbitNode {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (hM
           omega
         · exact le_trans hmax6 (max_le hmax5 (le_trans hwalk_max (le_max_right _ _)))
 
-/-! ### 5. Modular Period of a Pell Unit (`exists_pell_mod_period`) -/
+/-! ## The period of a Pell unit modulo `M` -/
 
 /-- Norm of `pellPow D U V n` stays `1` when `U^2 - D * V^2 = 1`. -/
 theorem pellPow_norm (D U V : ℤ) (h : U ^ 2 - D * V ^ 2 = 1) (n : ℕ) :

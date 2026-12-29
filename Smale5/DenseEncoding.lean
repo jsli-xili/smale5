@@ -18,7 +18,7 @@ set_option relaxedAutoImplicit false
 
 namespace Smale5
 
-/-! ### Prefix-free canonical binary encoding for `ℕ` and `ℤ` -/
+/-! ## Prefix-free canonical binary encoding for `ℕ` and `ℤ` -/
 
 /-- Prefix-free LSB-first encoding of `n : ℕ`:
 each binary digit `b` is written as `[false, b]`, terminated by `[true, true]`. -/
@@ -120,7 +120,7 @@ theorem encodeIntBits_length (a : ℤ) :
   unfold encodeIntBits
   simp [encodeNatBits_length]
 
-/-! ### Triangular total-degree coordinate order and dense polynomial encoding -/
+/-! ## Triangular total-degree coordinate order and dense polynomial encoding -/
 
 /-- Coordinates `(i, k - i)` for `0 ≤ k ≤ d` and `0 ≤ i ≤ k`, in total-degree order. -/
 def triCoords (d : ℕ) : List (ℕ × ℕ) :=
@@ -275,7 +275,7 @@ theorem encodeDense_injective : Function.Injective encodeDense := by
   rw [decodeDense_encodeDense, decodeDense_encodeDense] at this
   exact Option.some.inj this
 
-/-! ### Linear equivalence between `(encodeDense f).length` and `denseSize f` -/
+/-! ## Linear equivalence between `(encodeDense f).length` and `denseSize f` -/
 
 private theorem length_encodeIntList_eq (cs : List ℤ) :
     (encodeIntList cs).length = (cs.map (fun a => 2 * a.natAbs.size + 3)).sum := by
@@ -370,7 +370,7 @@ theorem encodeDense_length_le_denseSize (f : IntBivPoly) :
           omega
   omega
 
-/-! ### Edge-case sanity checks -/
+/-! ## Empty inputs and encodings of zero -/
 
 theorem decodeDense_nil : decodeDense [] = none := by
   simp [decodeDense, decodeNatBits]
@@ -397,7 +397,7 @@ theorem decodeDense_padded_zero_rejected :
     simp [polyFromPairs]
   simp [hzero]
 
-/-! ### Formal languages for Theorems 1, 2, and Corollary 3 -/
+/-! ## The decision languages -/
 
 /-- The language of densely encoded `f ∈ ℤ[X, Y]` with infinitely many integer zeros. -/
 def InfinitudeLang : List Bool → Prop :=

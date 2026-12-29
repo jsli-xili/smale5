@@ -6,9 +6,9 @@ import Smale5.Paper.Lemma4
 import Smale5.Parametrization.ParamSectionPreimage
 import Smale5.Parametrization.ExactParamDegree
 
-/-! # A finite lift for an arbitrary smooth rational point
-Adapted from RatFuncParamDegree. The degree drops to the total degree
-by the exact-degree bound. No height of the chosen point enters it.
+/-! # Lifting a smooth rational point
+
+The degree bound depends only on the curve.
 -/
 set_option autoImplicit false
 noncomputable section

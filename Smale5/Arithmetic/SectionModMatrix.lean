@@ -22,10 +22,10 @@ namespace Smale5
 
 open scoped Polynomial Matrix
 
-/-- Algebraic closure of `ℚ` used in this module (`AlgebraicNumbers`). -/
+/-- The algebraic closure of ℚ. -/
 abbrev QbarM := AlgebraicNumbers
 
-/-! ### 1. Integer Pseudo-Remainder of Monomial Powers `lc^b * X^b mod h` -/
+/-! ## Pseudo-remainders of monomials -/
 
 /-- One pseudo-division reduction step for `X * q` modulo `h : ℤ[X]`:
 `stepRem h q = C h.leadingCoeff * (X * q) - C (q.coeff (h.natDegree - 1)) * h`.
@@ -133,7 +133,7 @@ lemma natAbs_coeff_powRem_le (h : ℤ[X]) :
     exact natAbs_coeff_stepRem_le h (powRem h b) ((2 * max 1 (maxCoeff1 h)) ^ b)
       (natAbs_coeff_powRem_le h b) j
 
-/-! ### 2. Single-Section Integer Evaluation Matrix `sectionModMatrix` -/
+/-! ## The evaluation matrix of a vertical section -/
 
 /-- Scaled pseudo-remainder of the monomial `X^(e 0) * Y^(e 1) * Z^(e 2)` restricted to
 `(c, Y, 1)` modulo `h(Y)`:
@@ -195,15 +195,14 @@ lemma natAbs_coeff_monomSectionRem_le {k : ℕ} {c : ℤ} {h : ℤ[X]} {e : Fin 
     _ = (max 1 c.natAbs) ^ k * (2 * max 1 (maxCoeff1 h)) ^ k := by
         rw [← pow_add, Nat.sub_add_cancel he1]
 
-/-- **Vertical-Line Section Integer Evaluation Matrix**:
-The `h.natDegree × (ternMonoms k).card` integer matrix whose `(i, j)`-th entry is the `Y^i`
-coefficient of `monomSectionRem k c h (ternMonomEquiv k j).1`. -/
+/-- The columns of this integer matrix are the coefficient vectors of the monomial remainders on
+the vertical section. -/
 def sectionModMatrix (k : ℕ) (c : ℤ) (h : ℤ[X]) :
     Matrix (Fin h.natDegree) (Fin (ternMonoms k).card) ℤ :=
   Matrix.of fun i j => (monomSectionRem k c h (ternMonomEquiv k j).1).coeff i.1
 
-/-- **Explicit Entry Bound for `sectionModMatrix`**:
-Every entry satisfies `natAbs ≤ (max 1 c.natAbs) ^ k * (2 * max 1 (maxCoeff1 h)) ^ k`. -/
+/-- Each entry of `sectionModMatrix k c h` has absolute value at most
+`(max 1 c.natAbs) ^ k * (2 * max 1 (maxCoeff1 h)) ^ k`. -/
 theorem sectionModMatrix_entry_bound (k : ℕ) (c : ℤ) (h : ℤ[X]) :
     ∀ i j, (sectionModMatrix k c h i j).natAbs ≤
       (max 1 c.natAbs) ^ k * (2 * max 1 (maxCoeff1 h)) ^ k := fun i j =>
@@ -299,8 +298,7 @@ lemma map_restrictSectionPoly (c : ℤ) (P : IntTernPoly) :
     · intro i; fin_cases i <;> simp [lhs, rhs]
   exact RingHom.congr_fun hEq P
 
-/-- **Exact Kernel Characterization of `sectionModMatrix`**:
-For `h : ℤ[X]` with `1 ≤ h.natDegree` and homogeneous degree-`k` form `P : IntTernPoly`,
+/-- For `h : ℤ[X]` with `1 ≤ h.natDegree` and homogeneous degree-`k` form `P : IntTernPoly`,
 `sectionModMatrix k c h *ᵥ vecOfTernPoly k P = 0` iff `h.map (ℤ → ℚ̄)` divides `P(c, Y, 1)` in
 `ℚ̄[Y]`. -/
 theorem sectionModMatrix_mulVec_eq_zero_iff {k : ℕ} {c : ℤ} {h : ℤ[X]}
@@ -362,7 +360,7 @@ theorem sectionModMatrix_mulVec_eq_zero_iff {k : ℕ} {c : ℤ} {h : ℤ[X]}
     exact Polynomial.map_injective (Int.castRingHom QbarM) Int.cast_injective
       (by rw [hrem_zero_q, Polynomial.map_zero])
 
-/-- **Root Vanishing Corollary**: if `sectionModMatrix k c h *ᵥ vecOfTernPoly k P = 0` and
+/-- If `sectionModMatrix k c h *ᵥ vecOfTernPoly k P = 0` and
 `β ∈ ℚ̄` is a root of `h`, then `P(c, β, 1) = 0`. -/
 theorem sectionModMatrix_eval_eq_zero_of_root {k : ℕ} {c : ℤ} {h : ℤ[X]}
     (hr : 1 ≤ h.natDegree) {P : IntTernPoly} (hP : P.IsHomogeneous k)
@@ -386,7 +384,7 @@ theorem sectionModMatrix_eval_eq_zero_of_root {k : ℕ} {c : ℤ} {h : ℤ[X]}
   rw [← RingHom.congr_fun hcomp (P.map (Int.castRingHom QbarM))]
   exact hev
 
-/-- **Pullback Divisibility Corollary**: if `sectionModMatrix k c h *ᵥ vecOfTernPoly k P = 0` and
+/-- If `sectionModMatrix k c h *ᵥ vecOfTernPoly k P = 0` and
 `r₀ ∈ ℚ̄` maps via `(A, B, C)` to `(c, β)` where `h(β) = 0`, then
 `(X - C r₀) ∣ P(A, B, C)`. -/
 theorem sectionModMatrix_dvd_pullback {k : ℕ} {c : ℤ} {h : ℤ[X]}
@@ -403,7 +401,7 @@ theorem sectionModMatrix_dvd_pullback {k : ℕ} {c : ℤ} {h : ℤ[X]}
   rw [hα, hβ_eq]
   exact sectionModMatrix_eval_eq_zero_of_root hr hP hker hβ_root
 
-/-! ### 3. Stacking `q` Vertical-Line Sections into a Single Integer Matrix -/
+/-! ## Combining vertical sections in one matrix -/
 
 /-- Stack `q` vertical-line section matrices `sectionModMatrix k (cs t) (hs t)`, each of common
 degree `r` (`∀ t, (hs t).natDegree = r`), into a single `(q * r) × (ternMonoms k).card` integer

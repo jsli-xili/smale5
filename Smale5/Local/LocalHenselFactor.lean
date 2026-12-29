@@ -39,7 +39,7 @@ section LocalHenselFactor
 
 variable {K Γ₀ : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation K Γ₀)
 
-/-! ### 1. Univariate `O_v`-Integral Lift and Bézout Solver -/
+/-! ## Integral lifts and Bézout equations -/
 
 /-- Lift a univariate polynomial over `K` with `v`-integral coefficients to `v.integer[X]`. -/
 private def liftUniToValInt (p : Polynomial K) (hp : ∀ j, v (p.coeff j) ≤ 1) :
@@ -77,7 +77,7 @@ private lemma monic_liftUniToValInt {p : Polynomial K} (hmon : p.Monic)
   rw [← Polynomial.coeff_map (f := v.integer.subtype), map_liftUniToValInt]
   exact hmon.leadingCoeff
 
-/-- **`v`-Integral Univariate Bézout Identity**:
+/-- `v`-Integral Univariate Bézout Identity:
 If `F₀, H₀ ∈ O_v[Y]` have `F₀.natDegree ≤ m`, `H₀.natDegree ≤ n` (`1 ≤ m`, `1 ≤ n`), and
 `v (F₀.resultant H₀ m n) = 1`, then there exist `A, B ∈ O_v[Y]` with `A.natDegree < n`,
 `B.natDegree < m`, and `A * F₀ + B * H₀ = 1`. -/
@@ -141,7 +141,7 @@ theorem univariate_bezout_of_val_resultant_eq_one {F₀ H₀ : Polynomial K} {m 
       _ = Polynomial.C (r⁻¹ * r) := by rw [← map_mul]
       _ = 1 := by rw [inv_mul_cancel₀ hr_ne, map_one]
 
-/-- **`v`-Integral Degree-Bounded Bézout Solver**:
+/-- `v`-Integral Degree-Bounded Bézout Solver:
 For monic `F₀, H₀ ∈ O_v[Y]` of degrees `m, n ≥ 1` with `v (F₀.resultant H₀ m n) = 1`,
 every `R ∈ O_v[Y]` with `R.natDegree < m + n` admits `P, Q ∈ O_v[Y]` with
 `P.natDegree < m`, `Q.natDegree < n`, and `P * H₀ + Q * F₀ = R`. -/
@@ -221,16 +221,16 @@ theorem univariate_bezout_solve {F₀ H₀ R : Polynomial K} {m n : ℕ}
   · intro j; rw [Polynomial.coeff_map]; exact (P_int.coeff j).2
   · intro j; rw [Polynomial.coeff_map]; exact (Q_int.coeff j).2
 
-/-! ### 2. `O_v`-Integral Mod-`T^M` Hensel Factorization -/
+/-! ## Hensel factorization modulo `T^M` -/
 
-/-- Helper: `T = 0` specialization of a bivariate polynomial `G : K[T][Y]` equals
+/-- `T = 0` specialization of a bivariate polynomial `G : K[T][Y]` equals
 `G.map (Polynomial.evalRingHom 0)`. -/
 private lemma coeff_map_evalRingHom_zero (G : Polynomial (Polynomial K)) (j : ℕ) :
     (G.map (Polynomial.evalRingHom 0)).coeff j = (G.coeff j).coeff 0 := by
   rw [Polynomial.coeff_map]
   exact Polynomial.coeff_zero_eq_eval_zero (G.coeff j) |>.symm
 
-/-- **`O_v`-Integral Mod-`T^M` Hensel Factorization**:
+/-- `O_v`-Integral Mod-`T^M` Hensel Factorization:
 Let `G ∈ O_v[T][Y]` be monic of `Y`-degree `m + n` (`1 ≤ m`, `1 ≤ n`). If its `T = 0`
 specialization splits as `G(0, Y) = F₀ * H₀` with monic `F₀, H₀ ∈ O_v[Y]` of degrees `m, n`
 and `v (F₀.resultant H₀ m n) = 1`, then for every `M ≥ 1` there exist monic `F, H ∈ O_v[T][Y]`
@@ -467,9 +467,9 @@ theorem hensel_lift_mod_X_pow {G : Polynomial (Polynomial K)} {F₀ H₀ : Polyn
       have hklt : k < M := by omega
       exact (Polynomial.X_pow_dvd_iff.mp (hcongr j)) k hklt
 
-/-! ### 3. Coprime Splitting Descent (Root Inheritance and Discriminant Valuation Descent) -/
+/-! ## Coprime factors and their discriminants -/
 
-/-- Helper: if `p, q : Polynomial K` satisfy `X^M ∣ p * q` and `q.coeff 0 ≠ 0`, then `X^M ∣ p`. -/
+/-- If `p, q : Polynomial K` satisfy `X^M ∣ p * q` and `q.coeff 0 ≠ 0`, then `X^M ∣ p`. -/
 lemma X_pow_dvd_left_of_mul_of_coeff_zero_ne {p q : Polynomial K} {M : ℕ}
     (hdvd : (Polynomial.X : Polynomial K) ^ M ∣ p * q) (hq0 : q.coeff 0 ≠ 0) :
     (Polynomial.X : Polynomial K) ^ M ∣ p := by
@@ -491,7 +491,7 @@ lemma X_pow_dvd_left_of_mul_of_coeff_zero_ne {p q : Polynomial K} {M : ℕ}
       rw [ih x.1 hx1_lt (by omega), zero_mul]
     · intro hnot; exact False.elim (hnot (Finset.mem_antidiagonal.mpr (add_zero k)))
 
-/-- Helper: minimal index `≤ ν` where a polynomial has a nonzero coefficient. -/
+/-- Minimal index `≤ ν` where a polynomial has a nonzero coefficient. -/
 private lemma exists_min_coeff_ne_zero {p : Polynomial K} {ν : ℕ}
     (h : ∃ k ≤ ν, p.coeff k ≠ 0) :
     ∃ r ≤ ν, p.coeff r ≠ 0 ∧ ∀ k < r, p.coeff k = 0 := by
@@ -502,17 +502,9 @@ private lemma exists_min_coeff_ne_zero {p : Polynomial K} {ν : ℕ}
   by_contra hne
   exact Nat.find_min h hk ⟨by omega, hne⟩
 
-/-- **Coprime Splitting Descent**:
-Let `G ∈ O_v[T][Y]` be monic of degree `d = m + n` (`1 ≤ m`, `1 ≤ n`) with exact discriminant
-order `ν` (`Δ(G).coeff ν ≠ 0` and `∀ k < ν, Δ(G).coeff k = 0`), and let `y : ℕ → K` be a formal
-root of `G`. Suppose `G(0, Y) = F₀ * H₀` with monic `F₀, H₀ ∈ O_v[Y]` of degrees `m, n`,
-`v (F₀.resultant H₀ m n) = 1`, and `F₀.eval (y 0) = 0`.
-Then for any `M ≥ ν + 1`, there exist monic `F, H ∈ O_v[T][Y]` of degrees `m, n` lifting
-`F₀, H₀` modulo `X^M`, and an exact discriminant order `ν_F ≤ ν` of `F`, such that:
-1. `∀ M' ≤ M, X^M' ∣ F.eval (seqTrunc y M')` (the root `y` descends to `F` mod `X^M`),
-2. `∀ k < ν_F, (F.resultant F.derivative m (m - 1)).coeff k = 0`,
-3. `(F.resultant F.derivative m (m - 1)).coeff ν_F ≠ 0`,
-4. `v ((G.resultant G.derivative (m + n) (m + n - 1)).coeff ν) ≤ v ((F.resultant F.derivative m (m - 1)).coeff ν_F)`. -/
+/-- A coprime splitting isolates the factor containing the branch. Its discriminant order is at
+most `ν`, and the valuation of its leading coefficient controls that of the original
+discriminant. -/
 theorem local_coprime_splitting_descent {G : Polynomial (Polynomial K)} {F₀ H₀ : Polynomial K}
     {y : ℕ → K} {m n ν M : ℕ}
     (hm : 1 ≤ m) (hn : 1 ≤ n) (hM : ν + 1 ≤ M)
@@ -536,17 +528,17 @@ theorem local_coprime_splitting_descent {G : Polynomial (Polynomial K)} {F₀ H�
       (F.resultant F.derivative m (m - 1)).coeff ν_F ≠ 0 ∧
       v ((G.resultant G.derivative (m + n) (m + n - 1)).coeff ν) ≤
         v ((F.resultant F.derivative m (m - 1)).coeff ν_F) := by
-  -- Step 1: Lift `G ≡ F * H (mod X^M)`.
+  -- Lift `G ≡ F * H (mod X^M)`.
   obtain ⟨F, H, hFm, hFd, hHm, hHd, hFv, hHv, hF0, hH0, hcongr⟩ :=
     hensel_lift_mod_X_pow v hm hn hGmon hGdeg hGv hF₀m hH₀m hF₀d hH₀d hF₀v hH₀v hsplit hres M (by omega)
-  -- Step 2: `H₀.eval (y 0) ≠ 0` from Bézout `A * F₀ + B * H₀ = 1` at `y 0`.
+  -- `H₀.eval (y 0) ≠ 0` from Bézout `A * F₀ + B * H₀ = 1` at `y 0`.
   have hH₀_y0_ne : H₀.eval (y 0) ≠ 0 := by
     obtain ⟨A, B, _, _, _, _, hbez⟩ :=
       univariate_bezout_of_val_resultant_eq_one v hm hn (le_of_eq hF₀d) (le_of_eq hH₀d) hF₀v hH₀v hres
     intro h0
     have hev := congrArg (Polynomial.eval (y 0)) hbez
     simp [hF₀_y0, h0] at hev
-  -- Step 3: For every `M' ≤ M`, `X^M' ∣ F.eval (seqTrunc y M')`.
+  -- For every `M' ≤ M`, `X^M' ∣ F.eval (seqTrunc y M')`.
   have hF_root : ∀ M' ≤ M, (Polynomial.X : Polynomial K) ^ M' ∣ F.eval (seqTrunc y M') := by
     intro M' hM'
     rcases eq_or_ne M' 0 with rfl | hM'pos
@@ -575,7 +567,7 @@ theorem local_coprime_splitting_descent {G : Polynomial (Polynomial K)} {F₀ H�
             rw [← Polynomial.coeff_zero_eq_eval_zero, seqTrunc_coeff, ite_eq_left (by omega)]]
         exact congrArg (fun p : Polynomial K => p.eval (y 0)) hH0
       exact X_pow_dvd_left_of_mul_of_coeff_zero_ne hFH_dvd (by rw [hH_c0]; exact hH₀_y0_ne)
-  -- Step 4: Product discriminant identity modulo `X^(ν + 1)`.
+  -- Product discriminant identity modulo `X^(ν + 1)`.
   set ΔG := G.resultant G.derivative (m + n) (m + n - 1)
   set ΔF := F.resultant F.derivative m (m - 1)
   set ΔH := H.resultant H.derivative n (n - 1)
@@ -707,10 +699,9 @@ theorem local_coprime_splitting_descent {G : Polynomial (Polynomial K)} {F₀ H�
       _ = v (ΔF.coeff ν_F) := mul_one _
   exact ⟨F, ν_F, hνF_le, hFm, hFd, hFv, hF0, hF_root, hνF_lt, hνF_ne, hval_le⟩
 
-/-! ### 4. Unit-Derivative All-`n` Integrality Corollary -/
+/-! ## Integrality for unit derivative -/
 
-/-- **Unit-Derivative Integrality**:
-Whenever `v ((G.derivative.eval (seqTrunc y 1)).coeff 0) = 1`, every formal power series
+/-- Whenever `v ((G.derivative.eval (seqTrunc y 1)).coeff 0) = 1`, every formal power series
 coefficient `y n` is `v`-integral: `∀ n : ℕ, v (y n) ≤ 1`. -/
 theorem local_val_y_le_one_of_unit_deriv {d : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hmon : G.Monic) (hdeg : G.natDegree = d)

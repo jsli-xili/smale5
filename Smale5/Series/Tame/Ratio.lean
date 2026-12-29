@@ -5,10 +5,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Series.CornerResultant
 import Smale5.Series.HasseRatio
 
-/-! # Comparing the two expansions
+/-! # Comparing two expansions
 
 The ratio estimate applies to tame integral monic polynomials with a strictly dominant
-resultant. It does not require the additional hypotheses at a corner.
+resultant.
 -/
 set_option autoImplicit false
 noncomputable section
@@ -41,8 +41,7 @@ theorem BranchChart.resultant_obstruction (b : BranchChart v G d)
   rw [ratio_identity,shiftRes_lead,b.denominator_disk] at he
   exact hc ((mul_left_cancel₀ (reducedProduct_ne b.r) he).symm ▸ hq)
 
-/-- Open sufficient criterion. All arithmetic enters through the original
-integral polynomial and its strict resultant before reduction. -/
+/-- A sufficient regularity criterion for the ratio estimate at a tame place. -/
 def TameRatioRegularity (d : ℕ) : Prop :=
   ∀ (L : Type) [Field L] [NumberField L] (w : HeightOneSpectrum (𝓞 L)),
     w.valuation L (d.factorial : L) = 1 →

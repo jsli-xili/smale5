@@ -23,7 +23,7 @@ open scoped Classical
 
 abbrev QbarR := AlgebraicNumbers
 
-/-! ## Section 1: Finite-Dimensionality of `rrSpace Ω D` and Monotonicity of Defect -/
+/-! ## Dimension and defect of Riemann–Roch spaces -/
 
 section FiniteDimAndMonotonicity
 
@@ -253,7 +253,7 @@ theorem rrSpace_finite
     exact le_trans (hz v) (WithZero.exp_le_exp.mpr (by simp [Dpos]))
   exact Module.Finite.of_injective (Submodule.inclusion hle) (Submodule.inclusion_injective hle)
 
-/-- **Defect Monotonicity**: For `D₁ ≤ D₂`, `deg(D₁) + 1 - dim L(D₁) ≤ deg(D₂) + 1 - dim L(D₂)`. -/
+/-- For `D₁ ≤ D₂`, `deg(D₁) + 1 - dim L(D₁) ≤ deg(D₂) + 1 - dim L(D₂)`. -/
 theorem defect_mono
     (hpole : ∀ u : Ω, Transcendental QbarR u → ∃ v : CurvePlace Ω, 1 < v.1 u)
     (hres : ∀ (w : CurvePlace Ω) (u : Ω), w.1 u ≤ 1 → ∃ c : QbarR, w.1 (u - algebraMap QbarR Ω c) < 1)
@@ -341,7 +341,7 @@ theorem defect_mono
 
 end FiniteDimAndMonotonicity
 
-/-! ## Section 2: Principal Divisors and Linear Equivalence `L(D) ≃ₗ L(D + div(z))` -/
+/-! ## Principal divisors and linear equivalence -/
 
 section PrincipalDivisors
 
@@ -728,7 +728,7 @@ lemma finrank_rrSpace_add_principalDiv
 
 end PrincipalDivisors
 
-/-! ## Section 3: Ramification-Inertia Sum for `t - a` over `ℚ̄[t]` -/
+/-! ## Ramification and inertia above `t - a` -/
 
 section RamificationInertiaSum
 
@@ -794,9 +794,8 @@ private lemma finiteDimensional_and_finrank_of_ringEquiv
   refine ⟨inferInstance, ?_⟩
   rw [Module.finrank_eq_card_basis b₁, Module.finrank_eq_card_basis b]
 
-/-- Core ramification-inertia sum over an opaque fraction field `K` of `ℚ̄[t]`:
-for any `a : ℚ̄`, the sum of `-WithZero.log (v.1 (t - algebraMap ℚ̄ Ω a))` over all places
-`v : CurvePlace Ω` with `v.1 (t - a) < 1` equals `Module.finrank K Ω`. -/
+/-- For every `a ∈ ℚ̄`, the sum of the orders of vanishing of `t - a` above `a` equals the
+degree of `Ω` over the fraction field of `ℚ̄[t]`. -/
 private theorem sum_neg_log_sub_eq_finrank_aux
     {K : Type} [Field K]
     [Algebra (Polynomial QbarR) K] [IsFractionRing (Polynomial QbarR) K]
@@ -1010,7 +1009,7 @@ private theorem sum_neg_log_sub_eq_finrank_aux
     (fun q _ => ?_)
   rw [hval_π q, WithZero.log_exp, neg_neg]
 
-/-- Wrapper instantiating `sum_neg_log_sub_eq_finrank_aux` with `K = RatFunc ℚ̄` embedded via `t`. -/
+/-- The sum formula for the embedding of `RatFunc ℚ̄` determined by `t`. -/
 theorem sum_neg_log_sub_eq_finrank
     {t y : Ω} (ht : Transcendental QbarR t)
     (hadj : IntermediateField.adjoin QbarR ({t, y} : Set Ω) = ⊤)
@@ -1266,13 +1265,13 @@ theorem degree_principalDiv_aeval_eq_zero
 
 end RamificationInertiaSum
 
-/-! ## Section 4: Riemann's Lower Bound and General Product Formula -/
+/-! ## Riemann's lower bound and the product formula -/
 
 section RiemannLowerBound
 
 variable {Ω : Type} [Field Ω] [Algebra QbarR Ω]
 
-/-- Helper constructing the uniform Riemann lower bound over an opaque fraction field `K` of `ℚ̄[x]`. -/
+/-- The pole degree of `x` gives a uniform upper bound on `deg(D) + 1 - dim L(D)` as `D` varies. -/
 private theorem exists_defect_upper_bound_aux
     {K : Type} [Field K]
     [Algebra (Polynomial QbarR) K] [IsFractionRing (Polynomial QbarR) K]
@@ -1579,7 +1578,7 @@ private theorem exists_defect_upper_bound_aux
   push_cast at hlow_m
   linarith
 
-/-- **Uniform Riemann Lower Bound**: `∃ C : ℤ, ∀ D, deg(D) + 1 - dim L(D) ≤ C`. -/
+/-- The Riemann–Roch defect `deg(D) + 1 - dim L(D)` is bounded above uniformly in `D`. -/
 theorem exists_defect_upper_bound
     {x y : Ω} (hx : Transcendental QbarR x)
     (hadj : IntermediateField.adjoin QbarR ({x, y} : Set Ω) = ⊤)
@@ -1709,8 +1708,8 @@ theorem exists_defect_upper_bound
   exact exists_defect_upper_bound_aux (K := RatFunc QbarR) hx (fun _ => rfl) hpole hres hfin
     (fun p hp0 => degree_principalDiv_aeval_eq_zero hx hadj hy_alg hres hfin hp0) hpoles_deg
 
-/-- **General Product Formula**: `(principalDiv hfin z).degree = 0` for every nonzero `z ∈ Ω`
-(derived in 3 lines from the uniform defect bound `δ(m • div(z)) ≤ C`). -/
+/-- Applying the uniform defect bound to multiples of a principal divisor shows that its degree
+is zero. -/
 theorem degree_principalDiv_eq_zero
     (hpole : ∀ u : Ω, Transcendental QbarR u → ∃ v : CurvePlace Ω, 1 < v.1 u)
     (hfin : ∀ z : Ω, z ≠ 0 → { v : CurvePlace Ω | v.1 z ≠ 1 }.Finite)
@@ -1735,7 +1734,7 @@ theorem degree_principalDiv_eq_zero
 
 end RiemannLowerBound
 
-/-! ## Section 5: Stabilization — Existence of `FunctionFieldGenus Ω γ` -/
+/-! ## Existence of the genus by stabilization -/
 
 section GenusStabilization
 
@@ -1964,12 +1963,11 @@ theorem exists_functionFieldGenus_of_transcendental_right
 
 end GenusStabilization
 
-/-! ## Section 6: Clause 1 (`HasCurveType` Existence and Dichotomy) -/
+/-! ## Curve type and the hyperbolicity dichotomy -/
 
 section UnconditionalClause1
 
-/-- **Curve Type Existence (Clause 1a)**:
-Every absolutely irreducible `g ∈ ℤ[X, Y]` has a smooth projective model with a well-defined
+/-- Every absolutely irreducible `g ∈ ℤ[X, Y]` has a smooth projective model with a well-defined
 Riemann–Roch genus `γ : ℕ` and a finite number `r : ℕ` of places at infinity. -/
 theorem clause1_curve_type_existence (g : IntBivPoly) (hirr : IsAbsIrreducible g) :
     ∃ γ r : ℕ, HasCurveType g γ r := by
@@ -2003,8 +2001,7 @@ theorem clause1_curve_type_existence (g : IntBivPoly) (hirr : IsAbsIrreducible g
   conv_lhs => rw [← hfin_inf.coe_toFinset]
   exact Set.encard_coe_eq_coe_finsetCard _
 
-/-- **Clause 1 (Geometric Dichotomy)**:
-Every absolutely irreducible `g ∈ ℤ[X, Y]` is either nonhyperbolic (`2γ + r ≤ 2`) or hyperbolic
+/-- Every absolutely irreducible `g ∈ ℤ[X, Y]` is either nonhyperbolic (`2γ + r ≤ 2`) or hyperbolic
 (`2 < 2γ + r`). -/
 theorem clause1_dichotomy (g : IntBivPoly) (hirr : IsAbsIrreducible g) :
     IsNonhyperbolic g ∨ IsHyperbolic g := by

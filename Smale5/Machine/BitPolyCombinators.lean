@@ -3,8 +3,6 @@ Copyright (c) 2026 Jiashuo Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiashuo Li
 -/
--- Based on MMN/BitPolyCombinators.lean from Jiashuo Li’s matching-mimicking-networks (Apache 2.0).
-
 import Smale5.Machine.BitPolyCore
 import Mathlib.Computability.Encoding
 
@@ -233,7 +231,7 @@ theorem BitPoly.unaryChoose2 {m : ℕ} {f : (Fin m → List Bool) → List Bool}
     rw [hv, choose2Rec_eq_recBits, choose2Rec_eq]
   exact (BitPoly.comp1 hcore hf).of_eq fun _ => rfl
 
-/-! ## Exact LSB-first binary increment (`binSucc`) and `Computability.encodeNat` in `BitPoly` -/
+/-! ## Binary increment and natural number encoding -/
 
 /-- LSB-first binary successor matching `Computability.encodeNat`. -/
 def binSucc : List Bool → List Bool
@@ -378,7 +376,7 @@ theorem BitPoly.encodeUnaryNatBits {m : ℕ} {f : (Fin m → List Bool) → List
     (BitPoly.append (BitPoly.replicateTrue (BitPoly.encodeNatUnary hf)) (BitPoly.const [false]))
     (BitPoly.encodeNatUnary hf)
 
-/-! ## Unary stream parsing helpers -/
+/-! ## Parsing unary streams -/
 
 /-- Returns `[true]` iff `xs` contains at least one `false` terminator (so `readUnary xs` succeeds). -/
 def readUnaryOk (xs : List Bool) : List Bool :=

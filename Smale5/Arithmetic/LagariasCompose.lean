@@ -13,15 +13,15 @@ namespace Smale5
 
 open Smale5.Machine
 
-/-! ### 1. Exact Gauss/Dirichlet composition on `FormRep D` -/
+/-! ## Composition of binary quadratic forms -/
 
-/-- Auxiliary identity `a * r = β * u + D * v` for any `R : FormRep D`. -/
+/-- Every representation satisfies `a * r = β * u + D * v`. -/
 theorem FormRep.a_mul_r {D : ℤ} (R : FormRep D) :
     R.f.a * R.r = R.f.beta * R.u + D * R.v := by
   have h1 := R.ha; have h2 := R.hb; have h3 := R.hdet
   linear_combination -R.r * h1 + R.u * h2 + D * R.v * h3
 
-/-- Auxiliary identity `a * s = u + β * v` for any `R : FormRep D`. -/
+/-- Every representation satisfies `a * s = u + β * v`. -/
 theorem FormRep.a_mul_s {D : ℤ} (R : FormRep D) :
     R.f.a * R.s = R.u + R.f.beta * R.v := by
   have h1 := R.ha; have h2 := R.hb; have h3 := R.hdet
@@ -261,7 +261,7 @@ theorem FormRep.compose_princip_f {D : ℤ} (R1 R2 : FormRep D) (ha1 : R1.f.a = 
   · exact hb3
   · exact hc3
 
-/-! ### 2. `FormRep` → `FormResState` and `DagPrefix` builder -/
+/-! ## From form representations to certificate nodes -/
 
 /-- Canonical residue state modulo `M` associated to `R : FormRep D`. -/
 def FormRep.toResState {D : ℤ} (M : ℤ) (R : FormRep D) : FormResState :=
@@ -334,11 +334,11 @@ structure DagPrefix (D M : ℤ) where
     (∀ w ∈ formResStateToWords ((reps[i]'hi).toResState M), |w| ≤ maxAbs) ∧
     (∀ w ∈ (steps[i]'(by rw [hlen]; exact hi)).toWords, |w| ≤ maxAbs)
 
-/-- Helper: `M * ((x - y) / M) = x - y` whenever `M ∣ (x - y)`. -/
+/-- `M * ((x - y) / M) = x - y` whenever `M ∣ (x - y)`. -/
 private theorem mul_ediv_of_dvd {M x y : ℤ} (h : M ∣ (x - y)) :
     M * ((x - y) / M) = x - y := Int.mul_ediv_cancel' h
 
-/-- Helper: `M ∣ (c1 * (x1 % M) + c2 * (x2 % M) - (c1 * x1 + c2 * x2) % M)`. -/
+/-- `M ∣ (c1 * (x1 % M) + c2 * (x2 % M) - (c1 * x1 + c2 * x2) % M)`. -/
 private theorem dvd_lincomb_mod {M c1 c2 x1 x2 : ℤ} :
     M ∣ ((c1 * (x1 % M) + c2 * (x2 % M)) - (c1 * x1 + c2 * x2) % M) := by
   have h1 : x1 % M ≡ x1 [ZMOD M] := Int.mod_modEq x1 M
@@ -348,7 +348,7 @@ private theorem dvd_lincomb_mod {M c1 c2 x1 x2 : ℤ} :
     ((h1.mul_left c1).add (h2.mul_left c2)).trans h3.symm
   exact Int.modEq_iff_dvd.mp hcomb.symm
 
-/-- Helper: `|a / M| ≤ |a|` for `M > 0`. -/
+/-- `|a / M| ≤ |a|` for `M > 0`. -/
 private theorem abs_ediv_le_abs {M a : ℤ} (hM : 0 < M) : |a / M| ≤ |a| := by
   by_cases h1 : M = 1
   · subst h1; simp
@@ -819,7 +819,7 @@ theorem DagPrefix.pushCompose_last {D M : ℤ} (hM : 0 < M) (P : DagPrefix D M)
     FormRep.compose W := by
   simp [DagPrefix.pushCompose, DagPrefix.lastIdx]
 
-/-! ### 3. Binary exponentiation of principal units `(1, 0, -D)` -/
+/-! ## Binary exponentiation of principal units `(1, 0, -D)` -/
 
 /-- Exact power of a principal unit `(U, V)` (`U² - D V² = 1`) in `ℤ[√D]`. -/
 def pellPow (D U V : ℤ) : ℕ → ℤ × ℤ

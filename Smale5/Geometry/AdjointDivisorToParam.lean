@@ -19,7 +19,7 @@ open Matrix
 private abbrev QbarD := AlgebraicNumbers
 private abbrev QbarFunD := RatFunc AlgebraicNumbers
 
-/-! ### 1. Homogeneous Pullback Evaluation and Degree Bounds -/
+/-! ## Homogeneous pullbacks and degree bounds -/
 
 /-- Evaluating a homogeneous degree-`k` ternary polynomial `P ∈ ℚ̄[X₀, X₁, X₂]` at
 `(A/C, B/C, 1)` in `RatFunc ℚ̄` equals `P(A, B, C) / C^k`. -/
@@ -136,7 +136,7 @@ theorem natDegree_aeval_homog_le {P : MvPolynomial (Fin 3) QbarD} {k m : ℕ}
     _ = (e 0 + e 1 + e 2) * m := by ring
     _ = k * m := by rw [hdeg]
 
-/-! ### 2. Linear Independence of Residual Polynomials and Linear Recovery -/
+/-! ## Linear independence and coordinate recovery -/
 
 /-- If `P₀, P₁, P₂` are `ℚ`-linearly independent homogeneous degree-`k` forms (`k < d`) and
 `Pᵢ(A, B, C) = D * qᵢ` for a nonzero polynomial `D`, then `q₀, q₁, q₂` are `ℚ̄`-linearly
@@ -214,8 +214,7 @@ theorem linIndep_residual_deg_le_two
   · exact hzero.2.1
   · exact hzero.2.2
 
-/-- **Linear Recovery from Three Linearly Independent Degree-`≤ 2` Polynomials**:
-Any three `ℚ̄`-linearly independent polynomials `q₀, q₁, q₂ ∈ ℚ̄[t]` of `natDegree ≤ 2`
+/-- Any three `ℚ̄`-linearly independent polynomials `q₀, q₁, q₂ ∈ ℚ̄[t]` of `natDegree ≤ 2`
 form a basis of `ℚ̄[t]_{≤ 2}`, hence there exist homogeneous degree-1 forms
 `L₁, L₂ ∈ ℚ̄[U, V, W]` with `L₁(q₀, q₁, q₂) = t` and `L₂(q₀, q₁, q₂) = 1`. -/
 theorem exists_linear_recovery_of_linIndep_deg_le_two
@@ -312,9 +311,9 @@ theorem exists_linear_recovery_of_linIndep_deg_le_two
       ← Algebra.smul_def]
     exact hβ_poly
 
-/-! ### 3. Non-Vanishing at a Parameter Point `t₀ ∈ ℚ̄` -/
+/-! ## Nonvanishing at `t₀` -/
 
-/-- Helper: `MvPolynomial.eval v (homogEvalLinear p m L₁ L₂) = (eval v L₂)^m * p.eval (eval v L₁ / eval v L₂)`. -/
+/-- `MvPolynomial.eval v (homogEvalLinear p m L₁ L₂) = (eval v L₂)^m * p.eval (eval v L₁ / eval v L₂)`. -/
 private lemma eval_homogEvalLinear_eq
     {p : Polynomial QbarD} {m : ℕ} (hp : p.natDegree ≤ m)
     (L₁ L₂ : MvPolynomial (Fin 3) QbarD) (v : Fin 3 → QbarD)
@@ -338,7 +337,7 @@ private lemma eval_homogEvalLinear_eq
   dsimp only [a, b]
   ring
 
-/-- Helper: a homogeneous degree-1 form scales linearly under scalar multiplication of its input. -/
+/-- A homogeneous degree-1 form scales linearly under scalar multiplication of its input. -/
 private lemma eval_homog_one_scale {L : MvPolynomial (Fin 3) QbarD} (hL : L.IsHomogeneous 1)
     (c : QbarD) (v : Fin 3 → QbarD) :
     MvPolynomial.eval (fun i => c * v i) L = c * MvPolynomial.eval v L := by
@@ -360,13 +359,8 @@ private lemma eval_homog_one_scale {L : MvPolynomial (Fin 3) QbarD} (hL : L.IsHo
         ring
     _ = c * (L.coeff e * (v 0 ^ e 0 * v 1 ^ e 1 * v 2 ^ e 2)) := by rw [hpow]
 
-/-- **Non-Vanishing at a Parameter Point**:
-If `P₀, P₁, P₂` are homogeneous of degree `k` with `Pᵢ(A, B, C) = D * qᵢ`, `L₁, L₂` are
-homogeneous of degree `1` with `L₁(q₀, q₁, q₂) = X` and `L₂(q₀, q₁, q₂) = 1`, and `t₀ ∈ ℚ̄`
-satisfies `C.eval t₀ ≠ 0`, `A.eval t₀ / C.eval t₀ = x₀`, `B.eval t₀ / C.eval t₀ = y₀`, and
-`D.eval t₀ ≠ 0`, then:
-1. `(evalInt3 P₀ x₀ y₀ 1, evalInt3 P₁ x₀ y₀ 1, evalInt3 P₂ x₀ y₀ 1) ≠ (0, 0, 0)`;
-2. `MvPolynomial.eval (P(x₀, y₀, 1)) (homogEvalLinear C m L₁ L₂) ≠ 0`. -/
+/-- The residual linear forms ensure that the adjoint coordinates and the denominator of the
+inverse do not vanish at the chosen parameter. -/
 theorem eval_homogEvalLinear_ne_zero_of_param_point
     {k m : ℕ} {P₀ P₁ P₂ : IntTernPoly}
     (hP₀ : P₀.IsHomogeneous k) (hP₁ : P₁.IsHomogeneous k) (hP₂ : P₂.IsHomogeneous k)
@@ -455,16 +449,10 @@ theorem eval_homogEvalLinear_ne_zero_of_param_point
       mul_div_cancel_left₀ t₀ hc₀_ne]
     exact mul_ne_zero (pow_ne_zero m hc₀_ne) hC_t₀
 
-/-! ### 4. Adjoint Divisor and Adjoint Matrix → Full `CanonicalParam g` -/
+/-! ## Parametrization from the adjoint divisor and matrix -/
 
-/-- **Adjoint Divisor → `CanonicalParam g` Bridge**:
-Given an absolutely irreducible nonhyperbolic curve `g` (`d = g.totalDegree`, `maxCoeff2 g ≤ HF`),
-a `RatFunc ℚ̄` parametrization `(A/C, B/C)` of degree `≤ m`, a finite parameter `t₀ ∈ ℚ̄` hitting
-an integer zero `(x₀, y₀)` of `g` (`C.eval t₀ ≠ 0`), three `ℚ`-linearly independent homogeneous
-degree-`k` integer forms `(P₀, P₁, P₂)` (`k < d ≤ 2 * k`, `maxCoeff3 ≤ HP`), and a nonzero
-divisor `D ∈ ℚ̄[t]` with `k * m ≤ D.natDegree + 2`, `D.eval t₀ ≠ 0`, and `D ∣ Pᵢ(A, B, C)`,
-unconditionally constructs a full `CanonicalParam g` with explicit polynomial bit-size bound
-and full nonsingular integer-point surjectivity. -/
+/-- A basis subject to the adjoint divisor conditions gives a bounded parametrization of the
+nonsingular integer points. -/
 theorem effective_adjoint_divisor_to_canonicalParam
     {g : IntBivPoly} {d k m HF HP : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)
@@ -552,7 +540,7 @@ theorem effective_adjoint_divisor_to_canonicalParam
   have hP₀_ev := hP_ev hP₀_hom hq₀
   have hP₁_ev := hP_ev hP₁_hom hq₁
   have hP₂_ev := hP_ev hP₂_hom hq₂
-  -- Helper: scaling by `lam` in `QbarFunD` for homogeneous degree-1 `L`.
+  -- Scaling by `lam` in `QbarFunD` for homogeneous degree-1 `L`.
   have haev_L_scale : ∀ {L : MvPolynomial (Fin 3) QbarD}, L.IsHomogeneous 1 →
       MvPolynomial.aeval ![lam * alg q₀, lam * alg q₁, lam * alg q₂] L =
         lam * alg (MvPolynomial.aeval ![q₀, q₁, q₂] L) := by
@@ -618,14 +606,8 @@ theorem effective_adjoint_divisor_to_canonicalParam
     hq₀_deg hq₁_deg hq₂_deg hP₀_ev hP₁_ev hP₂_ev
     hL₁ hL₂ hL₂_ne hrec hq₀_ne
 
-/-- **Adjoint Linear System Matrix → `CanonicalParam g`**:
-Combines `effective_adjoint_basis` (Siegel/Cramer integer basis extraction) with
-`effective_adjoint_divisor_to_canonicalParam`: given an integer constraint matrix
-`A_mat : Matrix (Fin M) (Fin (ternMonoms k).card) ℤ` with entry height `≤ H_A` whose rational
-kernel has dimension `≥ 3` and every integer kernel vector `v` yields a degree-`k` form
-`P = ternPolyOfVec k v` divisible by `D` of degree `≥ k * m - 2` (`D.eval t₀ ≠ 0`),
-unconditionally produces a full `CanonicalParam g` with explicit polynomial bit-size bound
-depending only on `d, k, m, HF, H_A` and full nonsingular integer-point surjectivity. -/
+/-- Extract an integer basis from the adjoint matrix by the Siegel and Cramer bounds, then apply
+the adjoint divisor construction. -/
 theorem effective_adjoint_matrix_to_canonicalParam
     {g : IntBivPoly} {d k m M HF H_A : ℕ}
     (hg : IsAbsIrreducible g) (hdegX : 1 ≤ g.degreeOf 0) (hdegY : 1 ≤ g.degreeOf 1)

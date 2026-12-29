@@ -12,7 +12,7 @@ namespace Smale5.Machine
 
 open BitPolyAlgebra Binary BitPolyArith
 
-/-! ### 1. 9-state DFA scanning `encodeIntList` tokens -/
+/-! ## A nine-state automaton for `encodeIntList` -/
 
 /-- States of the left-to-right DFA validating canonical `encodeIntBits` streams:
 - `0` (`START`): expecting sign bit of next integer (accepting state)
@@ -227,7 +227,7 @@ theorem dfaRunBits_bitPoly {m : ℕ} {f : (Fin m → List Bool) → List Bool} (
     BitPoly (fun v => dfaRunBits (f v)) :=
   dfaRunBitsAux_bitPoly (BitPoly.reverse hf)
 
-/-! ### 2. Soundness and Completeness of the DFA with respect to `decodeIntList` -/
+/-! ## Correctness of the integer-list automaton -/
 
 private theorem dfaRun_dead (toks xs : List Bool) :
     (dfaRun 8 toks xs).1 = 8 := by
@@ -518,7 +518,7 @@ theorem decodeIntList_of_dfaRun (xs toks : List Bool)
   refine ⟨cs, hlen, ?_, by simpa using htoks⟩
   rwa [← hlen]
 
-/-! ### 3. `isValidDenseBits`: `BitPoly` syntax checker for `decodeDense` -/
+/-! ## Recognizing dense encodings in `BitPoly` -/
 
 /-- Check if `x` is a valid canonical dense encoding of degree `d = dU.length`. -/
 def isValidDenseAtDeg (x dU : List Bool) : List Bool :=

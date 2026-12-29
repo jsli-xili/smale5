@@ -4,15 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiashuo Li
 -/
 
-import Smale5.Complexity.Theorem12
+import Smale5.Complexity.Theorems1And2
 import Smale5.Parametrization.Clause3Assembly
 import Smale5.Local.EffectiveEisenstein
 
 /-! # Theorem 2 from the parametrization bound
 
-The verifier for the promise problem uses only the third clause of
-NonhyperbolicParamHyp. Neither a quantitative height bound nor a finiteness theorem is
-required.
+The promise verifier uses only the third clause of `NonhyperbolicParamHyp`.
 -/
 
 set_option autoImplicit false
@@ -24,8 +22,8 @@ open Smale5.Machine
 
 namespace Smale5
 
-/-- **Clause 3 of `NonhyperbolicParamHyp`**: effective polynomial-size canonical
-parametrization for nonhyperbolic absolutely irreducible curves with a nonsingular integer zero. -/
+/-- The third clause of `NonhyperbolicParamHyp` gives a bounded parametrization covering every
+nonsingular integer point. -/
 def Clause3Hyp : Prop :=
   ∃ Cp Dp : ℕ, ∀ g : IntBivPoly,
     IsAbsIrreducible g →
@@ -136,8 +134,7 @@ theorem nonhyperbolic_feasibility_witness_completeness_of_clause3 (hC3 : Clause3
             10000 * N ^ (60 * Dp + 10) := by omega
         exact le_trans (by omega) (le_trans hbig (Nat.mul_le_mul_right _ (by omega)))
 
-/-- **Theorem 2**: `InPromiseNP NonhyperbolicPromise FeasibilityLang`
-follows from `Clause3Hyp` alone. -/
+/-- The third clause alone suffices for Theorem 2. -/
 theorem theorem2_of_clause3 (hC3 : Clause3Hyp) :
     InPromiseNP NonhyperbolicPromise FeasibilityLang := by
   obtain ⟨Cw, Dw, hcomp⟩ := nonhyperbolic_feasibility_witness_completeness_of_clause3 hC3

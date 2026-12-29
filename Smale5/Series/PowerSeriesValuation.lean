@@ -189,19 +189,8 @@ theorem powerSeriesBivPoly_eval_eq_zero_of_bivTrunc_root
   rw [powerSeriesBivPoly_eval_coeff_eq_cauchy hc]
   exact hzero
 
-/--
-**Coefficient-Gauss valuation extension for a monic formal-series root.**
-
-Let `A` be a local domain embedded in a field `K`.  The prime of `A⟦T⟧` is the kernel of
-coefficientwise reduction to `ResidueField A`.  Localizing the image at this prime keeps `T`
-invertible.  Every actual Laurent-series root of a monic polynomial over `A⟦T⟧` is integral
-over the resulting dominating valuation subring, hence belongs to it.
-
-The returned map `fV` records the embedding of the entire coefficient power-series ring into
-that valuation subring.  Its constant restriction is local, and `fV X` is a unit.  Thus the
-induced residue-field map on constants and the nonzero residue of `T` are both available for
-subsequent residue-factor arguments.
--/
+/-- Extend the coefficient Gauss valuation to a field containing the chosen formal root, keeping
+the residue of `T` nonzero. -/
 theorem exists_coefficient_gauss_valuation_subring_of_monic_root
     {A K : Type*} [CommRing A] [IsDomain A] [IsLocalRing A] [Field K]
     (ι : A →+* K) (hι : Function.Injective ι)
@@ -419,13 +408,7 @@ theorem cornerCoefficientSeries_residue_eq_trunc_eval
     residue_powerSeries_eq_trunc_eval_of_tail_mem_maximalIdeal
       V fV hkerV g (d * M.a + 1) htail
 
-/-! ### Full coefficient-residue embedding
-
-The coefficientwise reduction map is surjective; the two
-localization criteria give exactly its kernel after mapping into the residue field.
-This constructs the full Laurent-series embedding, not merely an embedding of
-polynomials or rational functions.
--/
+/-! ## Embedding the coefficient residue field -/
 
 theorem exists_residueLaurentSeries_embedding
     {A L : Type*} [CommRing A] [IsLocalRing A] [Field L]
@@ -572,17 +555,9 @@ theorem residuePolynomialEvalRingHom_injective
     (LaurentSeries (IsLocalRing.ResidueField A))
   exact σ.injective hxy
 
-/--
-**Extension of the coefficient Gauss valuation for a strict unit-leading corner model.**
-
-The truncation-level root data `M.hroot₁` is first upgraded to an exact root equation in
-`PowerSeries M.L`.  The coefficient family is then lifted to the valuation subring of the
-chosen finite place.  Applying the preceding local-subring/valuation-ring argument places the
-given formal root in a valuation subring in which the coefficient map is local and `T` remains
-a unit.
-
-No coefficientwise integrality of `M.y₁` is assumed or concluded.
--/
+/-- Lift the truncated identities to a power series equation and extend the valuation so that the
+coefficient map is local and `T` is a unit. This does not imply coefficientwise integrality
+of the root. -/
 theorem exists_corner_root_coefficient_gauss_valuation
     {d : ℕ} (M : StrictUnitLeadingCornerModel d) :
     ∃ V : ValuationSubring (LaurentSeries M.L),
@@ -817,12 +792,11 @@ theorem exists_corner_actual_residue_root
   exact ⟨Gbar, hGcoeff, hΔcoeff, V, ρ, α, hρX, hρinj, hrootGbar,
     σ, hρσ, yV, rfl, rfl, fV, hcomp, hσ⟩
 
-/-! ### The second, T-adic residue
+/-! ## The second residue valuation
 
-The valuation used to obtain the actual coefficient residue has `T` a unit.
-The valuation in this theorem is a different valuation: it dominates the local
-ring of power series in `T`. It therefore makes `T` a nonunit. Keeping these
-two rings separate is necessary for the later ramification argument. -/
+The coefficient valuation makes `T` a unit. The second valuation dominates the local ring of
+power series in `T`, so `T` is a nonunit there.
+-/
 
 theorem exists_tAdic_valuation_specialization_of_monic_root
     {κ E : Type*} [Field κ] [Field E]

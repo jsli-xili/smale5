@@ -14,13 +14,13 @@ open scoped BigOperators
 
 namespace Smale5
 
-/-! ### 1. Unit-Leading Formal Power Series and Discrete-Valuation Gauss Maximum -/
+/-! ## The Gauss maximum for a discrete valuation -/
 
 section UnitLeadingBasics
 
 variable {K : Type*} [Field K]
 
-/-- A formal power series `f : ℕ → K` is **unit-leading** at order `ν` with respect to `v` if
+/-- A formal power series `f : ℕ → K` is unit-leading at order `ν` with respect to `v` if
 `f ν ≠ 0`, `f k = 0` for all `k < ν`, and `v (f k) ≤ v (f ν)` for all `k : ℕ`. -/
 def IsUnitLeading {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
     (v : Valuation K Γ₀) (f : ℕ → K) (ν : ℕ) : Prop :=
@@ -35,7 +35,7 @@ theorem isUnitLeading_unique {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ�
   · exact h₁.1 (h₂.2.1 ν₁ hlt)
   · exact h₂.1 (h₁.2.1 ν₂ hgt)
 
-/-- Local helper: valuation of a `Finset.sum` is bounded by any uniform upper bound. -/
+/-- Valuation of a `Finset.sum` is bounded by any uniform upper bound. -/
 private lemma val_finset_sum_le_gn {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
     (v : Valuation K Γ₀) {ι : Type*} (s : Finset ι) (f : ι → K) (B : Γ₀)
     (hf : ∀ i ∈ s, v (f i) ≤ B) : v (∑ i ∈ s, f i) ≤ B := by
@@ -47,7 +47,7 @@ private lemma val_finset_sum_le_gn {Γ₀ : Type*} [LinearOrderedCommGroupWithZe
     exact le_trans (v.map_add _ _) (max_le (hf a (Finset.mem_insert_self _ _))
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi)))
 
-/-- Local helper: strict upper bound on a `Finset.sum` when `0 < B`. -/
+/-- Strict upper bound on a `Finset.sum` when `0 < B`. -/
 private lemma val_finset_sum_lt_gn {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
     (v : Valuation K Γ₀) {ι : Type*} (s : Finset ι) (f : ι → K) {B : Γ₀} (hB : 0 < B)
     (hf : ∀ i ∈ s, v (f i) < B) : v (∑ i ∈ s, f i) < B := by
@@ -191,7 +191,7 @@ theorem exists_min_maxVal
   rw [ha_eq]
   exact lt_of_le_of_ne hle hne_M
 
-/-- **Converse of Gauss's Lemma for Unit-Leading Power Series** (all discrete valuations,
+/-- Converse of Gauss's Lemma for Unit-Leading Power Series (all discrete valuations,
 including wild primes): if `cauchyMul f g` is unit-leading at `ν` and both `f` and `g` have
 bounded valuations, then there exist `ν_f, ν_g` with `ν_f + ν_g = ν` such that
 `IsUnitLeading v f ν_f` and `IsUnitLeading v g ν_g`. -/
@@ -347,7 +347,7 @@ lemma bounded_cauchyProdList {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ�
     rw [cauchyProdList]
     exact bounded_cauchyMul v (hbd f (by simp)) (ih fun g hg => hbd g (by simp [hg]))
 
-/-- **List Gauss's Lemma**: if a finite Cauchy product of valuation-bounded formal power series
+/-- List Gauss's Lemma: if a finite Cauchy product of valuation-bounded formal power series
 is unit-leading, then every factor in the list is unit-leading. -/
 theorem isUnitLeading_of_cauchyProdList
     (v : Valuation K (WithZero (Multiplicative ℤ)))
@@ -371,21 +371,14 @@ theorem isUnitLeading_of_cauchyProdList
 
 end UnitLeadingBasics
 
-/-! ### 2. Split-Root Clean-Newton-Slope Obstruction for Tame Depressed Series -/
+/-! ## Newton slopes of tame depressed series with integral roots -/
 
 section SplitRootCleanSlope
 
 variable {K : Type*} [Field K]
 
-/-- **Tame Depressed Split-Root Clean Minimal-Order Theorem**:
-suppose `y : Fin d → ℕ → K` (`1 ≤ d`) are `v`-integral formal power series with `v (d : K) = 1`,
-depressed (`∀ k, ∑ i, y i k = 0`), non-trivial mod `𝔪_v` (`∃ i k, v (y i k) = 1`), and such that
-every pairwise difference `y i - y j` (`i ≠ j`) is unit-leading.
-If `α : ℕ` is the minimal `T`-order of `y` (`∀ i, ∀ k < α, y i k = 0` and `∃ i, y i α ≠ 0`),
-then at least one `y i α` must be a `v`-unit (`∃ i, v (y i α) = 1`).
-
-In particular, there can be no nonzero sub-face `𝔪_v`-coefficients strictly below the minimal
-unit Newton slope. -/
+/-- Under the splitting and trace hypotheses, some root has a unit coefficient at the first order
+at which the roots do not all vanish. -/
 theorem tame_depressed_split_roots_minOrder_unit
     {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
     (v : Valuation K Γ₀) {d α : ℕ} (y : Fin d → ℕ → K)
@@ -401,7 +394,7 @@ theorem tame_depressed_split_roots_minOrder_unit
   push Not at hall
   have hlt_all : ∀ i : Fin d, v (y i α) < 1 :=
     fun i => lt_of_le_of_ne (hy_int i α) (hall i)
-  -- Step 1: Not all `y i α` can be equal (otherwise `d * y i₀ α = ∑ i, y i α = 0`,
+  -- Not all `y i α` can be equal (otherwise `d * y i₀ α = ∑ i, y i α = 0`,
   -- contradicting `y i₀ α ≠ 0` and `v d = 1`).
   obtain ⟨i₀, hi₀⟩ := hα_ne
   have hex_neq : ∃ j₀ : Fin d, y i₀ α ≠ y j₀ α := by
@@ -416,7 +409,7 @@ theorem tame_depressed_split_roots_minOrder_unit
       intro h0; rw [h0, map_zero] at hvd; exact zero_ne_one hvd
     exact (mul_ne_zero hd_ne hi₀) hsum
   obtain ⟨j₀, hij₀⟩ := hex_neq
-  -- Step 2: Any pair `(i, j)` with `y i α ≠ y j α` has `v (y i k - y j k) < 1` for all `k`.
+  -- Any pair `(i, j)` with `y i α ≠ y j α` has `v (y i k - y j k) < 1` for all `k`.
   have hpair_lt : ∀ i j : Fin d, y i α ≠ y j α → ∀ k, v (y i k - y j k) < 1 := by
     intro i j hne_α k
     have hne_idx : i ≠ j := fun h => hne_α (h ▸ rfl)
@@ -432,7 +425,7 @@ theorem tame_depressed_split_roots_minOrder_unit
         ≤ v (y i α - y j α) := hν.2.2 k
       _ ≤ max (v (y i α)) (v (y j α)) := v.map_sub _ _
       _ < 1 := max_lt (hlt_all i) (hlt_all j)
-  -- Step 3: By the complete-multipartite triangle inequality (via `i₀` or `j₀`),
+  -- By the complete-multipartite triangle inequality (via `i₀` or `j₀`),
   -- every pair `(i, j)` satisfies `v (y i k - y j k) < 1` for all `k`.
   have hall_diff_lt : ∀ i j : Fin d, ∀ k, v (y i k - y j k) < 1 := by
     intro i j k
@@ -450,7 +443,7 @@ theorem tame_depressed_split_roots_minOrder_unit
         have hsplit : y i k - y j k = (y i k - y j₀ k) - (y j k - y j₀ k) := by ring
         rw [hsplit]
         exact lt_of_le_of_lt (v.map_sub _ _) (max_lt (hpair_lt i j₀ hi' k) (hpair_lt j j₀ hj' k))
-  -- Step 4: Since `d * y i k = ∑ j, (y i k - y j k)` and `v d = 1`, we get `v (y i k) < 1`
+  -- Since `d * y i k = ∑ j, (y i k - y j k)` and `v d = 1`, we get `v (y i k) < 1`
   -- for all `i, k`, contradicting `hnontriv`.
   obtain ⟨i_u, k_u, hunit⟩ := hnontriv
   have hid : (d : K) * y i_u k_u = ∑ j : Fin d, (y i_u k_u - y j k_u) := by
@@ -462,8 +455,7 @@ theorem tame_depressed_split_roots_minOrder_unit
   rw [map_mul, hvd, one_mul, hunit] at hlt1
   exact lt_irrefl 1 hlt1
 
-/-- **Constant-Term Vanishing Corollary for Tame Depressed Split Roots**:
-under the hypotheses of `tame_depressed_split_roots_minOrder_unit`, if every root lies in the
+/-- Under the hypotheses of `tame_depressed_split_roots_minOrder_unit`, if every root lies in the
 single residue cluster at `0` (`∀ i, v (y i 0) < 1`), then all constant terms vanish identically:
 `∀ i, y i 0 = 0`. -/
 theorem tame_depressed_split_roots_vanish_const

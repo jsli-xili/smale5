@@ -21,7 +21,7 @@ open scoped Polynomial
 
 private abbrev QbarP := AlgebraicClosure ℚ
 
-/-! ### 1. Complex Embedding and Galois Invariance of `ℚ̄` -/
+/-! ## Complex embeddings and Galois invariance -/
 
 /-- `QbarP` is a normal extension of `ℚ`. -/
 private lemma normal_rat_qbarP : Normal ℚ QbarP :=
@@ -102,8 +102,8 @@ theorem exists_int_of_forall_algHom_eq_of_isIntegral {z : QbarP}
   rw [← hq, ← hn]
   simp
 
-/-- Polynomial version: if every coefficient of `P ∈ ℚ̄[X]` is an algebraic integer and `P` is
-invariant under every `g : ℚ̄ →ₐ[ℚ] ℚ̄`, then `P` lifts to `P_Z ∈ ℤ[X]` of the same `natDegree`. -/
+/-- A polynomial in `ℚ̄[X]` with integral coefficients fixed by all `ℚ`-automorphisms lifts to
+`ℤ[X]` with the same degree. -/
 theorem exists_intPoly_of_forall_algHom_map_eq {P : Polynomial QbarP}
     (hint : ∀ k, IsIntegral ℤ (P.coeff k))
     (hfix : ∀ g : QbarP →ₐ[ℚ] QbarP, P.map g.toRingHom = P) :
@@ -133,7 +133,7 @@ theorem exists_intPoly_of_forall_algHom_map_eq {P : Polynomial QbarP}
     exact (Polynomial.natDegree_map_eq_of_injective Int.cast_injective P_Z).symm
   exact ⟨P_Z, hmap, hdeg⟩
 
-/-! ### 2. `ℓ¹` Coefficient Norm Bound for Products of Linear Factors over `ℂ` -/
+/-! ## Coefficient norms of products of linear factors -/
 
 /-- `ℓ¹` norm of the coefficients of a complex polynomial. -/
 noncomputable def complexPolyL1Norm (p : ℂ[X]) : ℝ :=
@@ -223,10 +223,9 @@ theorem coeff_norm_prod_X_sub_C_le {ι : Type*} [DecidableEq ι] (s : Finset ι)
           _ = (1 + R) ^ t.card * (1 + R) := by ring
   exact le_trans (coeff_norm_le_complexPolyL1Norm _ k) hL1
 
-/-! ### 3. Effective Primitive Element Theorem with Linear Conjugate Bound -/
+/-! ## A primitive element with bounded conjugates -/
 
-/-- **Effective Primitive Element Theorem**:
-Given algebraic integers `α : Fin r → ℚ̄` with conjugate norm bound `‖σ (α j)‖ ≤ B` (`1 ≤ B`)
+/-- Given algebraic integers `α : Fin r → ℚ̄` with conjugate norm bound `‖σ (α j)‖ ≤ B` (`1 ≤ B`)
 and `L = ℚ(α_0, ..., α_{r-1})` of degree `m = [L : ℚ]`, there exists a linear combination
 `θ = ∑ j, c j * α j` with `0 ≤ c j ≤ m^2` such that:
 1. `θ ∈ L`,
@@ -256,7 +255,7 @@ theorem exists_effective_primitive_element {r B : ℕ} (_hB : 1 ≤ B)
   have hcard_emb : Fintype.card (L →ₐ[ℚ] QbarP) = m := AlgHom.card ℚ L QbarP
   have hαL : ∀ j : Fin r, α j ∈ L := fun j =>
     IntermediateField.subset_adjoin ℚ (Set.range α) ⟨j, rfl⟩
-  -- Helper: given a prefix sum `s ∈ L` and a new element `a ∈ L`, there exists `c ≤ m^2` such that
+  -- Given a prefix sum `s ∈ L` and a new element `a ∈ L`, there exists `c ≤ m^2` such that
   -- any two embeddings `σ₁, σ₂ : L →ₐ[ℚ] QbarP` agreeing on `s + c * a` agree on both `s` and `a`.
   have hstep : ∀ (s a : L), ∃ c : ℕ, c ≤ m ^ 2 ∧
       ∀ σ₁ σ₂ : L →ₐ[ℚ] QbarP,
@@ -492,9 +491,9 @@ private lemma squarefree_prod_X_sub_C {K : Type*} [Field K] {ι : Type*} [Decida
           (hcop_d.mul_right hcop_d).symm.dvd_of_dvd_mul_left hd
         exact ih hxt d hd_dvd_t
 
-/-! ### 4. Minimal Polynomial and Euler-Lagrange Discriminant Representation -/
+/-! ## Minimal polynomials and interpolation -/
 
-/-- Helper: every `g : QbarP →ₐ[ℚ] QbarP` induces a permutation of `L →ₐ[ℚ] QbarP` via
+/-- Every `g : QbarP →ₐ[ℚ] QbarP` induces a permutation of `L →ₐ[ℚ] QbarP` via
 left composition `σ ↦ g.comp σ`. -/
 private noncomputable def algHomPerm {L : IntermediateField ℚ QbarP} [FiniteDimensional ℚ L]
     (g : QbarP →ₐ[ℚ] QbarP) : (L →ₐ[ℚ] QbarP) ≃ (L →ₐ[ℚ] QbarP) :=
@@ -506,17 +505,9 @@ private noncomputable def algHomPerm {L : IntermediateField ℚ QbarP} [FiniteDi
       exact g.toRingHom.injective (AlgHom.congr_fun heq x)
     exact (Finite.injective_iff_bijective).mp hinj
 
-/-- **Effective Primitive Polynomial Representation (Algebraic Integer Case)**:
-Given algebraic integers `α : Fin r → ℚ̄` with conjugate norm bound `‖σ (α j)‖ ≤ B` (`1 ≤ B`)
-and `L = ℚ(α_0, ..., α_{r-1})` of degree `m = [L : ℚ]` (`1 ≤ m`), constructs:
-- a primitive element `θ ∈ L`,
-- its monic minimal polynomial `f_θ ∈ ℤ[X]` (`natDegree = m`, irreducible over `ℚ`,
-  squarefree over `ℚ̄`, `f_θ(θ) = 0`),
-- a nonzero rational integer denominator `D_θ ∈ ℤ \ {0}`,
-- integer polynomials `P : Fin r → ℤ[X]` of degree `< m`,
-such that for every embedding `σ : L →ₐ[ℚ] ℚ̄` and every `j : Fin r`:
-`P_j(σ θ) = D_θ * σ(α_j)`,
-with explicit polynomial-bit-size bounds on `f_θ`, `D_θ`, and `P_j`. -/
+/-- Represent the algebraic integers `α j` by integer polynomials in one primitive element. A
+common denominator works under every embedding, with bounds on its bit length and on the
+coefficients. -/
 theorem exists_primitive_poly_representation {r B : ℕ} (hB : 1 ≤ B)
     (ι : QbarP →+* ℂ) (α : Fin r → QbarP)
     (hα_int : ∀ j : Fin r, IsIntegral ℤ (α j))
@@ -548,7 +539,7 @@ theorem exists_primitive_poly_representation {r B : ℕ} (hB : 1 ≤ B)
   have hcard_emb : Fintype.card (L →ₐ[ℚ] QbarP) = m := AlgHom.card ℚ L QbarP
   have hαL : ∀ j : Fin r, α j ∈ L := fun j =>
     IntermediateField.subset_adjoin ℚ (Set.range α) ⟨j, rfl⟩
-  -- Step 1: Pick the effective primitive element `θ ∈ L`.
+  -- Pick the effective primitive element `θ ∈ L`.
   obtain ⟨c, _hc_le, hθL, hθ_int, hθ_sep, hθ_norm⟩ :=
     exists_effective_primitive_element hB α hα_int hα_norm
   let θ : L := ⟨∑ j : Fin r, (c j : QbarP) * α j, hθL⟩
@@ -573,7 +564,7 @@ theorem exists_primitive_poly_representation {r B : ℕ} (hB : 1 ≤ B)
     have h2 := hα_norm (ι.comp (σ.liftNormal QbarP).toRingHom) j
     change ‖ι ((σ.liftNormal QbarP) (α j))‖ ≤ (B : ℝ) at h2
     rwa [h1] at h2
-  -- Step 2: Construct `f_Qbar(X) = ∏ σ, (X - C (σ θ))` over `QbarP`, and descend to `f_θ ∈ ℤ[X]`.
+  -- Construct `f_Qbar(X) = ∏ σ, (X - C (σ θ))` over `QbarP`, and descend to `f_θ ∈ ℤ[X]`.
   let f_Qbar : Polynomial QbarP :=
     ∏ σ : L →ₐ[ℚ] QbarP, (Polynomial.X - Polynomial.C (σ θ))
   have hf_Qbar_monic : f_Qbar.Monic :=
@@ -681,7 +672,7 @@ theorem exists_primitive_poly_representation {r B : ℕ} (hB : 1 ≤ B)
     have hq_one : q = 1 := Polynomial.eq_one_of_monic_natDegree_zero hq_monic hq_deg
     rw [hq, hq_one, mul_one]
     exact hμ_irred
-  -- Step 3: Height bound for `f_θ`: `maxCoeff1 f_θ ≤ (1 + R)^m`.
+  -- Height bound for `f_θ`: `maxCoeff1 f_θ ≤ (1 + R)^m`.
   have hf_height : maxCoeff1 f_θ ≤ (1 + R) ^ m := by
     have hcoeff_bound : ∀ k, (f_θ.coeff k).natAbs ≤ (1 + R) ^ m := by
       intro k
@@ -711,7 +702,7 @@ theorem exists_primitive_poly_representation {r B : ℕ} (hB : 1 ≤ B)
     apply Finset.sup_le
     intro k _
     exact hcoeff_bound k
-  -- Step 4: Construct the discriminant `D_θ = ∏_ρ ∏_{τ ≠ ρ} (ρ θ - τ θ) ∈ ℤ \ {0}` and
+  -- Construct the discriminant `D_θ = ∏_ρ ∏_{τ ≠ ρ} (ρ θ - τ θ) ∈ ℤ \ {0}` and
   -- Euler-Lagrange polynomials `P_j ∈ ℤ[X]`.
   let dval : (L →ₐ[ℚ] QbarP) → QbarP := fun ρ =>
     ∏ τ ∈ Finset.univ.erase ρ, (ρ θ - τ θ)
@@ -774,7 +765,7 @@ theorem exists_primitive_poly_representation {r B : ℕ} (hB : 1 ≤ B)
             exact pow_le_pow_right₀ hge1 (Nat.mul_le_mul_right m (Nat.sub_le m 1))
         _ = (((2 * R + 1) ^ (m * m) : ℕ) : ℝ) := by push_cast; rfl
     exact_mod_cast hreal
-  -- Step 5: Construct Euler-Lagrange polynomials `P_Qbar j` and descend to `P j ∈ ℤ[X]`.
+  -- Construct Euler-Lagrange polynomials `P_Qbar j` and descend to `P j ∈ ℤ[X]`.
   let P_Qbar : Fin r → Polynomial QbarP := fun j =>
     ∑ σ : L →ₐ[ℚ] QbarP,
       Polynomial.C (σ ⟨α j, hαL j⟩ * (∏ ρ ∈ Finset.univ.erase σ, dval ρ)) *
@@ -923,7 +914,7 @@ theorem exists_primitive_poly_representation {r B : ℕ} (hB : 1 ≤ B)
       exact_mod_cast hreal
     exact ⟨Pj, hPj_map, hPj_deg, hPj_bound⟩
   choose P hP_map hP_deg hP_bound using hP_descend
-  -- Step 6: Verify the exact Euler-Lagrange evaluation identity `P_j(σ θ) = D_θ * σ(α_j)`.
+  -- Verify the exact Euler-Lagrange evaluation identity `P_j(σ θ) = D_θ * σ(α_j)`.
   have hP_eval : ∀ (σ : L →ₐ[ℚ] QbarP) (j : Fin r),
       ((P j).map (Int.castRingHom QbarP)).eval (σ θ) =
         (D_θ : QbarP) * σ ⟨α j, hαL j⟩ := by
@@ -950,14 +941,8 @@ theorem exists_primitive_poly_representation {r B : ℕ} (hB : 1 ≤ B)
   exact ⟨θ, f_θ, D_θ, P, hf_monic, hf_deg, hm_pos, hf_irred, hf_sqf, hf_eval_θ, hD_ne,
     hP_deg, hP_eval, hf_height, hD_bound, hP_bound⟩
 
-/-- **Denominator-Cleared Primitive Polynomial Representation (General Algebraic Numbers)**:
-Given algebraic numbers `y : Fin r → ℚ̄` with a common integer denominator `D_den ≥ 1`
-(`∀ j, IsIntegral ℤ ((D_den : ℚ̄) * y j)`) and conjugate norm bound `‖σ (y j)‖ ≤ B_∞` (`1 ≤ B_∞`),
-produces a primitive element `θ` of `L = ℚ(y_0, ..., y_{r-1})` (`m = [L : ℚ]`), its monic
-minimal polynomial `f_θ ∈ ℤ[X]`, a nonzero integer denominator `q_den ∈ ℤ \ {0}`, and
-integer polynomials `P : Fin r → ℤ[X]` of degree `< m` such that
-`P_j(σ θ) = q_den * σ(y_j)` for every `σ : L →ₐ[ℚ] ℚ̄` and `j : Fin r`, with explicit
-polynomial-bit-size bounds in `(r, m, D_den, B_∞)`. -/
+/-- Clear the common denominator before choosing a primitive element. The resulting polynomial
+identities hold under every embedding. -/
 theorem exists_primitive_poly_representation_rat {r D_den B_inf : ℕ}
     (hD_pos : 1 ≤ D_den) (hB_pos : 1 ≤ B_inf)
     (ι : QbarP →+* ℂ) (y : Fin r → QbarP)

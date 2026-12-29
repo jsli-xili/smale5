@@ -10,15 +10,15 @@ import Smale5.Arithmetic.FactorHeightBound
 
 /-! # Heights of determinants and resultants
 
-Entry bounds give determinant and resultant bounds. Integer kernel estimates provide
-small solutions of the associated homogeneous systems.
+Bounding the entries of a Sylvester matrix bounds the height of its resultant. The same
+determinant estimates give small integer solutions of homogeneous systems.
 -/
 
 namespace Smale5
 
 open Polynomial Matrix
 
-/-! ### 0. Local `Int.natAbs` sum/product helpers -/
+/-! ## Integer bounds for sums and products -/
 
 private lemma natAbs_sum_le {ι : Type*} (s : Finset ι) (f : ι → ℤ) :
     (∑ i ∈ s, f i).natAbs ≤ ∑ i ∈ s, (f i).natAbs := by
@@ -37,7 +37,7 @@ private lemma natAbs_prod {ι : Type*} (s : Finset ι) (f : ι → ℤ) :
   | insert a s ha ih =>
     rw [Finset.prod_insert ha, Finset.prod_insert ha, Int.natAbs_mul, ih]
 
-/-! ### 1. `maxCoeff1` arithmetic helpers on `ℤ[X]` -/
+/-! ## Coefficient bounds in `ℤ[X]` -/
 
 private lemma maxCoeff1_zero : maxCoeff1 0 = 0 := by
   simp [maxCoeff1]
@@ -177,7 +177,7 @@ private lemma natDegree_prod_le_card_mul {ι : Type*} (s : Finset ι) (f : ι �
       _ ≤ D + s.card * D := Nat.add_le_add hda ih'
       _ = (s.card + 1) * D := by ring
 
-/-! ### 2. Leibniz determinant bounds over `ℤ` and `ℤ[X]` -/
+/-! ## Leibniz determinant bounds over `ℤ` and `ℤ[X]` -/
 
 /-- Leibniz bound on the determinant of an `N × N` integer matrix whose entries satisfy
 `|(M i j)| ≤ H j` (column-wise height bound). -/
@@ -257,7 +257,7 @@ theorem maxCoeff1_det_le_uniform {N : ℕ} (M : Matrix (Fin N) (Fin N) ℤ[X]) (
     maxCoeff1 M.det ≤ N.factorial * (D + 1) ^ N * H ^ N := by
   simpa using maxCoeff1_det_le_prod M D (fun _ => H) hdeg hH
 
-/-! ### 3. Univariate and bivariate Sylvester resultant bounds -/
+/-! ## Univariate and bivariate Sylvester resultant bounds -/
 
 private lemma prod_addCases_const {m n : ℕ} (a b : ℕ) :
     (∏ j : Fin (m + n), j.addCases (fun _ => a) (fun _ => b)) = a ^ m * b ^ n := by
@@ -362,8 +362,7 @@ theorem bivResultant_eval_eq_zero_of_common_root {R : Type*} [CommRing R]
     add_zero] at hmap
   exact hmap.symm
 
-/-- Combined elimination + factor height bound: any nonzero factor `p : ℤ[X]` dividing a nonzero
-bivariate resultant `R = resultant F G m n` has coefficients explicitly bounded in terms of
+/-- A nonzero factor of a nonzero bivariate resultant has coefficients bounded in terms of
 `m, n, D, Hf, Hg`. -/
 theorem bivResultant_factor_coeff_bound (F G : ℤ[X][X]) (m n D Hf Hg : ℕ)
     (hFdeg : ∀ k, (F.coeff k).natDegree ≤ D)
@@ -392,7 +391,7 @@ theorem bivResultant_factor_coeff_bound (F G : ℤ[X][X]) (m n D Hf Hg : ℕ)
           Nat.pow_le_pow_right (by omega) (by omega)
   exact le_trans hfac (Nat.mul_le_mul (Nat.mul_le_mul h1 h2) hHR)
 
-/-! ### 4. Effective Siegel's Lemma in clean `ℕ`/`ℤ` arithmetic -/
+/-! ## An effective form of Siegel's lemma -/
 
 /-- Effective Siegel's Lemma in integer power form: any `m × n` integer matrix `A` with
 `0 < m < n` and entries bounded by `H` has a nonzero integer kernel vector `t` satisfying

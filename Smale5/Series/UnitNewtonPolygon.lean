@@ -16,13 +16,13 @@ open NumberField IsDedekindDomain
 
 namespace Smale5
 
-/-! ### 1. Minimal Unit Newton Slope (All `d ≥ 1`, All Places) -/
+/-! ## The minimal unit slope of the Newton polygon -/
 
 section MinimalUnitSlope
 
 variable {K : Type*} [Field K] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
 
-/-- **Minimal Unit Newton Slope Extraction**:
+/-- Minimal Unit Newton Slope Extraction:
 for any `v`-integral series `c` of degree `d ≥ 1` with `∀ j < d, v (c j 0) < 1` and
 `∃ j < d, ∃ k, v (c j k) = 1`, there exist coprime `a, b : ℕ` (`1 ≤ a`, `1 ≤ b ≤ d`) such that:
 - every term `(j, k)` strictly below slope `a / b` (`b * k < (d - j) * a`) satisfies `v (c j k) < 1`,
@@ -120,14 +120,12 @@ theorem exists_minimal_unit_newton_slope
 
 end MinimalUnitSlope
 
-/-! ### 2. General-Degree Clean-Face Tame Closure (`∀ d ≥ 3`) -/
+/-! ## Tame integrality for a clean Newton face -/
 
 section CleanFaceTameClosure
 
-/-- **General-Degree Clean-Face Tame Integrality (`∀ d ≥ 3`)**:
-assuming `hIH` on `< d`, whenever `c` satisfies the hypotheses of `TameSingleClusterCoreHyp d`
-and has **no** nonzero terms strictly below its minimal unit Newton slope `(a, b)`, every formal
-root `y` of `c` is unconditionally `v`-integral (`∀ n, v (y n) ≤ 1`). -/
+/-- Under the lower-degree induction hypothesis, a clean Newton face gives integrality of the
+formal root. -/
 theorem tameIntegralityForDeg_of_no_subpolygon_terms
     {d : ℕ} (hd : 3 ≤ d)
     (hIH : ∀ d' : ℕ, 1 ≤ d' → d' < d → TameIntegralityForDeg d')
@@ -144,12 +142,12 @@ theorem tameIntegralityForDeg_of_no_subpolygon_terms
     (hclean : ∀ j < d, ∀ k : ℕ, b * k < (d - j) * a → c j k = 0)
     (hface_unit : ∃ j < d, ∃ k : ℕ, b * k = (d - j) * a ∧ v.valuation K (c j k) = 1) :
     ∀ n : ℕ, v.valuation K (y n) ≤ 1 := by
-  -- Step 1: Ramify `T = U^b`.
+  -- Ramify `T = U^b`.
   obtain ⟨hc₁_mon, hc₁_val, _, hΔ₁_ne, hΔ₁_lt, hΔ₁_unit, hroot₁⟩ :=
     seriesRamifyT_unitDisc (v.valuation K) hb hc_mon hc_val hΔ_ul.1 hΔ_ul.2.1 hΔ_ul.2.2 hroot
   set c₁ := seriesRamifyT b c
   set y₁ : ℕ → K := fun n => if b ∣ n then y (n / b) else 0
-  -- Step 2: Verify vanishing below slope `a` for `c₁`.
+  -- Verify vanishing below slope `a` for `c₁`.
   have hvan₁ : ∀ j < d, ∀ m < (d - j) * a, c₁ j m = 0 := by
     intro j hj m hm
     dsimp only [c₁, seriesRamifyT]
@@ -157,13 +155,13 @@ theorem tameIntegralityForDeg_of_no_subpolygon_terms
     · rw [ite_eq_left hdiv]
       exact hclean j hj (m / b) (by rwa [Nat.mul_div_cancel' hdiv])
     · rw [ite_eq_right hdiv]
-  -- Step 3: Blow up `Y = U^a * Z`.
+  -- Blow up `Y = U^a * Z`.
   obtain ⟨_, hc₂_mon, hc₂_val, _, hΔ₂_ne, hΔ₂_lt, hΔ₂_unit, hy₁_zero, hroot₂⟩ :=
     seriesBlowupY_unitDisc (v.valuation K) (by omega : 1 ≤ d) hc₁_mon hc₁_val hvan₁
       hΔ₁_ne hΔ₁_lt hΔ₁_unit hroot₁
   set c₂ := seriesBlowupY a d c₁
   set y₂ : ℕ → K := fun n => y₁ (n + a)
-  -- Step 4: Verify trace-zero (`v(c₂ (d - 1) 0) < 1`) and unit constant term (`∃ j < d, v(c₂ j 0) = 1`).
+  -- Verify trace-zero (`v(c₂ (d - 1) 0) < 1`) and unit constant term (`∃ j < d, v(c₂ j 0) = 1`).
   have hc₂_tr0 : v.valuation K (c₂ (d - 1) 0) < 1 := by
     have h0 : c₂ (d - 1) 0 = 0 := by
       dsimp only [c₂, seriesBlowupY, c₁, seriesRamifyT]
@@ -181,11 +179,11 @@ theorem tameIntegralityForDeg_of_no_subpolygon_terms
       rw [ite_eq_left (by omega : j₀ ≤ d), zero_add, ← hbk₀,
         ite_eq_left (dvd_mul_right b k₀), Nat.mul_div_cancel_left k₀ (by omega)]
     rwa [hcoeff]
-  -- Step 5: Apply the general-degree unit-constant Hensel splitting step (`tameIntegralityForDeg_of_unit_const`).
+  -- Apply the general-degree unit-constant Hensel splitting step (`tameIntegralityForDeg_of_unit_const`).
   have hy₂_le : ∀ n : ℕ, v.valuation K (y₂ n) ≤ 1 :=
     tameIntegralityForDeg_of_unit_const (by omega : 2 ≤ d) hIH v hvfac hc₂_mon hc₂_val
       hc₂_tr0 hc₂_unit0 ⟨hΔ₂_ne, hΔ₂_lt, hΔ₂_unit⟩ hroot₂
-  -- Step 6: Pull back `v`-integrality from `y₂` to `y₁` and then to `y`.
+  -- Pull back `v`-integrality from `y₂` to `y₁` and then to `y`.
   intro m
   by_cases hbm : b * m < a
   · have hz := hy₁_zero (b * m) hbm
@@ -203,21 +201,14 @@ theorem tameIntegralityForDeg_of_no_subpolygon_terms
 
 end CleanFaceTameClosure
 
-/-! ### 3. Exact Rational Sub-Polygon Corner Radius (All `d ≥ 1`, All Places) -/
+/-! ## The transition radius below the Newton polygon -/
 
 section SubpolygonCornerRadius
 
 variable {K : Type*} [Field K]
 
-/-- **Exact Rational Sub-Polygon Transition Radius**:
-if `c` is `v`-integral of degree `d ≥ 1` with minimal unit Newton slope `(a, b)` (`1 ≤ a`, `1 ≤ b`),
-every sub-polygon term (`j < d`, `b * k < (d - j) * a`) satisfies `v (c j k) < 1`, and at least one
-sub-polygon term is nonzero, then there exists an exact rational radius
-`ρ_* : WithZero (Multiplicative ℚ)` with `0 < ρ_* < 1` such that:
-- every sub-polygon term `(j, k)` satisfies
-  `(valToRat (v (c j k)) * ρ_* ^ k) ^ b ≤ ρ_* ^ ((d - j) * a)`, and
-- at least one sub-polygon term `(j₁, k₁)` attains **exact equality**
-  `(valToRat (v (c j₁ k₁)) * ρ_* ^ k₁) ^ b = ρ_* ^ ((d - j₁) * a)`. -/
+/-- At the transition radius, at least one nonzero coefficient below the Newton polygon attains
+the boundary value. -/
 theorem exists_subpolygon_corner_radius
     (v : Valuation K (WithZero (Multiplicative ℤ)))
     {d a b : ℕ} {c : ℕ → ℕ → K}
@@ -272,7 +263,7 @@ theorem exists_subpolygon_corner_radius
       rfl
   let logQ : ℕ × ℕ → ℚ := fun p =>
     (-(addVal p : ℚ) * (b : ℚ)) / (((d - p.1) * a - b * p.2 : ℕ) : ℚ)
-  -- Pick `p₀ ∈ box` **minimizing** `logQ p` (equivalently **maximizing** `ρ = exp(-logQ p)`).
+  -- Pick `p₀ ∈ box` minimizing `logQ p` (equivalently maximizing `ρ = exp(-logQ p)`).
   obtain ⟨p₀, hp₀_mem, hp₀_min⟩ := Finset.exists_min_image box logQ hbox_ne
   have hp₀_filt := Finset.mem_filter.mp hp₀_mem
   have hp₀_j : p₀.1 < d := Finset.mem_range.mp (Finset.mem_product.mp hp₀_filt.1).1
@@ -289,7 +280,7 @@ theorem exists_subpolygon_corner_radius
       linarith
     exact mul_pos h1 (Nat.cast_pos.mpr (by omega))
   let ρ_star : WithZero (Multiplicative ℚ) := ratRadius (logQ p₀)
-  -- Helper: compute `(valToRat (v (c j k)) * (ratRadius q)^k)^b` vs `(ratRadius q)^((d - j) * a)`.
+  -- compute `(valToRat (v (c j k)) * (ratRadius q)^k)^b` vs `(ratRadius q)^((d - j) * a)`.
   have hpow_lhs : ∀ p ∈ box,
       (valToRat (v (c p.1 p.2)) * ρ_star ^ p.2) ^ b =
         WithZero.coe (Multiplicative.ofAdd ((b : ℚ) * ((addVal p : ℚ) - (p.2 : ℚ) * logQ p₀))) := by
@@ -345,11 +336,8 @@ theorem exists_subpolygon_corner_radius
       exact div_mul_cancel₀ _ (ne_of_gt hden₀_pos)
     linarith
 
-/-- **General-Degree Tame Single-Cluster Dichotomy (`∀ d ≥ 3`)**:
-under `hIH` on `< d`, every instance of `TameSingleClusterCoreHyp d` either has its formal root `y`
-already unconditionally `v`-integral (`∀ n, v (y n) ≤ 1`), OR admits an explicit coprime minimal
-unit Newton slope `(a, b)` (`1 ≤ a`, `1 ≤ b ≤ d`) and an exact rational sub-polygon corner radius
-`ρ_* ∈ (0, 1)` where at least one nonzero sub-polygon term balances the unit Newton face. -/
+/-- Under the lower-degree induction hypothesis, a single cluster gives either an integral root
+or a transition radius where a lower term balances the unit face. -/
 theorem tameSingleClusterCore_dichotomy
     {d : ℕ} (hd : 3 ≤ d)
     (hIH : ∀ d' : ℕ, 1 ≤ d' → d' < d → TameIntegralityForDeg d')

@@ -10,7 +10,7 @@ namespace Smale5
 
 open Machine
 
-/-! ### 1. Bounded Unreduction via `pushUnimList` -/
+/-! ## Bounded inverse reduction -/
 
 private theorem SL2Step.invList_append (ts₁ ts₂ : List SL2Step) :
     SL2Step.invList (ts₁ ++ ts₂) = SL2Step.invList ts₂ ++ SL2Step.invList ts₁ := by
@@ -346,7 +346,7 @@ theorem exists_unreduce_dag {D M : ℤ} (hD : 0 < D) (hns : ¬ IsSquare D) (hM :
       | _ :: _ :: _ :: _ =>
         simp at hlen
 
-/-! ### 2. Constructing `Rsol` from an Integer Solution `(x0, y0)` -/
+/-! ## From an integer solution to `Rsol` -/
 
 /-- Given `x0^2 - D * y0^2 = lam ≠ 0`, factor out `g0 = gcd(x0, y0) > 0` and construct a
 `FormRep D` `Rsol` with `g0 * Rsol.u = x0`, `g0 * Rsol.v = y0`, `g0^2 * Rsol.f.a = lam`,
@@ -437,7 +437,7 @@ theorem exists_sol_formRep {D lam x0 y0 : ℤ} (hlam : lam ≠ 0)
     by rw [hRsol_a, hlam_eq], by rw [hRsol_a]; exact ha0_ne, by rw [hRsol_a]; exact ha0_le,
     le_trans hRsol_b ha0_le⟩
 
-/-! ### 3. Pell Unit Action on `FormRep D` and Congruence Preservation -/
+/-! ## Congruences under the Pell unit action -/
 
 /-- Multiply a `FormRep D` by a Pell unit `(U, V)` satisfying `U^2 - D * V^2 = 1`.
 Preserves `.f` and scales `quadVal` by `quadVal D U V`. -/
@@ -625,7 +625,7 @@ private theorem FormRep.applySteps_congr_mod {D M : ℤ} {R1 R2 : FormRep D}
           T.t12 * (R1.v - R2.v) + T.t22 * (R1.s - R2.s) := by ring
       rw [heq]; exact dvd_add (dvd_mul_of_dvd_right hv _) (dvd_mul_of_dvd_right hs _)
 
-/-! ### 4. Archimedean Unit-Scaling and `rhoIter` Upper Bound -/
+/-! ## Archimedean scaling and a bound for `rhoIter` -/
 
 private theorem real_exists_pow_gt {eps X : ℝ} (heps : 1 < eps) : ∃ n : ℕ, X < eps ^ n := by
   have hbernoulli : ∀ n : ℕ, 1 + (n : ℝ) * (eps - 1) ≤ eps ^ n := by
@@ -735,9 +735,9 @@ private theorem three_D_pow_eight_D_le {D : ℤ} (hD : 0 < D) :
     _ = (2 : ℝ) ^ ((k + 3) * (8 * D.toNat)) := by rw [← pow_mul]
     _ ≤ (2 : ℝ) ^ (2 ^ (2 * k + 10)) := pow_le_pow_right₀ (by norm_num) hexp_le
 
-/-! ### 5. Certificate construction for `M > 1` and `M ≥ 1` -/
+/-! ## Certificates with and without congruence restrictions -/
 
-/-- Helper: build `LagariasDagData` from a `DagPrefix` whose last node certifies `(D, M, a, b, lam)`. -/
+/-- Build `LagariasDagData` from a `DagPrefix` whose last node certifies `(D, M, a, b, lam)`. -/
 def DagPrefix.toLagariasDagData {D M a b lam : ℤ} (P : DagPrefix D M)
     (g0 qa qb : ℤ)
     (hfin_lam : g0 * g0 * (P.reps[P.lastIdx]'P.lastIdx_lt).f.a = lam)
@@ -885,13 +885,13 @@ theorem exists_lagariasDagData_of_sol_gt1 {D M a b lam x0 y0 : ℤ}
         (max (orbitMaxAbs D M)
           (8 * (2 * |lam| + 4 * D + M + 6) ^ 3 + |lam| * M + |a| + |b| + 20)).natAbs.size + 2 := by
   have hM0 : 0 < M := by omega
-  -- Step 1: Factor `g0 = gcd(x0, y0)` and build `Rsol`
+  -- Factor `g0 = gcd(x0, y0)` and build `Rsol`
   obtain ⟨g0, Rsol, hg0_pos, hg0_le, hgu, hgv, hglam, ha0_ne, ha0_le, hb0_le⟩ :=
     exists_sol_formRep hlam hsol
-  -- Step 2: Fast-reduce `Rsol` via `exists_unreduce_dag`
+  -- Fast-reduce `Rsol` via `exists_unreduce_dag`
   obtain ⟨ts, hts_len, hRred_red, hts_max⟩ := exists_unreduce_dag hD hns hM0 Rsol ha0_ne
   set Rred := Rsol.applySteps ts
-  -- Step 3: Fundamental Pell unit `Ueps` from `exists_pell_period`
+  -- Fundamental Pell unit `Ueps` from `exists_pell_period`
   obtain ⟨L, hL1, hL_le, hRL_f, hRL_gt1⟩ := exists_pell_period hD hns
   set RL := (initFormRep D).rhoIter L
   set Ueps := RL.applyStep (SL2Step.shift (-isqrtZ D))
@@ -904,7 +904,7 @@ theorem exists_lagariasDagData_of_sol_gt1 {D M a b lam x0 y0 : ℤ}
   have hUeps_norm : Ueps.u ^ 2 - D * Ueps.v ^ 2 = 1 := by
     have := Ueps.ha; rw [hUeps_f] at this; exact this
   have hUeps_gt1 : 1 < |quadVal D Ueps.u Ueps.v| := by rw [hUeps_u, hUeps_v]; exact hRL_gt1
-  -- Step 4: Scale `Rred` by `Ueps^k` so `1 ≤ |quadVal Rsmall| < |quadVal Ueps|`
+  -- Scale `Rred` by `Ueps^k` so `1 ≤ |quadVal Rsmall| < |quadVal Ueps|`
   have hRred_qv_pos : 0 < |quadVal D Rred.u Rred.v| := by
     apply abs_pos.mpr
     intro h0
@@ -930,7 +930,7 @@ theorem exists_lagariasDagData_of_sol_gt1 {D M a b lam x0 y0 : ℤ}
   have hRsmall_ge1 : 1 ≤ |quadVal D Rsmall.u Rsmall.v| := by rw [hRsmall_qv]; exact hk_lo
   have hRsmall_lt : |quadVal D Rsmall.u Rsmall.v| < |quadVal D RL.u RL.v| := by
     rw [hRsmall_qv, ← hUeps_u, ← hUeps_v]; exact hk_hi
-  -- Step 5: Locate `Rsmall` on the orbit of `initFormRep D` (up to sign)
+  -- Locate `Rsmall` on the orbit of `initFormRep D` (up to sign)
   obtain ⟨n, hn_eq⟩ := exists_rhoIter_of_isReduced hD hns Rsmall hRsmall_red hRsmall_ge1
   set tL : ℕ := 2 * Nat.log 2 D.toNat + 10
   have hRL_qv_le : |quadVal D RL.u RL.v| ≤ (2 : ℝ) ^ (2 ^ tL) := by
@@ -946,7 +946,7 @@ theorem exists_lagariasDagData_of_sol_gt1 {D M a b lam x0 y0 : ℤ}
       · rw [h1]
       · rw [h2, FormRep.neg_rhoIter, FormRep.neg, FormRep.applyStep_neg_quadVal, abs_neg]
     linarith
-  -- Step 6: Modular period `ord` of `Ueps` mod `M`
+  -- Modular period `ord` of `Ueps` mod `M`
   obtain ⟨ord, hord1, hord_le, hord_u, hord_v⟩ := exists_pell_mod_period hM0 hUeps_norm
   set e : ℕ := ((-k) % (ord : ℤ)).toNat
   have he_le : e ≤ M.toNat ^ 2 := by
@@ -1152,7 +1152,7 @@ theorem exists_lagariasDagData_of_sol_gt1 {D M a b lam x0 y0 : ℤ}
     · linear_combination hRv + Rred.v * hc1 + Rred.u * hc2
     · linear_combination hRr + Rred.r * hc1 + D * Rred.s * hc2
     · linear_combination hRs + Rred.s * hc1 + Rred.r * hc2
-  -- Step 8: Push `SL2Step.invList ts` onto `P7` at `P7.lastIdx`
+  -- Push `SL2Step.invList ts` onto `P7` at `P7.lastIdx`
   set P8 := P7.pushUnimList hM0 P7.lastIdx P7.lastIdx_lt (SL2Step.invList ts)
   have hlen8 : P8.reps.length = P7.reps.length + ts.length := by
     rw [DagPrefix.pushUnimList_length, SL2Step.invList_length]
@@ -1315,10 +1315,8 @@ private theorem lagariasStepWidth_doubleQuotients (s : LagariasStepData) :
     omega
   · omega
 
-/-- Full Lagarias DAG completeness for all `M ≥ 1`: given any non-square `D > 0`,
-`M ≥ 1`, `a, b : ℤ`, `lam ≠ 0`, and any integer solution `(x0, y0)` to `x0^2 - D * y0^2 = lam`
-with `M ∣ (x0 - a)` and `M ∣ (y0 - b)`, there exists a valid `LagariasDagData D M a b lam`
-with polynomial length and polynomial bit-width. -/
+/-- A solution of the Pell equation with the prescribed residues gives a Lagarias certificate of
+polynomial length and bit width for any `M ≥ 1`. -/
 theorem exists_lagariasDagData_of_sol {D M a b lam x0 y0 : ℤ}
     (hD : 0 < D) (hns : ¬ IsSquare D) (hM : 1 ≤ M) (hlam : lam ≠ 0)
     (hsol : x0 ^ 2 - D * y0 ^ 2 = lam)

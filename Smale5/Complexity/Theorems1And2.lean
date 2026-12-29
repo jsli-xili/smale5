@@ -8,11 +8,10 @@ import Smale5.Parametrization.Basic
 import Smale5.Geometry.AbsIrredDescent
 import Smale5.Complexity.SingularCompleteness
 
-/-! # Infinitude and feasibility under a geometric promise
+/-! # Certificates for infinitude and integer feasibility
 
-The parametrization hypothesis yields polynomial witnesses for infinitude and for
-feasibility on the promised inputs. Finiteness on valid encodings is the complement of
-infinitude.
+The parametrization bound gives short certificates for infinitude and for feasibility on the
+promised inputs.
 -/
 
 set_option autoImplicit false
@@ -24,7 +23,7 @@ open Smale5.Machine
 
 namespace Smale5
 
-/-! ### 1. Canonicality of `decodeDense` (`decodeDense x = some f → x = encodeDense f`) -/
+/-! ## Uniqueness of the dense encoding -/
 
 private lemma decodeNatBits_eq_some : ∀ (bits : List Bool) (n : ℕ) (rem : List Bool),
     decodeNatBits bits = some (n, rem) → bits = encodeNatBits n ++ rem
@@ -213,7 +212,7 @@ theorem encodeDense_eq_of_decodeDense {x : List Bool} {f : IntBivPoly}
           dsimp only
           rw [hdeg, hcs]
 
-/-! ### 2. Polynomial Bounds for Factor Coefficients, Encoding Lengths, and Singular Points -/
+/-! ## Polynomial bounds for factors and singular points -/
 
 lemma factor_maxCoeff2_size_le {g f : IntBivPoly} (hdvd : g ∣ f) (hf : f ≠ 0) :
     (maxCoeff2 g).size ≤ 16 * ((encodeDense f).length + 1) ^ 4 := by
@@ -389,7 +388,7 @@ lemma singular_zero_size_bound {g f : IntBivPoly} (hdvd : g ∣ f) (hf : f ≠ 0
     omega
   exact ⟨x, y, hf0, hx_sz, hy_sz⟩
 
-/-! ### 3. Algebraic reductions (`toQ` partial derivatives and `IsAbsIrreducible`) -/
+/-! ## Partial derivatives over ℚ and absolute irreducibility -/
 
 lemma eval_toQ_pderiv_eq (g : IntBivPoly) (i : Fin 2) (a b : ℤ) :
     MvPolynomial.eval ![(a : ℚ), (b : ℚ)] (MvPolynomial.pderiv i (toQ g)) =
@@ -505,7 +504,7 @@ lemma irreducible_toQ_of_isAbsIrreducible {f : IntBivPoly} (habs : IsAbsIrreduci
     · exact Or.inl (isUnit_of_map_isUnit_Q a hua)
     · exact Or.inr (isUnit_of_map_isUnit_Q b hub)
 
-/-! ### 4. Small Affine-Line Witness Helper and CanonicalParam Witness Bound Helper -/
+/-! ## Witness lengths for lines and canonical parametrizations -/
 
 lemma affineLineWitness_of_linear_const {f : IntBivPoly} {P Q : Polynomial ℤ}
     (hnc : 1 ≤ P.natDegree ∨ 1 ≤ Q.natDegree)
@@ -573,7 +572,7 @@ lemma canonicalWitnessLengthBound_poly_of_factor {L S Cp Dp : ℕ}
         Nat.mul_le_mul_left _ hp10
     _ = 100000000 * (Cp * 101 ^ Dp + 4) ^ 10 * N ^ (60 * Dp + 10) := by ring
 
-/-! ### 5. Theorem 1 (Infinitude in `NP`, Finitude in `coNP`) -/
+/-! ## Infinitude in NP and finiteness in coNP -/
 
 /-- Uniform polynomial-size witness completeness for `infinitudeVerifyBits` under
 `NonhyperbolicParamHyp`. -/
@@ -732,14 +731,13 @@ theorem infinitude_witness_completeness_of_paramHyp (hParam : NonhyperbolicParam
           le_trans hcp_sz (Nat.mul_le_mul_left Cp (Nat.pow_le_pow_left hg_enc Dp))
         exact le_trans hw_len (canonicalWitnessLengthBound_poly_of_factor hS)
 
-/-- **Theorem 1 (Part 1)**: `InNP InfinitudeLang` under `NonhyperbolicParamHyp`. -/
+/-- The parametrization hypothesis gives an NP certificate for infinitude. -/
 theorem theorem1_infinitude_inNP_of_paramHyp (hParam : NonhyperbolicParamHyp) :
     InNP InfinitudeLang := by
   obtain ⟨Cw, Dw, hcomp⟩ := infinitude_witness_completeness_of_paramHyp hParam
   exact inNP_infinitude_of_witness_completeness Cw Dw hcomp
 
-/-- **Theorem 1 (Part 2)**: `InCoNP` for finitude on valid dense encodings
-under `NonhyperbolicParamHyp`. -/
+/-- On valid encodings, the complement of finiteness is infinitude. -/
 theorem theorem1_finitude_valid_inCoNP_of_paramHyp (hParam : NonhyperbolicParamHyp) :
     InCoNP (fun x => ∀ f : IntBivPoly, decodeDense x = some f → HasFinitelyManyIntZeros f) := by
   have hNP := theorem1_infinitude_inNP_of_paramHyp hParam
@@ -759,14 +757,14 @@ theorem theorem1_finitude_valid_inCoNP_of_paramHyp (hParam : NonhyperbolicParamH
   rw [heq]
   exact hNP
 
-/-- **Theorem 1 (Strong Finitude Variant)**: `InCoNP FinitudeLang` under
-`NonhyperbolicParamHyp`. -/
+/-- With invalid encodings excluded from `FinitudeLang`, the complement also accepts malformed
+inputs. -/
 theorem theorem1_finitude_inCoNP_of_paramHyp (hParam : NonhyperbolicParamHyp) :
     InCoNP FinitudeLang := by
   obtain ⟨Cw, Dw, hcomp⟩ := infinitude_witness_completeness_of_paramHyp hParam
   exact inCoNP_finitude_of_witness_completeness Cw Dw hcomp
 
-/-! ### 6. Theorem 2 (Nonhyperbolic Feasibility in `promise-NP`) -/
+/-! ## Nonhyperbolic feasibility in promise-NP -/
 
 /-- Uniform polynomial-size witness completeness for `feasibilityVerifyBits` on
 `NonhyperbolicPromise` under `NonhyperbolicParamHyp`. -/
@@ -862,8 +860,7 @@ theorem nonhyperbolic_feasibility_witness_completeness_of_paramHyp (hParam : Non
             10000 * N ^ (60 * Dp + 10) := by omega
         exact le_trans (by omega) (le_trans hbig (Nat.mul_le_mul_right _ (by omega)))
 
-/-- **Theorem 2**: `InPromiseNP NonhyperbolicPromise FeasibilityLang`
-under `NonhyperbolicParamHyp`. -/
+/-- The parametrization hypothesis gives promise-NP membership for nonhyperbolic feasibility. -/
 theorem theorem2_nonhyperbolic_inPromiseNP_of_paramHyp (hParam : NonhyperbolicParamHyp) :
     InPromiseNP NonhyperbolicPromise FeasibilityLang := by
   obtain ⟨Cw, Dw, hcomp⟩ := nonhyperbolic_feasibility_witness_completeness_of_paramHyp hParam

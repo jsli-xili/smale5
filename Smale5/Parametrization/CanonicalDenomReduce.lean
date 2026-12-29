@@ -21,7 +21,7 @@ open Polynomial
 
 namespace Smale5
 
-/-! ### 1. Homogeneous Polynomial Evaluation and Linear Substitutions -/
+/-! ## Linear substitutions in homogeneous forms -/
 
 /-- Linear substitution `(U, V) ↦ (p U + q V, r U + s V)` on `ℤ[U, V]`. -/
 def linSubst (p q r s : ℤ) (P : IntBivPoly) : IntBivPoly :=
@@ -186,9 +186,8 @@ theorem maxCoeff2_linSubst_le (p q r s : ℤ) (P : IntBivPoly) :
           (p.natAbs + q.natAbs + r.natAbs + s.natAbs + 1) ^ P.totalDegree :=
         Nat.mul_le_mul_right _ (l1Norm_le_mul_maxCoeff2 P)
 
-/-- **Coprime preimage preservation under invertible integer linear substitution**:
-if `A, B, C` are homogeneous of degree `m ≥ 1`, `Δ = p * s - q * r ≠ 0`, and `(u, v)` yields
-an integer point `(x, y) = (A(u,v)/C(u,v), B(u,v)/C(u,v))`, then there exists a **coprime** pair
+/-- If `A, B, C` are homogeneous of degree `m ≥ 1`, `Δ = p * s - q * r ≠ 0`, and `(u, v)` yields
+an integer point `(x, y) = (A(u,v)/C(u,v), B(u,v)/C(u,v))`, then there exists a coprime pair
 `(u', v')` yielding the exact same integer point under `(linSubst A, linSubst B, linSubst C)`. -/
 theorem coprime_preimage_of_linSubst {A B C : IntBivPoly} {m : ℕ}
     (hm : 1 ≤ m) (hA : A.IsHomogeneous m) (hB : B.IsHomogeneous m) (hC : C.IsHomogeneous m)
@@ -304,7 +303,7 @@ theorem onCurve_of_linSubst {g A B C : IntBivPoly} {m : ℕ}
   simp only [evalInt_linSubst] at hC0 hdivA hdivB ⊢
   exact hon (p * u + q * v) (r * u + s * v) hC0 hdivA hdivB
 
-/-! ### 2. Homogeneous Linear and Quadratic Bézout Divisibility -/
+/-! ## Divisibility for linear and quadratic factors -/
 
 /-- If `A` is homogeneous of degree `m`, `IsCoprime u v`, and `v ∣ A(u, v)`, then `v ∣ A(1, 0)`. -/
 theorem dvd_eval_one_zero_of_homog {A : IntBivPoly} {m : ℕ} (hA : A.IsHomogeneous m)
@@ -466,7 +465,7 @@ theorem dvd_evalInt_sub_quadReduce {A : IntBivPoly} {m : ℕ} (hA : A.IsHomogene
     rw [hEq]
     exact dvd_mul_of_dvd_right hpow _
 
-/-- **Elementary quadratic-norm Bézout divisibility**:
+/-- Elementary quadratic-norm Bézout divisibility:
 if `A` is homogeneous of degree `m ≥ 1`, `IsCoprime u v`, and `(u² - D v²) ∣ A(u, v)`,
 then `(u² - D v²) ∣ quadNormK A m D`. -/
 theorem dvd_quadNormK_of_homog {A : IntBivPoly} {m : ℕ} (hA : A.IsHomogeneous m) (hm : 1 ≤ m)
@@ -607,7 +606,7 @@ theorem natAbs_quadNormK_le (A : IntBivPoly) (m : ℕ) (D : ℤ) :
     _ = 2 * (m + 1) ^ 2 * maxCoeff2 A ^ 2 * (D.natAbs + 1) ^ (2 * m + 1) := by
         rw [hB2, pow_succ]; ring
 
-/-! ### 3. Non-Constancy (`hnc`) for Cases (1) and (4) -/
+/-! ## Nonconstancy in the linear and real quadratic cases -/
 
 /-- Univariate slice `t ↦ A(t, 1)` of a homogeneous polynomial `A` of degree `m`. -/
 def homogUnivar (A : IntBivPoly) (m : ℕ) : Polynomial ℚ :=
@@ -629,7 +628,7 @@ lemma eval_homogUnivar {A : IntBivPoly} {m : ℕ} (hA : A.IsHomogeneous m) (u v 
   rw [hvm]
   field_simp [hvQ]
 
-/-- **Case (1) Non-Constancy**: if `A, B` are homogeneous of degree `m` and `(A / V^m, B / V^m)`
+/-- If `A, B` are homogeneous of degree `m` and `(A / V^m, B / V^m)`
 is non-constant on `ℤ × (ℤ \ {0})`, then `(A(M t + u₀, v), B(M t + u₀, v))` is non-constant in `t`
 for every `v ≠ 0, M ≠ 0, u₀`. -/
 theorem singleLinear_hnc_of_nonconst {A B : IntBivPoly} {m : ℕ}
@@ -698,7 +697,7 @@ theorem singleLinear_hnc_of_nonconst {A B : IntBivPoly} {m : ℕ}
   · exact hneA (hconst_poly hA (fun t₁ t₂ => (hconst t₁ t₂).1) u₁ v₁ u₂ v₂ hv₁ hv₂)
   · exact hneB (hconst_poly hB (fun t₁ t₂ => (hconst t₁ t₂).2) u₁ v₁ u₂ v₂ hv₁ hv₂)
 
-/-- **Case (4) Non-Constancy**: if `A, B` are homogeneous of degree `2 * e` (`1 ≤ e`),
+/-- If `A, B` are homogeneous of degree `2 * e` (`1 ≤ e`),
 `D > 0` is non-square, and `(A / (U² - D V²)^e, B / (U² - D V²)^e)` is non-constant on
 `{(u, v) ∈ ℤ² | u² - D v² ≠ 0}`, then `(A, B)` is non-constant on every infinite Pell
 congruence orbit `(M z + a)² - D (M w + b)² = lam ≠ 0`. -/
@@ -723,7 +722,7 @@ theorem realQuad_hnc_of_nonconst {A B : IntBivPoly} {e : ℕ} {D : ℤ}
   set u₀ := M * z₀ + a
   set v₀ := M * w₀ + b
   have hbase_eq : u₀ ^ 2 - D * v₀ ^ 2 = lam := hbase
-  -- Helper: the set of ratios `(M z + a) / (M w + b)` on an infinite Pell orbit is infinite
+  -- The set of ratios `(M z + a) / (M w + b)` on an infinite Pell orbit is infinite
   have hratios_inf :
       (Set.image (fun p : ℤ × ℤ => ((M * p.1 + a : ℤ) : ℚ) / ((M * p.2 + b : ℤ) : ℚ))
         { p : ℤ × ℤ | (M * p.1 + a) ^ 2 - D * (M * p.2 + b) ^ 2 = lam ∧ M * p.2 + b ≠ 0 }).Infinite := by
@@ -951,11 +950,10 @@ theorem realQuad_hnc_of_nonconst {A B : IntBivPoly} {e : ℕ} {D : ℤ}
   · exact hneA (hconst_poly hA (fun z₁ w₁ z₂ w₂ h1 h2 => (hconst z₁ w₁ z₂ w₂ h1 h2).1) u₁ v₁ u₂ v₂ h1ne h2ne)
   · exact hneB (hconst_poly hB (fun z₁ w₁ z₂ w₂ h1 h2 => (hconst z₁ w₁ z₂ w₂ h1 h2).2) u₁ v₁ u₂ v₂ h1ne h2ne)
 
-/-! ### 4. The Four Canonicalization Constructors (Lemma 4 Final Paragraph) -/
+/-! ## Normalizing the four denominator cases -/
 
-/-- **Lemma 4, Case (1) (`C = c₀ (α U + β V)^m`)**:
-The linear substitution `(U, V) ↦ (β U + α V, -α U + β V)` produces a `CanonicalParam g` with
-denominator `c · V^m`, preserving all covered integer points via coprime preimages. -/
+/-- For `C = c₀ (α U + β V)^m`, the substitution `(U, V) ↦ (β U + α V, -α U + β V)` gives a
+denominator `c V^m` and preserves the integer points covered by coprime pairs. -/
 def canonicalParam_of_singleLinearForm {g A B C : IntBivPoly} {m : ℕ}
     (hm : 1 ≤ m) (hA : A.IsHomogeneous m) (hB : B.IsHomogeneous m) (hC : C.IsHomogeneous m)
     (hon : ∀ u v : ℤ, evalInt C u v ≠ 0 → evalInt C u v ∣ evalInt A u v →
@@ -1057,9 +1055,8 @@ def canonicalParam_of_singleLinearForm {g A B C : IntBivPoly} {m : ℕ}
       denom := .singleLinear (c₀ * (α ^ 2 + β ^ 2) ^ m) K hc' hK hC'_eval hbez
         (singleLinear_hnc_of_nonconst hA' hB' hnc') }
 
-/-- **Lemma 4, Case (2) (`C = c₀ (α₁ U + β₁ V)^a (α₂ U + β₂ V)^b`)**:
-The adjugate substitution `(U, V) ↦ (β₂ U - β₁ V, -α₂ U + α₁ V)` produces a `CanonicalParam g`
-with denominator `c · U^a · V^b`. -/
+/-- For `C = c₀ (α₁ U + β₁ V)^a (α₂ U + β₂ V)^b` with distinct linear factors, the adjugate
+substitution `(U, V) ↦ (β₂ U - β₁ V, -α₂ U + α₁ V)` gives a denominator `c U^a V^b`. -/
 def canonicalParam_of_splitLinearForm {g A B C : IntBivPoly} {m a b : ℕ}
     (hm : 1 ≤ m) (ha : 1 ≤ a) (hb : 1 ≤ b) (hab : a + b = m)
     (hA : A.IsHomogeneous m) (hB : B.IsHomogeneous m) (hC : C.IsHomogeneous m)
@@ -1132,10 +1129,9 @@ def canonicalParam_of_splitLinearForm {g A B C : IntBivPoly} {m a b : ℕ}
       hon := onCurve_of_linSubst hm hA hB hC hon β₂ (-β₁) (-α₂) α₁
       denom := .splitLinear (c₀ * Δ ^ m) Ku Kv a b hc' hKu hKv ha hb hab hC'_eval hbez }
 
-/-- **Lemma 4, Cases (3) & (4) (`C = c₀ (α U² + β U V + γ V²)^e`)**:
-The linear substitution `(U, V) ↦ (U - β V, 2 α V)` sends `α U² + β U V + γ V²` to
-`α (U² - D V²)` with `D = β² - 4 α γ`, producing `CanonicalDenom.imagQuad` (if `D < 0`)
-or `CanonicalDenom.realQuad` (if `0 < D` and `¬ IsSquare D`). -/
+/-- For `C = c₀ (α U² + β U V + γ V²)^e`, the substitution `(U, V) ↦ (U - β V, 2 α V)` sends the
+quadratic factor to `α (U² - D V²)`, where `D = β² - 4 α γ`. The sign of `D` distinguishes
+the real and imaginary cases. -/
 def canonicalParam_of_quadForm {g A B C : IntBivPoly} {e : ℕ}
     (he : 1 ≤ e)
     (hA : A.IsHomogeneous (2 * e)) (hB : B.IsHomogeneous (2 * e)) (hC : C.IsHomogeneous (2 * e))

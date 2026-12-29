@@ -23,7 +23,7 @@ open IsDedekindDomain
 
 namespace Smale5
 
-/-! ### 0. Elementary Ordered-Group-With-Zero Helpers -/
+/-! ## Inequalities in ordered groups with zero -/
 
 section GroupWithZeroHelpers
 
@@ -74,7 +74,7 @@ lemma val_add_eq_left_of_lt {K : Type*} [Field K] (v : Valuation K Γ₀) {a b :
 
 end GroupWithZeroHelpers
 
-/-! ### 1. Weighted Gauss Norm on `K[T]` and Weighted Gauss's Lemma -/
+/-! ## The weighted Gauss norm on `K[T]` -/
 
 section GaussNorm
 
@@ -246,7 +246,7 @@ lemma val_finsetSum_eq_of_strict_max {ι : Type*} [DecidableEq ι] (v : Valuatio
         hstrict x (Finset.mem_of_mem_erase hx) (Finset.ne_of_mem_erase hx)
     exact val_add_eq_left_of_lt v hlt
 
-/-- Helper: in a `LinearOrderedCommGroupWithZero`, if `a < b`, `c ≤ d`, and `0 < d`,
+/-- In a `LinearOrderedCommGroupWithZero`, if `a < b`, `c ≤ d`, and `0 < d`,
 then `a * c < b * d`. -/
 lemma mul_lt_mul_of_lt_of_le_of_pos {a b c d : Γ₀} (hab : a < b) (hcd : c ≤ d) (hd : 0 < d) :
     a * c < b * d := by
@@ -256,7 +256,7 @@ lemma mul_lt_mul_of_lt_of_le_of_pos {a b c d : Γ₀} (hab : a < b) (hcd : c ≤
   · calc a * c < b * c := g0_mul_lt_mul_right hab (ne_of_gt hc)
       _ ≤ b * d := mul_le_mul' le_rfl hcd
 
-/-- Helper: in a `LinearOrderedCommGroupWithZero`, if `a ≤ b`, `c < d`, and `0 < b`,
+/-- In a `LinearOrderedCommGroupWithZero`, if `a ≤ b`, `c < d`, and `0 < b`,
 then `a * c < b * d`. -/
 lemma mul_lt_mul_of_le_of_lt_of_pos {a b c d : Γ₀} (hab : a ≤ b) (hcd : c < d) (hb : 0 < b) :
     a * c < b * d := by
@@ -276,7 +276,7 @@ lemma exists_min_gaussVal_index (v : Valuation K Γ₀) (ρ : Γ₀)
   refine ⟨Nat.find hex, Nat.find_spec hex, fun i hi => ?_⟩
   exact lt_of_le_of_ne (le_gaussVal v ρ p i) (Nat.find_min hex hi)
 
-/-- **Weighted Gauss's Lemma**: for any `ρ ≠ 0`, `gaussVal v ρ (p * q) = gaussVal v ρ p * gaussVal v ρ q`. -/
+/-- Weighted Gauss's Lemma: for any `ρ ≠ 0`, `gaussVal v ρ (p * q) = gaussVal v ρ p * gaussVal v ρ q`. -/
 lemma gaussVal_mul (v : Valuation K Γ₀) {ρ : Γ₀} (hρ : ρ ≠ 0) (p q : Polynomial K) :
     gaussVal v ρ (p * q) = gaussVal v ρ p * gaussVal v ρ q := by
   apply le_antisymm (gaussVal_mul_le v ρ p q)
@@ -349,7 +349,7 @@ lemma gaussVal_pow (v : Valuation K Γ₀) {ρ : Γ₀} (hρ : ρ ≠ 0) (p : Po
 
 end GaussNorm
 
-/-! ### 2. Monic Root Maximum-Modulus Principle (All `d ≥ 1`, All `ν`) -/
+/-! ## A maximum principle for roots of monic polynomials -/
 
 section MonicRootMaxModulus
 
@@ -377,7 +377,7 @@ lemma val_pow_coeff_mul_eq_and_lt (v : Valuation K Γ₀) (ρ : Γ₀) (P : Poly
         (le_trans (gaussVal_pow_le v ρ P m) (pow_le_pow_left' hP_gv m))
     have hMm_pos : 0 < M ^ m := pow_pos hM m
     have hdeg_eq : (m + 1) * N₀ = m * N₀ + N₀ := by ring
-    -- Part 2: strict inequality for all `k < (m + 1) * N₀`.
+    -- Every index below `(m + 1) * N₀` gives a strictly smaller weighted coefficient.
     have hlt_succ : ∀ k < (m + 1) * N₀, v ((P ^ (m + 1)).coeff k) * ρ ^ k < M ^ (m + 1) := by
       intro k hk
       rw [pow_succ, Polynomial.coeff_mul]
@@ -406,7 +406,7 @@ lemma val_pow_coeff_mul_eq_and_lt (v : Valuation K Γ₀) (ρ : Γ₀) (P : Poly
           rwa [mul_assoc, mul_inv_cancel₀ hρk, mul_one] at h1
         have h2 := g0_mul_lt_mul_right hsum_lt hρk
         rwa [mul_assoc, inv_mul_cancel₀ hρk, mul_one] at h2
-    -- Part 1: exact equality at `(m + 1) * N₀`.
+    -- The coefficient at `(m + 1) * N₀` attains the bound.
     have heq_succ : v ((P ^ (m + 1)).coeff ((m + 1) * N₀)) * ρ ^ ((m + 1) * N₀) =
         M ^ (m + 1) := by
       rw [pow_succ, hdeg_eq, Polynomial.coeff_mul]
@@ -440,8 +440,7 @@ lemma val_pow_coeff_mul_eq_and_lt (v : Valuation K Γ₀) (ρ : Γ₀) (P : Poly
       rw [hcoeff_eq, map_mul, pow_add, mul_mul_mul_comm, ih_eq, hN₀, ← pow_succ]
     exact ⟨heq_succ, hlt_succ⟩
 
-/-- **Monic Root Maximum-Modulus Principle (All `d ≥ 1`, All `ν`)**:
-If `G ∈ O_v[T][Y]` is monic of `Y`-degree `d ≥ 1`, `y : ℕ → K` is a formal power series
+/-- If `G ∈ O_v[T][Y]` is monic of `Y`-degree `d ≥ 1`, `y : ℕ → K` is a formal power series
 root of `G`, `ρ ≤ 1`, and the sequence `n ↦ v (y n) * ρ ^ n` attains a global maximum,
 then `∀ n, v (y n) * ρ ^ n ≤ 1`. -/
 theorem gaussVal_root_le_one_of_attained_max (v : Valuation K Γ₀)
@@ -565,10 +564,8 @@ theorem gaussVal_root_le_one_of_attained_max (v : Valuation K Γ₀)
       rw [← hPd_eq, ← hcoeff_val, hzero, map_zero, zero_mul]
     exact ne_of_gt (pow_pos hM_pos d) hcontra
 
-/-- **Discrete Specialization for Number Fields**:
-Over any number field `K` and finite place `v : HeightOneSpectrum (RingOfIntegers K)`,
-for any radius `ρ ≤ 1`, **mere boundedness** `∃ B, ∀ n, v.valuation K (y n) * ρ ^ n ≤ B`
-upgrades unconditionally to `∀ n, v.valuation K (y n) * ρ ^ n ≤ 1`. -/
+/-- At a finite place, boundedness of the weighted coefficients `v.valuation K (y n) * ρ ^ n`
+implies that each is at most one. -/
 theorem gaussVal_root_le_one_of_heightOne_bounded
     (K : Type) [Field K] [NumberField K]
     (v : HeightOneSpectrum (NumberField.RingOfIntegers K))
@@ -647,7 +644,7 @@ theorem gaussVal_root_le_one_of_heightOne_bounded
 
 end MonicRootMaxModulus
 
-/-! ### 3. Exact `T`-Rescaling Invariance (`G(c * T, Y)`) -/
+/-! ## Rescaling the parameter -/
 
 section RescaleT
 
@@ -759,12 +756,11 @@ lemma rescaleT_resultant_coeff {R : Type*} [CommRing R] (c : R)
 
 end RescaleT
 
-/-! ### 4. Rescaled Derivative-Order Lower Bound and Radius-to-Prefix Bridge -/
+/-! ## From the derivative estimate to the initial coefficients -/
 
 section RadiusBridge
 
-/-- **Rescaled Derivative-Order Lower Bound**:
-If `G ∈ O_v[T][Y]` is monic of `Y`-degree `d ≥ 1`, `y : ℕ → K` is a formal root of `G`,
+/-- If `G ∈ O_v[T][Y]` is monic of `Y`-degree `d ≥ 1`, `y : ℕ → K` is a formal root of `G`,
 `Δ` has order `ν`, `r = ord_T(G'(T, y(T))) ≤ ν`, and `v (y k) * (v c) ^ k ≤ 1` for all
 `k ≤ ν - r` (with `c ≠ 0` and `v c ≤ 1`), then `v δ_ν * (v c) ^ (ν - r) ≤ v c_r`. -/
 theorem val_delta_mul_pow_le_deriv_of_bounded
@@ -823,8 +819,7 @@ theorem val_delta_mul_pow_le_deriv_of_bounded
       _ ≤ (v c) ^ r * v ((G.derivative.eval (seqTrunc y (r + 1))).coeff r) := hres
   exact g0_le_of_mul_le_mul_left hres' hvr_ne
 
-/-- **Local Single-Prime Radius-of-Boundedness Hypothesis**:
-There exist universal constants `C, e : ℕ` such that for every number field `K`, finite place
+/-- There exist universal constants `C, e : ℕ` such that for every number field `K`, finite place
 `v`, monic `G ∈ O_v[T][Y]` of `Y`-degree `d ≥ 1` with discriminant order `ν` and leading
 coefficient `δ_ν ≠ 0`, and formal power series root `y : ℕ → K` of `G`, the weighted sequence
 `n ↦ v(y n) * v((δ_ν * d!)^(C * (d + ν + 1)^e))^n` is bounded above in `WithZero (Multiplicative ℤ)`. -/
@@ -846,8 +841,7 @@ def LocalRadiusBoundHyp : Prop :=
               (((G.resultant G.derivative d (d - 1)).coeff ν * (d.factorial : K)) ^
                 (C * (d + ν + 1) ^ e))) ^ n ≤ B
 
-/-- **Radius-to-Prefix Bridge**: `LocalRadiusBoundHyp` implies `LocalPrefixValuationHyp`
-(with exponent bumped from `e` to `e + 1`). -/
+/-- The radius bound implies the prefix valuation bound with exponent `e + 1` in place of `e`. -/
 theorem localPrefixValuationHyp_of_radius_bound (h : LocalRadiusBoundHyp) :
     LocalPrefixValuationHyp := by
   obtain ⟨C, e, hrad⟩ := h

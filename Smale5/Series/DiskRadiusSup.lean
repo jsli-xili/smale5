@@ -15,7 +15,7 @@ open NumberField IsDedekindDomain
 
 namespace Smale5
 
-/-! ### 1. Rational Log-Radii and `minLogRadius` -/
+/-! ## Rational logarithmic radii -/
 
 section MinLogRadius
 
@@ -134,7 +134,7 @@ theorem not_isDiskBounded_of_lt_minLogRadius
   have hle : minLogRadius v y ≤ (q : ℝ) := csInf_le (boundedLogRadiusSet_bddBelow v y) hmem
   exact not_lt_of_ge hle hq_lt
 
-/-- **Open Unit-Disk Equivalence**: assuming `y` is bounded on at least one positive disk,
+/-- Assuming `y` is bounded on at least one positive disk,
 `minLogRadius v y = 0` holds if and only if `y` is disk-bounded on the entire open unit disk
 `(0, 1)`. -/
 theorem minLogRadius_eq_zero_iff_open_unit_disk
@@ -160,16 +160,15 @@ theorem minLogRadius_eq_zero_iff_open_unit_disk
 
 end MinLogRadius
 
-/-! ### 2. Boundary Non-Tendsto-Zero Dichotomy via `SeriesTateContinuation` -/
+/-! ## Boundary behavior and Tate continuation -/
 
 section BoundaryDichotomy
 
 variable {K : Type*} [Field K]
 
-/-- **Maximal-Radius Boundary Non-Tendsto-Zero Theorem**:
-if `0 < R₀ < 1` is a maximal rational disk-boundedness radius of a formal root `y` of a monic
+/-- If `0 < R₀ < 1` is a maximal rational disk-boundedness radius of a formal root `y` of a monic
 `v`-integral single-cluster unit-leading-discriminant series `c` of degree `d ≥ 1` (i.e., `y` is
-disk-bounded on `(0, R₀)` and cannot be disk-bounded on any `R₁ ∈ (R₀, 1)`), then `y` **cannot**
+disk-bounded on `(0, R₀)` and cannot be disk-bounded on any `R₁ ∈ (R₀, 1)`), then `y` cannot
 satisfy `TendstoZeroAtRadius v R₀ y`. -/
 theorem not_tendstoZeroAtRadius_of_minimal_rat
     (v : Valuation K (WithZero (Multiplicative ℤ)))
@@ -215,14 +214,13 @@ theorem exists_infinitely_many_ge_at_maximal_radius
 
 end BoundaryDichotomy
 
-/-! ### 3. Ramification Index and Disk-Boundedness Transfer Across Field Extensions -/
+/-! ## Ramification and disk bounds under field extension -/
 
 section ExtensionTransfer
 
 variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
 
-/-- **Ramification Index Identity for Extended Places**:
-for any finite extension of number fields `L / K` and places `w ∣ v`
+/-- For any finite extension of number fields `L / K` and places `w ∣ v`
 (`hwv : ∀ x, w.valuation L (algebraMap K L x) ≤ 1 ↔ v.valuation K x ≤ 1`), there exists a positive
 integer `e ≥ 1` such that `w.valuation L (algebraMap K L x) = (v.valuation K x) ^ e` for every
 `x : K`. -/
@@ -332,7 +330,7 @@ theorem isDiskBounded_iff_of_prime_over
       push Not at hgt
       exact not_lt_of_ge hn (pow_lt_pow_left₀ hgt zero_le (by omega))
 
-/-- **Open Unit-Disk Equivalence Across Number-Field Extensions**:
+/-- Open Unit-Disk Equivalence Across Number-Field Extensions:
 `y` is disk-bounded on the open unit disk `(0, 1)` over `(K, v)` if and only if
 `fun n => algebraMap K L (y n)` is disk-bounded on `(0, 1)` over `(L, w)`. -/
 theorem open_unit_disk_iff_of_prime_over

@@ -12,7 +12,7 @@ namespace Smale5.Machine
 
 open BitPolyAlgebra Binary BitPolyArith
 
-/-! ### 1. Bit-width helpers for univariate and bivariate polynomials -/
+/-! ## Bit widths of univariate and bivariate polynomials -/
 
 /-- Maximum coefficient bit-size of a univariate polynomial `P ∈ ℤ[t]` up to degree `m`. -/
 def poly1BitWidth (m : ℕ) (P : Polynomial ℤ) : ℕ :=
@@ -178,7 +178,7 @@ theorem polyFromTable_packPoly2Table (m W : ℕ) (P : IntBivPoly)
     simp only [List.mem_flatMap, List.mem_range, List.mem_map]
     exact ⟨e 0 + e 1, by omega, e 0, by omega, by ext <;> simp⟩
 
-/-! ### 2. Affine-line witness encoder and acceptance theorem -/
+/-! ## Encoding and checking an affine-line witness -/
 
 private theorem boolAnd_true_of_isBitTrue (a b : List Bool)
     (ha : isBitTrue a = true) (hb : isBitTrue b = true) :
@@ -236,15 +236,15 @@ theorem affineLineVerifyBits_encodeAffineLineWitness (f : IntBivPoly) (P Q : Pol
     fun k hk => (poly1_coeff_size_le_bitWidth m k P hk).trans ((le_max_left _ _).trans (le_max_right _ _))
   have hWQ : ∀ k ≤ m, (Q.coeff k).natAbs.size ≤ W :=
     fun k hk => (poly1_coeff_size_le_bitWidth m k Q hk).trans ((le_max_right _ _).trans (le_max_right _ _))
-  -- 1. Re-encoding matches `encodeDense f`
+  -- Re-encoding matches `encodeDense f`
   have henc : isBitTrue (bitsEq (reencodeDenseFromTable dU wU table) (Smale5.encodeDense f)) = true := by
     rw [bitsEq_eq, packDenseTable_reencode W f hWf_tri]
     simp [isBitTrue]
-  -- 2. Top row nonzero
+  -- Top row nonzero
   have htop : isBitTrue (topRowNonzero dU wU table) = true := by
     rw [packDenseTable_topRowNonzero W f hWf_tri]
     rfl
-  -- 3. Non-constancy check
+  -- Non-constancy check
   have hnc : isBitTrue (existsRange (fun iU =>
       boolOr (boolNot (signedIsZeroBits (sliceAt wU pCoeffs (true :: iU))))
              (boolNot (signedIsZeroBits (sliceAt wU qCoeffs (true :: iU))))) mU) = true := by
@@ -295,7 +295,7 @@ theorem affineLineVerifyBits_encodeAffineLineWitness (f : IntBivPoly) (P Q : Pol
         | cons b _ => cases b <;> rfl
     rw [if_pos hex]
     rfl
-  -- 4. Vanishing check on `0, ..., d * m`
+  -- Vanishing check on `0, ..., d * m`
   have hvan : isBitTrue (forallRange (fun tU =>
       let tWord := false :: encodeNatUnary tU
       signedIsZeroBits (evalPoly2Bits dU wU table

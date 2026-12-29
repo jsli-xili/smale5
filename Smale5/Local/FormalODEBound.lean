@@ -10,7 +10,7 @@ namespace Smale5
 
 open Polynomial
 
-/-! ### 1. Coefficientwise `T`-Derivative and Exact Bivariate Chain Rule -/
+/-! ## Differentiation in `T` and the chain rule -/
 
 section BivDerivT
 
@@ -69,7 +69,7 @@ lemma val_bivDerivT_le_one {K : Type*} [Field K] {Γ₀ : Type*} [LinearOrderedC
       ≤ 1 * 1 := mul_le_mul' (hG j (k + 1)) (val_natCast_le_one v (k + 1))
     _ = 1 := mul_one 1
 
-/-- **Exact Bivariate Chain Rule** on `R[T][Y]`:
+/-- Exact Bivariate Chain Rule on `R[T][Y]`:
 `d/dT (G(T, a(T))) = (∂G/∂T)(T, a(T)) + (∂G/∂Y)(T, a(T)) * a'(T)`. -/
 theorem deriv_eval_eq_bivDerivT_add (G : Polynomial (Polynomial R)) (a : Polynomial R) :
     (G.eval a).derivative = (bivDerivT G).eval a + G.derivative.eval a * a.derivative := by
@@ -104,8 +104,7 @@ lemma X_pow_dvd_derivative_of_X_pow_succ_dvd {p : Polynomial R} {M : ℕ}
   rw [pow_succ]
   ring
 
-/-- **Formal Root Chain Rule mod `T^M`**:
-If `y : ℕ → R` is a formal root of `G`, then for every `M`,
+/-- If `y : ℕ → R` is a formal root of `G`, then for every `M`,
 `X ^ M ∣ (∂G/∂T)(T, y_{M+1}(T)) + (∂G/∂Y)(T, y_{M+1}(T)) * y_{M+1}'(T)`. -/
 theorem formal_root_chain_rule {G : Polynomial (Polynomial R)} {y : ℕ → R}
     (hroot : ∀ M, (Polynomial.X : Polynomial R) ^ M ∣ G.eval (seqTrunc y M)) (M : ℕ) :
@@ -117,7 +116,7 @@ theorem formal_root_chain_rule {G : Polynomial (Polynomial R)} {y : ℕ → R}
 
 end BivDerivT
 
-/-! ### 2. Integral Discriminant ODE (General `d ≥ 1`, All `ν`, All `v`) -/
+/-! ## The discriminant differential equation -/
 
 section IntegralODE
 
@@ -165,8 +164,7 @@ private lemma mapBivPoly_modByMonic {R S : Type*} [CommRing R] [CommRing S]
     (A.map (Polynomial.mapRingHom f)) %ₘ (B.map (Polynomial.mapRingHom f))
   exact Polynomial.map_modByMonic (Polynomial.mapRingHom f) hB
 
-/-- **Integral Discriminant ODE**:
-For any monic `G ∈ O_v[T][Y]` of `Y`-degree `d ≥ 1` and any formal root `y : ℕ → K` of `G`,
+/-- For any monic `G ∈ O_v[T][Y]` of `Y`-degree `d ≥ 1` and any formal root `y : ℕ → K` of `G`,
 there exists `P ∈ O_v[T][Y]` with `P.natDegree < d` such that for all `M : ℕ`,
 `X ^ M ∣ Δ_G * (seqTrunc y (M + 1)).derivative - P.eval (seqTrunc y (M + 1))`. -/
 theorem integral_discriminant_ode (v : Valuation K Γ₀)
@@ -255,7 +253,7 @@ theorem integral_discriminant_ode (v : Valuation K Γ₀)
 
 end IntegralODE
 
-/-! ### 3. Degree-2 Unit-Discriminant Radius Bound (All `ν`, All Places) -/
+/-! ## Radius bounds in degree two -/
 
 section DegreeTwo
 
@@ -385,8 +383,7 @@ private lemma val_sqrt_series_bound (v : Valuation K Γ₀)
           _ = 1 := mul_one 1
   exact fun n => (hstrong n).1
 
-/-- **Degree-2 Unit-Discriminant Radius Bound (All `ν`, All Places Including `p = 2`)**:
-For any field `K` of characteristic `0`, any valuation `v` on `K`, any monic quadratic
+/-- For any field `K` of characteristic `0`, any valuation `v` on `K`, any monic quadratic
 `G ∈ O_v[T][Y]` satisfying the unit-discriminant condition at `ν : ℕ`, and any formal root
 `y : ℕ → K` of `G`, the sequence `n ↦ v(y n) * (v(2!^2))^n` is bounded above by `(v 2)⁻¹`. -/
 theorem unitDisc_radius_bound_deg_two [CharZero K] (v : Valuation K Γ₀)

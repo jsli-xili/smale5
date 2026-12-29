@@ -24,7 +24,7 @@ namespace Smale5
 
 private abbrev QbarLoc := AlgebraicClosure ℚ
 
-/-! ### 1. Basic Valuation Helpers and `O_v`-Integrality of Evaluation and Resultants -/
+/-! ## Integrality of evaluations and resultants -/
 
 section ValuationHelpers
 
@@ -148,7 +148,7 @@ lemma val_resultant_le_one {G H : Polynomial (Polynomial K)} {m n : ℕ}
   rw [← hres, Polynomial.coeff_map]
   exact ((G₀.resultant H₀ m n).coeff k).2
 
-/-- **`v`-Integral Sylvester Bézout Identity**:
+/-- `v`-Integral Sylvester Bézout Identity:
 For `G ∈ O_v[T][Y]` of degree `≤ m`, there exist `U, V ∈ O_v[T][Y]` with
 `U * G + V * G' = C (Res_Y(G, G'))`. -/
 theorem val_sylvester_bezout {G : Polynomial (Polynomial K)} {m n : ℕ}
@@ -186,10 +186,9 @@ theorem val_sylvester_bezout {G : Polynomial (Polynomial K)} {m n : ℕ}
   change (G₀.resultant G₀.derivative m n).map v.integer.subtype = G.resultant G.derivative m n
   rw [← mapBivPoly_resultant, ← mapBivPoly_derivative, mapBivPoly_liftToValInt]
 
-/-! ### 2. Local Integrality of `y 0` -/
+/-! ## Integrality of the constant coefficient -/
 
-/-- **Local Integrality of `y 0`**:
-For any monic `G ∈ O_v[T][Y]` and any formal root `y : ℕ → K` (even modulo `T`),
+/-- For any monic `G ∈ O_v[T][Y]` and any formal root `y : ℕ → K` (even modulo `T`),
 `v (y 0) ≤ 1`. -/
 theorem local_val_y_zero_le_one {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hmon : G.Monic) (hG : ∀ j k, v ((G.coeff j).coeff k) ≤ 1)
@@ -237,9 +236,9 @@ theorem local_val_y_zero_le_one {G : Polynomial (Polynomial K)} {y : ℕ → K}
       exact lt_of_le_of_lt (val_finset_sum_le v _ _ hmax) (hlt_terms j₀ hj₀)
     exact not_lt_of_ge hle_max hstrict
 
-/-! ### 3. Exact `Y`-Shift Invariance (`Y ↦ Y + c`) -/
+/-! ## Translation in `Y` -/
 
-/-- **Exact `Y`-Shift Invariance**:
+/-- Exact `Y`-Shift Invariance:
 Replacing `G(T, Y)` by `G₁(T, Y) = G(T, Y + c)` (for `c : K` with `v c ≤ 1`) and
 `y(T)` by `y₁(T) = y(T) - c` preserves monicity, `Y`-degree, `v`-integrality, formal-root
 divisibility, and the exact discriminant resultant `Res_Y(G, G')`. -/
@@ -320,13 +319,11 @@ theorem local_y_shift_invariance
       exact hroot (M + 1)
   exact ⟨hG₁_mon, hG₁_deg, hG₁_val, hres_eq, hroot₁⟩
 
-/-! ### 4. Exact Monic `T`-Shift Descent (`Y = T Z`) -/
+/-! ## Descent under `Y = T Z` -/
 
-/-- **Exact Monic `T`-Shift Descent**:
-If `G ∈ O_v[T][Y]` is monic of degree `d ≥ 1` and `X^(d - j) ∣ G.coeff j` for all `j < d`,
-then defining `G₁(T, Z) = T^(-d) G(T, T Z)` and `y₁(T) = T⁻¹ y(T)` yields a monic
-`G₁ ∈ O_v[T][Y]` of degree `d` with `Δ_G = T^(d (d - 1)) * Δ_{G₁}` (so `ν` drops by
-`d (d - 1)` with the **exact same** leading coefficient `δ_ν`). -/
+/-- If `G` is monic of degree `d` and `X^(d - j) ∣ G.coeff j` for `j < d`, then
+`G₁(T, Z) = T^(-d) G(T, T Z)` is monic and integral at `v` whenever `G` is. The discriminants
+satisfy `Δ_G = T^(d * (d - 1)) * Δ_{G₁}`. -/
 theorem local_t_shift_descent
     {d : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hmon : G.Monic) (hdeg : G.natDegree = d)
@@ -479,11 +476,10 @@ theorem local_t_shift_descent
     exact dvd_sub hdvd_M_ext hdvd_sub
   exact ⟨hG₁_mon, hG₁_deg, hG₁_val, hres_eq, hroot₁⟩
 
-/-! ### 5. `ν = 0` All-`n` Local Valuation Bound -/
+/-! ## Local bounds when `ν = 0` -/
 
-/-- **`ν = 0` All-`n` Local Valuation Bound**:
-When `Δ(0) = δ₀ ≠ 0`, for **every** `n : ℕ` (not just `n = 0`),
-`v (δ₀ ^ (2 * n) * y n) ≤ 1` (in fact `v (δ₀ ^ (2 * n - 1) * y n) ≤ 1` for `n ≥ 1`). -/
+/-- For a formal root `y` of a monic polynomial with integral coefficients at `v`, if
+`δ₀ = Δ(0) ≠ 0`, then `v (δ₀ ^ (2 * n) * y n) ≤ 1` for every `n`. -/
 theorem local_nu_zero_all_n_bound
     {d : ℕ} {G : Polynomial (Polynomial K)} {y : ℕ → K}
     (hd : 1 ≤ d) (hmon : G.Monic) (hdeg : G.natDegree = d)
@@ -579,7 +575,7 @@ theorem local_nu_zero_all_n_bound
             · have hy_zero : y_prev.coeff x.1 = 0 := by
                 rw [seqTrunc_coeff, ite_eq_right hx1]
               simp [hy_zero]
-        -- Step 2: Bound `v (δ₀ ^ (2 * m - 2) * (G.eval y_prev).coeff m) ≤ 1`.
+        -- Bound `v (δ₀ ^ (2 * m - 2) * (G.eval y_prev).coeff m) ≤ 1`.
         have heval_bound : v (δ₀ ^ (2 * m - 2) * (G.eval y_prev).coeff m) ≤ 1 := by
           rw [Polynomial.eval_eq_sum_range, Polynomial.finsetSum_coeff, Finset.mul_sum]
           refine val_finset_sum_le v _ _ fun j _ => ?_
@@ -604,7 +600,7 @@ theorem local_nu_zero_all_n_bound
                 v (δ₀ ^ expF x.2 * (y_prev ^ j).coeff x.2)
               ≤ 1 * 1 * 1 := mul_le_mul' (mul_le_mul' hp0 hp1) hp2
             _ = 1 := by simp
-        -- Step 3: Extract `a₀ * y m = -(G.eval y_prev).coeff m` via Taylor expansion.
+        -- Extract `a₀ * y m = -(G.eval y_prev).coeff m` via Taylor expansion.
         set δp : Polynomial K := Polynomial.C (y m) * Polynomial.X ^ m
         have hseq_succ : seqTrunc y (m + 1) = y_prev + δp := by
           ext k
@@ -642,7 +638,7 @@ theorem local_nu_zero_all_n_bound
           rw [hy0_eq]
         rw [hquad0, add_zero, hlin_eq] at h0
         have hrel : a₀ * y m = -((G.eval y_prev).coeff m) := eq_neg_of_add_eq_zero_right h0
-        -- Step 4: Conclude `v (δ₀ ^ (2 * m - 1) * y m) ≤ 1`.
+        -- Conclude `v (δ₀ ^ (2 * m - 1) * y m) ≤ 1`.
         have hexp_m : 2 * m - 1 = (2 * m - 2) + 1 := by omega
         rw [hexp_m, pow_succ, mul_assoc, map_mul, map_mul]
         calc v (δ₀ ^ (2 * m - 2)) * (v δ₀ * v (y m))
@@ -661,11 +657,11 @@ theorem local_nu_zero_all_n_bound
         ≤ 1 * 1 := mul_le_mul' hvδ₀_le (hsharp (n + 1))
       _ = 1 := one_mul 1
 
-/-! ### 6. `ν = 1` Local Valuation Bound for all `d ≥ 1` -/
+/-! ## Local bounds when `ν = 1` -/
 
-/-- If `X^2 ∣ G.coeff 0` and `X ∣ G.coeff 1`, then `X^2 ∣ G.resultant G.derivative d (d - 1)`
-for all `d ≥ 2`. Proof: every summand in the Leibniz expansion of the Sylvester determinant
-has `X^2` dividing the product of its row-0 and row-1 entries. -/
+/-- If `X^2 ∣ G.coeff 0` and `X ∣ G.coeff 1`, then `X^2 ∣ G.resultant G.derivative d (d - 1)` for
+`d ≥ 2`. In each term of the Sylvester determinant the first two rows supply both factors of
+`X`. -/
 lemma X_sq_dvd_resultant_of_singular
     {R : Type*} [CommRing R] {d : ℕ} {G : Polynomial (Polynomial R)}
     (hd : 2 ≤ d)
@@ -699,7 +695,7 @@ lemma X_sq_dvd_resultant_of_singular
   set j0 := σ.symm r0
   set j1 := σ.symm r1
   have hj01 : j0 ≠ j1 := fun h => hr01 (σ.symm.injective h)
-  -- Helper: inspect row 0 of `M = sylvester G G' d (d - 1)`.
+  -- inspect row 0 of `M = sylvester G G' d (d - 1)`.
   have hrow0 : (Polynomial.X : Polynomial R) ^ 2 ∣ M r0 j0 ∨
       (j0 = Fin.castAdd (d - 1) ⟨0, by omega⟩ ∧ (Polynomial.X : Polynomial R) ∣ M r0 j0) := by
     refine Fin.addCases (fun c => ?_) (fun c => ?_) j0
@@ -861,8 +857,7 @@ private lemma resultant_linear_mul_deriv
     Polynomial.resultant_X_sub_C_right H H.natDegree a le_rfl, hH_deg, hH_deriv_deg]
   ring
 
-/-- **`ν = 1` Local Valuation Bound (All `d ≥ 1`)**:
-Over any characteristic-zero field `K` with valuation `v`, for any monic `G ∈ O_v[T][Y]`
+/-- Over any characteristic-zero field `K` with valuation `v`, for any monic `G ∈ O_v[T][Y]`
 of degree `d ≥ 1` with `Δ(0) = 0` and `δ₁ = Δ.coeff 1 ≠ 0`, any formal root `y` satisfies
 `v (y 0) ≤ 1` and `v (δ₁ * y 1) ≤ 1`. -/
 theorem local_nu_one_bound [CharZero K]
@@ -1217,10 +1212,9 @@ theorem local_nu_one_bound [CharZero K]
 
 end ValuationHelpers
 
-/-! ### 7. Global Corollary: `ν = 1` Case of `MonicInitialPrefixHyp` (All `d ≥ 1`) -/
+/-! ## Initial coefficients when `ν = 1` -/
 
-/-- **`ν = 1` Global Prefix Bound (All `d ≥ 1`)**:
-For any monic `Gt ∈ O[T][Y]` of degree `d ≥ 1` whose discriminant resultant `Δ` has
+/-- For any monic `Gt ∈ O[T][Y]` of degree `d ≥ 1` whose discriminant resultant `Δ` has
 `Δ.coeff 0 = 0` and `Δ.coeff 1 ≠ 0` with `D_R / Δ.coeff 1 ∈ O`, the integer `D_μ = D_R`
 already clears the denominators of `yt 0` and `yt 1` (`∀ n ≤ 1, IsIntegral ℤ (D_R * yt n)`). -/
 theorem monicInitialPrefix_nu_one

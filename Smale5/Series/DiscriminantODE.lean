@@ -15,7 +15,7 @@ open NumberField IsDedekindDomain
 
 namespace Smale5
 
-/-! ### 1. Power-Series Truncation Transfer and Companion-Matrix / Iterated ODE -/
+/-! ## Truncation and the companion matrix equation -/
 
 section SeriesODE
 
@@ -43,8 +43,8 @@ lemma bivTrunc_eval_dvd_of_le {R : Type*} [CommRing R]
   rw [hrew]
   exact dvd_add h1 hdiff
 
-/-- Private helper: lift a `v`-integral bivariate polynomial `G` to `v.integer`, apply
-`sylvester_bezout_identity` over `Polynomial v.integer`, and map back to `Polynomial (Polynomial K)`. -/
+/-- Lift `G` to the valuation ring, apply the Sylvester–Bézout identity there and map the result
+back to `Polynomial (Polynomial K)`. -/
 private lemma sylvester_bezout_val (v : Valuation K Γ₀)
     {d : ℕ} (hd : 1 ≤ d) {G : Polynomial (Polynomial K)}
     (hdeg : G.natDegree = d)
@@ -111,7 +111,7 @@ private lemma sylvester_bezout_val (v : Valuation K Γ₀)
     rw [hG₀_map', hG₀d_map', hres_map] at hmap
     exact hmap
 
-/-- **Power-Series Companion-Matrix ODE**: for any monic `v`-integral series `c` of degree
+/-- For any monic `v`-integral series `c` of degree
 `d ≥ 1`, any formal root `y`, and any truncation level `N ≥ 1`, there exists a `v`-integral
 `d × d` polynomial matrix `A` such that for all `M` with `M + 1 ≤ N` and all `i : Fin d`,
 `X ^ M ∣ Δ_N * (seqTrunc y (M + 1) ^ (i : ℕ)).derivative - ∑ j, A i j * seqTrunc y (M + 1) ^ (j : ℕ)`. -/
@@ -321,11 +321,8 @@ theorem series_companion_matrix_ode (v : Valuation K Γ₀)
     rw [hrew_final]
     exact dvd_add hΔ_yi' (dvd_mul_of_dvd_right (dvd_trans (pow_dvd_pow _ (Nat.le_succ M)) hG_dvd) _)
 
-/-- **Power-Series Iterated Discriminant ODE**: for any monic `v`-integral series `c` of degree
-`d ≥ 1`, any formal root `y`, and any truncation level `N ≥ 1`, there exists a sequence of
-`v`-integral `d × d` polynomial matrices `M_iter : ℕ → Matrix (Fin d) (Fin d) (Polynomial K)`
-such that for all `k, M_ord` with `M_ord + k ≤ N` and all `i : Fin d`,
-`X ^ M_ord ∣ Δ_N ^ k * (derivative^[k] (seqTrunc y (M_ord + k) ^ (i : ℕ))) - ∑ j, M_iter k i j * seqTrunc y (M_ord + k) ^ (j : ℕ)`. -/
+/-- Iterating the discriminant differential equation gives a matrix identity for the truncated
+powers of a formal root. -/
 theorem series_iterated_discriminant_ode (v : Valuation K Γ₀)
     {d N : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K}
     (hd : 1 ≤ d) (hN : 1 ≤ N)
@@ -512,7 +509,7 @@ theorem series_iterated_discriminant_ode (v : Valuation K Γ₀)
 
 end SeriesODE
 
-/-! ### 2. Exact Taylor Coefficient Identity and `ν = 0` ODE Valuation Bound -/
+/-! ## A Taylor identity and the unramified bound -/
 
 section TaylorODEBound
 
@@ -541,7 +538,7 @@ theorem iterate_derivative_seqTrunc_coeff_zero {R : Type*} [CommRing R] (y : ℕ
   rw [hgen k (seqTrunc y (k + 1)) 0, zero_add, Nat.descFactorial_self,
     seqTrunc_coeff, ite_eq_left (Nat.lt_succ_self k)]
 
-/-- **Universal `ν = 0` Taylor-ODE Valuation Bound** (all `d ≥ 1`, all places including wild):
+/-- Universal `ν = 0` Taylor-ODE Valuation Bound (all `d ≥ 1`, all places including wild):
 for any monic `v`-integral series `c` of degree `d ≥ 1` and any formal root `y`,
 `∀ k, v (seriesDiscCoeff c d 0) ^ k * v (k.factorial : K) * v (y k) ≤ 1`. -/
 theorem series_ode_taylor_bound_nu_zero (v : Valuation K Γ₀)
@@ -598,7 +595,7 @@ theorem series_ode_taylor_bound_nu_zero (v : Valuation K Γ₀)
 
 end TaylorODEBound
 
-/-! ### 3. Explicit General-Degree Eisenstein Radius Bound -/
+/-! ## The Eisenstein radius estimate -/
 
 section GeneralEisensteinBound
 
@@ -616,12 +613,8 @@ private lemma pow_le_pow_of_le_one_g0 {a : Γ₀} (ha : a ≤ 1) {m n : ℕ} (hm
       ≤ a ^ m * 1 := mul_le_mul_of_nonneg_left (pow_le_one' ha _) zero_le
     _ = a ^ m := mul_one _
 
-/-- **Explicit General-Degree Eisenstein Radius Bound** (all `d ≥ 1`, all `ν : ℕ`,
-all non-archimedean places `v` including wild primes):
-for any monic `v`-integral series `c` of degree `d ≥ 1` with `seriesDiscCoeff c d ν ≠ 0` and
-`∀ k < ν, seriesDiscCoeff c d k = 0`, and any formal root `y`, let `M_pref` be any upper bound
-with `1 ≤ M_pref` and `∀ k ≤ ν, v (y k) ≤ M_pref`. Then for **every** `n : ℕ`,
-`v (y n) * v (seriesDiscCoeff c d ν) ^ (2 * n) ≤ M_pref ^ ((2 * d - 1) * (2 * n) + 1)`. -/
+/-- The leading discriminant coefficient and an initial coefficient bound control the radius in
+every degree. -/
 theorem series_general_eisenstein_radius_bound (v : Valuation K Γ₀)
     {d ν : ℕ} {c : ℕ → ℕ → K} {y : ℕ → K} {M_pref : Γ₀}
     (hd : 1 ≤ d)
@@ -681,7 +674,7 @@ theorem series_general_eisenstein_radius_bound (v : Valuation K Γ₀)
           rw [hadd_eq]
           exact le_trans (Nat.mul_le_mul_left (2 * d - 1) h2k_le) (Nat.le_succ _)
 
-/-- **Explicit Strictly Positive `v`-Adic Radius of Convergence** (all `d ≥ 1`, all `ν : ℕ`,
+/-- Explicit Strictly Positive `v`-Adic Radius of Convergence (all `d ≥ 1`, all `ν : ℕ`,
 all finite places `v` of any number field `K`):
 every formal root `y` of a monic `v`-integral series `c` with `seriesDiscCoeff c d ν ≠ 0` and
 `∀ k < ν, seriesDiscCoeff c d k = 0` has a strictly positive `v`-adic radius of convergence. -/

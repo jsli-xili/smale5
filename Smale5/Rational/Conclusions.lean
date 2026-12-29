@@ -5,10 +5,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Smale5.Rational.Complete
 import Smale5.Paper.Route
 
-/-! # Theorems 1 and 2 and Corollary 3
+/-! # From rational parametrizations to decision problems
 
-Lemma 4 supplies the parametrization. Theorem 2 requires no height bound on hyperbolic
-curves. The combined statement takes the quantitative Siegel bound as its only input.
+Lemma 4 supplies the parametrization for Theorem 2. For Theorem 1 and Corollary 3 the
+quantitative Siegel bound also controls the hyperbolic components.
 -/
 set_option autoImplicit false
 noncomputable section

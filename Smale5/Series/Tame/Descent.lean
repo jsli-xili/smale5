@@ -82,10 +82,10 @@ end LinProdHelpers
 
 section SplittingLemmas
 
-/-- **Splitting Under Zero Root and Unit Constant Coefficient** (all places, tame or wild):
-If `d ≥ 2`, `y 0 = 0`, and `∃ j < d, v (c j 0) = 1`, then `G(0, Y)` cannot have a single residue
-cluster, so Hensel lifting over `L = G₀.SplittingField` with `w ∣ v` splits `c` into a monic
-`w`-integral unit-discriminant factor `c₁` of degree `1 ≤ d₁ < d` and order `ν₁ ≤ ν`. -/
+/-- If `y 0 = 0` and some `c j 0` with `j < d` is a unit, the residue roots split into at least
+two clusters. Hensel lifting over the splitting field gives a monic integral factor of
+degree `1 ≤ d₁ < d` containing the chosen branch. It inherits the unit-discriminant
+condition with order `ν₁ ≤ ν`. -/
 theorem split_of_zero_root_and_unit_const_coeff
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -257,12 +257,8 @@ theorem split_of_zero_root_and_unit_const_coeff
   exact ⟨L, inferInstance, hNFL, inferInstance, w, I.card, ν_F, cF,
     hwv, hI_pos, by omega, hνF_le, hcF_mon, hcF_val, hF_ne, hF_lt, hF_unit, hcF_root⟩
 
-/-- **Tame Splitting Under Small Trace and Unit Constant Coefficient**:
-At any tame place `v (d : K) = 1` with `d ≥ 2`, if `v (c (d - 1) 0) < 1` and
-`∃ j < d, v (c j 0) = 1` (without requiring `y 0 = 0`), then `G(0, Y)` cannot have a single
-residue cluster (by the trace relation `-c (d - 1) 0 = ∑ α_i`), so Hensel lifting over
-`L = G₀.SplittingField` with `w ∣ v` splits `c` into a monic `w`-integral unit-discriminant
-factor `c₁` of strictly smaller degree `1 ≤ d₁ < d` and order `ν₁ ≤ ν`. -/
+/-- Small trace and a unit constant coefficient allow a tame splitting to a factor of smaller
+degree and discriminant order at most `ν`. -/
 theorem tame_split_of_unit_const_coeff
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -479,13 +475,7 @@ theorem tame_split_of_unit_const_coeff
   exact ⟨L, inferInstance, hNFL, inferInstance, w, I.card, ν_F, cF,
     hwv, hI_pos, by omega, hνF_le, hcF_mon, hcF_val, hF_ne, hF_lt, hF_unit, hcF_root⟩
 
-/-- **Tame Newton-Blowup + Unit-Face Splitting**:
-Given `d ≥ 2`, a tame place `v (d : K) = 1`, and `∀ j < d, c j 0 = 0`, Tschirnhaus-normalizes `c`
-to `c_t = seriesTschirnhaus d c` (preserving `∀ j < d, c_t j 0 = 0` and killing `c_t (d - 1) k = 0`),
-extracts the minimal Newton-polygon blowup `(a, b)` of `c_t`, and shows that whenever the blowup
-has a `v`-unit constant coefficient (`∃ j < d, v (c_blow j 0) = 1`), it splits over a finite
-extension `(L, w)` into a monic `w`-integral unit-discriminant factor of strictly smaller degree
-`1 ≤ d₁ < d`. -/
+/-- A tame Newton blowup followed by splitting on the unit face reduces the degree. -/
 theorem tame_newton_blowup_split
     {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K))
@@ -568,8 +558,7 @@ end SplittingLemmas
 
 section DegreeThreeUnitFace
 
-/-- **Degree-3 Exact Radius-1 Theorem (Unit Constant Coefficient, Tame `p ≥ 5`)**:
-For `d = 3`, all `ν : ℕ`, and any place `v` with `v (6 : K) = 1` (i.e. `p ≥ 5`), if `c` is monic
+/-- For `d = 3`, all `ν : ℕ`, and any place `v` with `v (6 : K) = 1` (i.e. `p ≥ 5`), if `c` is monic
 `v`-integral unit-discriminant with `v (c 2 0) < 1` and `∃ j < 3, v (c j 0) = 1`, then every
 formal root `y` is globally `v`-integral: `∀ n : ℕ, v.valuation K (y n) ≤ 1`. -/
 theorem tame_deg_three_unit_const_radius_one
@@ -627,7 +616,7 @@ theorem tame_deg_three_unit_const_radius_one
       exact hn
   exact pullback_series_le_one v w hwv hyL_le
 
-/-- **Degree-3 Exact Radius-1 Theorem (Unit Newton Face, Tame `p ≥ 5`)**:
+/-- Degree-3 Exact Radius-1 Theorem (Unit Newton Face, Tame `p ≥ 5`):
 For `d = 3`, all `ν : ℕ`, and any tame place `v (6 : K) = 1` (`p ≥ 5`), if `∀ j < 3, c j 0 = 0`
 and the minimal Newton blowup `(a, b)` of `c_t = seriesTschirnhaus 3 c` has a `v`-unit constant
 coefficient `∃ j < 3, v (seriesBlowupY a 3 (seriesRamifyT b c_t) j 0) = 1`, then every formal
@@ -720,13 +709,8 @@ end DegreeThreeUnitFace
 
 section NormalizedSingleClusterReduction
 
-/-- **Fully Normalized Single-Cluster Power-Series Radius Hypothesis**:
-Restricts `SeriesUnitDiscRadiusHyp` to the sharp irreducible core:
-- degree `3 ≤ d` (`d = 1, 2` are proved unconditionally for all `ν` and all places),
-- single residue cluster at `0`: `∀ j < d, v (c j 0) < 1`,
-- non-triviality mod `𝔪_v`: `∃ j < d, ∃ k, v (c j k) = 1` (discharged in one shot by
-  `series_maximal_ideal_scale_descent` whenever all non-leading coefficients lie in `𝔪_v`),
-- Tschirnhaus trace normalization at tame places: `v (d : K) = 1 → ∀ k, c (d - 1) k = 0`. -/
+/-- The radius hypothesis for a single residue cluster in degree at least three, with a unit
+among the lower coefficients and zero trace at tame places. -/
 def NormalizedSingleClusterHyp : Prop :=
   ∃ C e : ℕ,
     ∀ (K : Type) [Field K] [NumberField K]
@@ -755,10 +739,8 @@ private lemma pow_le_pow_of_le_one_tame {Γ₀ : Type*} [LinearOrderedCommGroupW
   calc a ^ m * a ^ k ≤ a ^ m * 1 := mul_le_mul_of_nonneg_left (pow_le_one' ha k) zero_le
     _ = a ^ m := mul_one _
 
-/-- **Reduction of `SeriesUnitDiscRadiusHyp` to `NormalizedSingleClusterHyp`**:
-Discharges `d = 1`, `d = 2` (all `ν`, all places), multi-cluster cases (via Hensel splitting),
-all-maximal-ideal cases (via `series_maximal_ideal_scale_descent` + unit-constant splitting), and
-tame non-zero-trace cases (via `seriesTschirnhaus_unitDisc`). -/
+/-- The linear and quadratic cases, Hensel splitting, rescaling and trace normalization reduce
+the radius bound to a single cluster. -/
 theorem seriesUnitDiscRadiusHyp_of_normalized (hnorm : NormalizedSingleClusterHyp) :
     SeriesUnitDiscRadiusHyp := by
   obtain ⟨C₀, e, hN⟩ := hnorm
@@ -766,7 +748,7 @@ theorem seriesUnitDiscRadiusHyp_of_normalized (hnorm : NormalizedSingleClusterHy
   have hC₀ : C₀ ≤ C := le_max_left _ _
   have hC2 : 2 ≤ C := le_max_right _ _
   refine ⟨C, e, ?_⟩
-  -- Helper: upgrade a `(C₀, e)` bound to a `(C, e)` bound.
+  -- upgrade a `(C₀, e)` bound to a `(C, e)` bound.
   have hupgrade : ∀ (K : Type) [Field K] [NumberField K] (v : HeightOneSpectrum (𝓞 K))
       (d ν : ℕ) (y : ℕ → K) (B : WithZero (Multiplicative ℤ)),
       (∀ n, v.valuation K (y n) * (v.valuation K ((d.factorial : K) ^ (C₀ * (d + ν + 1) ^ e))) ^ n ≤ B) →
@@ -779,7 +761,7 @@ theorem seriesUnitDiscRadiusHyp_of_normalized (hnorm : NormalizedSingleClusterHy
       exact pow_le_pow_of_le_one_tame (val_natCast_le_one (v.valuation K) d.factorial)
         (Nat.mul_le_mul_right _ hC₀)
     exact le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_left' hrad n) zero_le) (hB n)
-  -- Helper: monotonicity of `(d!, d + ν + 1)` radius from `(d₁, ν₁)` to `(d, ν)`.
+  -- monotonicity of `(d!, d + ν + 1)` radius from `(d₁, ν₁)` to `(d, ν)`.
   have hmono : ∀ (K : Type) [Field K] [NumberField K] (v : HeightOneSpectrum (𝓞 K))
       (d₁ d ν₁ ν : ℕ) (y : ℕ → K) (B : WithZero (Multiplicative ℤ)),
       d₁ ≤ d → ν₁ ≤ ν →
@@ -810,7 +792,7 @@ theorem seriesUnitDiscRadiusHyp_of_normalized (hnorm : NormalizedSingleClusterHy
   induction d using Nat.strong_induction_on with
   | h d ih =>
     intro K _ _ v ν c y hd hc_mon hc_val hΔ_ne hΔ_lt hΔ_unit hroot
-    -- Base cases `d = 1` and `d = 2` are proved unconditionally.
+    -- The induction starts in degrees one and two.
     by_cases hd1 : d = 1
     · subst hd1
       have h1 := series_unitDisc_radius_bound_deg_one (v.valuation K) hc_mon hc_val hroot
@@ -836,7 +818,7 @@ theorem seriesUnitDiscRadiusHyp_of_normalized (hnorm : NormalizedSingleClusterHy
     -- Now `3 ≤ d`.
     have hd3 : 3 ≤ d := by omega
     classical
-    -- Step 1: Pass to the splitting field `L` of `G₀` and extend `v` to `w ∣ v`.
+    -- Pass to the splitting field `L` of `G₀` and extend `v` to `w ∣ v`.
     let G₀ : Polynomial K := (bivTrunc c 1 d).map (Polynomial.evalRingHom 0)
     let L := G₀.SplittingField
     have : FiniteDimensional K L := inferInstance
@@ -930,7 +912,7 @@ theorem seriesUnitDiscRadiusHyp_of_normalized (hnorm : NormalizedSingleClusterHy
       have hb_le : w.valuation L (b - yL 0) ≤ 1 :=
         le_trans (Valuation.map_sub _ _ _) (max_le (hR_int b hbR) (hR_int (yL 0) hy0_mem))
       exact le_antisymm hb_le (not_lt.mp hb_nlt)
-    -- Step 2: Obtain the uniform radius bound over `L`, then pull back to `K`.
+    -- Obtain the uniform radius bound over `L`, then pull back to `K`.
     have hbound_L : ∃ B_L : WithZero (Multiplicative ℤ),
         ∀ n : ℕ, w.valuation L (yL n) *
           (w.valuation L ((d.factorial : L) ^ (C * (d + ν + 1) ^ e))) ^ n ≤ B_L := by

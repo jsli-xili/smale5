@@ -15,7 +15,7 @@ open NumberField IsDedekindDomain
 
 namespace Smale5
 
-/-! ### 1. Tail-Bounded Gauss Lemma for `StrictUnitLeading` -/
+/-! ## Gauss's lemma for series with bounded tails -/
 
 section StrictUnitLeadingGauss
 
@@ -70,7 +70,7 @@ theorem cornerModel_coeff_eventuallyValLt_one
     _ = 1 * k := by simp
     _ ≤ M.b * k := Nat.mul_le_mul_right k M.hb
 
-/-- **Tail-Bounded Gauss Lemma for `StrictUnitLeading`**:
+/-- Tail-Bounded Gauss Lemma for `StrictUnitLeading`:
 if `f` and `g` satisfy `IsUnitLeading` at `ν_f` and `ν_g`, eventually drop strictly below their
 leading valuations `v (f ν_f)` and `v (g ν_g)`, and their Cauchy product `cauchyMul f g` satisfies
 `StrictUnitLeading` at `ν_f + ν_g`, then both `f` and `g` satisfy `StrictUnitLeading`. -/
@@ -153,7 +153,7 @@ theorem strictUnitLeading_of_cauchyMul_max
   refine ⟨⟨hf_ul.1, hf_ul.2.1, fun k hk => hi_gt_lt k (by omega)⟩,
           ⟨hg_ul.1, hg_ul.2.1, fun k hk => hj_gt_lt k (by omega)⟩⟩
 
-/-- **Unit-Leading Specialization of the Tail-Bounded Gauss Lemma**:
+/-- Unit-Leading Specialization of the Tail-Bounded Gauss Lemma:
 for `v`-integral series `Δ_F, Δ_H : ℕ → K` with `EventuallyValLt v Δ_F 1` and
 `EventuallyValLt v Δ_H 1`, if `cauchyMul Δ_F Δ_H = Δ_G` satisfies `StrictUnitLeading v Δ_G ν`
 with `v (Δ_G ν) = 1`, then `Δ_F` and `Δ_H` inherit exact orders `ν_F + ν_H = ν`, unit leading
@@ -202,7 +202,7 @@ theorem strictUnitLeading_of_cauchyMul_unit
 
 end StrictUnitLeadingGauss
 
-/-! ### 2. Exact Degree-2 Identity and Base-Case Closure -/
+/-! ## The quadratic identity and the base case -/
 
 section DegreeTwoClosure
 
@@ -294,7 +294,7 @@ theorem strictUnitLeading_deg_two_monomial
         map_mul, map_mul, hv4, one_mul, one_mul] at h
     exact h
 
-/-- **Degree-2 Base Case**: no `StrictUnitLeadingCornerModel 2` exists. -/
+/-- No `StrictUnitLeadingCornerModel` exists in degree two. -/
 theorem no_strictUnitLeadingCornerModel_deg_two :
     ¬ Nonempty (StrictUnitLeadingCornerModel 2) := by
   rintro ⟨M⟩
@@ -336,7 +336,7 @@ theorem no_strictUnitLeadingCornerModel_deg_two :
 
 end DegreeTwoClosure
 
-/-! ### 3. General-Degree Reduction of `TameSingleClusterCoreHyp` and `TameIntegralityForDeg` -/
+/-! ## Reduction to the tame single-cluster case -/
 
 section GeneralReduction
 
@@ -344,9 +344,8 @@ section GeneralReduction
 def NoStrictUnitLeadingCornerModel (d : ℕ) : Prop :=
   ¬ Nonempty (StrictUnitLeadingCornerModel d)
 
-/-- **Per-Degree Closure of `TameSingleClusterCoreHyp d`**:
-for any `d ≥ 3`, ruling out `StrictUnitLeadingCornerModel d` immediately discharges
-`TameSingleClusterCoreHyp d`. -/
+/-- In degree `d ≥ 3`, excluding `StrictUnitLeadingCornerModel d` implies the single-cluster
+criterion. -/
 theorem tameSingleClusterCore_of_no_corner_model {d : ℕ} (hd : 3 ≤ d)
     (hno : NoStrictUnitLeadingCornerModel d) :
     TameSingleClusterCoreHyp d := by
@@ -357,9 +356,8 @@ theorem tameSingleClusterCore_of_no_corner_model {d : ℕ} (hd : 3 ≤ d)
   · exact False.elim (hno (exists_corner_rescale_of_subpolygon (by omega) v ha hb hbd hcop
       hvfac hc_mon hc_val htr hface_unit hρ_pos hρ_lt hρ_le hρ_eq hΔ_ul hroot))
 
-/-- **Global Tame Integrality Reduction (`∀ d ≥ 1`)**:
-ruling out `StrictUnitLeadingCornerModel d` for every `d ≥ 3` unconditionally proves
-`TameIntegralityForDeg d` for every `d ≥ 1` (all tame finite places `v (d!) = 1`, all `ν`). -/
+/-- Excluding `StrictUnitLeadingCornerModel d` for every `d ≥ 3` implies tame integrality in all
+positive degrees. -/
 theorem tameIntegralityForDeg_all_of_no_corner_model
     (hno : ∀ d : ℕ, 3 ≤ d → NoStrictUnitLeadingCornerModel d) :
     ∀ d : ℕ, 1 ≤ d → TameIntegralityForDeg d :=

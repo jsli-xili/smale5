@@ -19,7 +19,7 @@ namespace Smale5
 
 open MvPolynomial Polynomial Matrix
 
-/-! ### 1. Homogeneous Ternary Monomial Vector Representation -/
+/-! ## Coefficient vectors of homogeneous ternary forms -/
 
 /-- Canonical enumeration of degree-`k` ternary exponents. -/
 noncomputable def ternMonomEquiv (k : ℕ) : Fin (ternMonoms k).card ≃ ternMonoms k :=
@@ -98,16 +98,10 @@ theorem linearIndependent_ternPolyOfVec {k r : ℕ}
   rw [MvPolynomial.coeff_sum] at hcoeff
   simpa [MvPolynomial.coeff_smul, MvPolynomial.coeff_map, coeff_ternPolyOfVec_of_idx] using hcoeff
 
-/-! ### 2. Effective Integer Basis of an Adjoint Linear System (Lemma 4, Step 2) -/
+/-! ## An integer basis for the adjoint system -/
 
-/-- **Effective Adjoint Linear System Basis (Lemma 4, Step 2)**:
-Given an `M × (ternMonoms k).card` integer matrix `A` with entries bounded by `H_A`, if its
-`ℚ`-kernel admits `r` linearly independent rational vectors, then there exist `r`
-`ℚ`-linearly independent homogeneous degree-`k` integer ternary forms `P : Fin r → IntTernPoly`
-such that:
-1. Each `P i` is homogeneous of degree `k`;
-2. Each coefficient vector `vecOfTernPoly k (P i)` lies in the integer kernel of `A`;
-3. `maxCoeff3 (P i) ≤ N_k! * (max 1 H_A) ^ N_k`, where `N_k = (ternMonoms k).card ≤ (k + 1) ^ 2`. -/
+/-- Choose integer adjoint forms from the kernel of the constraint matrix. The coefficient bound
+depends on the matrix height and the number of ternary monomials. -/
 theorem effective_adjoint_basis {M k r : ℕ}
     (A : Matrix (Fin M) (Fin (ternMonoms k).card) ℤ) (H_A : ℕ)
     (hA : ∀ i j, (A i j).natAbs ≤ H_A)
@@ -134,18 +128,10 @@ theorem size_le_of_adjoint_basis_bound (k H_A : ℕ) :
     H_P.size ≤ N_k * (N_k.size + (max 1 H_A).size + 2) + 2 :=
   size_le_of_birational_inverse_bound (ternMonoms k).card H_A
 
-/-! ### 3. Effective Integer Pseudo-Remainder Reduction for Algebraic Constraints -/
+/-! ## Pseudo-remainders for algebraic constraints -/
 
-/-- **Effective Integer Power Reduction Modulo `f ∈ ℤ[X]`**:
-Let `f ∈ ℤ[X]` have degree `D = f.natDegree ≥ 1`, leading coefficient `lc = f.leadingCoeff`,
-and coefficient height `≤ H_f`. Then for every `j : ℕ`, there exist integer polynomials
-`q, r ∈ ℤ[X]` such that:
-1. `C (lc ^ j) * X ^ j = q * f + r`,
-2. `r` has degree `< D` (i.e., `∀ i ≥ D, r.coeff i = 0`),
-3. Every coefficient of `r` satisfies `|(r.coeff i)| ≤ (2 * max 1 H_f) ^ j`.
-
-In particular, evaluating at any root `α` of `f` expresses `lc ^ j * α ^ j` as an integer
-linear combination of `1, α, ..., α ^ (D - 1)` with coefficients bounded by `(2 * max 1 H_f) ^ j`. -/
+/-- At a root `α` of `f`, reduce the scaled power `f.leadingCoeff ^ j * α ^ j` to powers of
+degree below `f.natDegree`. The coefficients are bounded by `(2 * max 1 H_f) ^ j`. -/
 theorem pseudoRem_pow_bound (f : ℤ[X]) (H_f : ℕ)
     (hD : 1 ≤ f.natDegree)
     (hHf : ∀ i, (f.coeff i).natAbs ≤ H_f) (j : ℕ) :
@@ -232,8 +218,7 @@ theorem pseudoRem_pow_bound (f : ℤ[X]) (H_f : ℕ)
         _ = B ^ j * (2 * max 1 H_f) := by ring
         _ = B ^ (j + 1) := by rw [pow_succ]
 
-/-- **Effective Integer Polynomial Reduction Modulo `f ∈ ℤ[X]`**:
-For any `g ∈ ℤ[X]` of degree `≤ m` and coefficient height `≤ H_g`, and any `f ∈ ℤ[X]` of
+/-- For any `g ∈ ℤ[X]` of degree `≤ m` and coefficient height `≤ H_g`, and any `f ∈ ℤ[X]` of
 degree `D = f.natDegree ≥ 1` and height `≤ H_f`, there exist `q, r ∈ ℤ[X]` such that:
 1. `C (f.leadingCoeff ^ m) * g = q * f + r`,
 2. `∀ i ≥ f.natDegree, r.coeff i = 0`,
@@ -339,23 +324,10 @@ theorem pseudoRem_poly_bound (f g : ℤ[X]) (m H_f H_g : ℕ)
       _ = (m + 1) * (H_g * B ^ m) := by simp
       _ = (m + 1) * H_g * B ^ m := by ring
 
-/-! ### 4. Combined adjoint and conic construction -/
+/-! ## Adjoint forms and the conic construction -/
 
-/-- **Combined Lemma 4 adjoint and conic construction**:
-Starting from:
-- a nonzero homogeneous degree-`d` integer curve `F` (`maxCoeff3 F ≤ HF`, homogenization of `g`),
-- an integer adjoint linear system matrix `A_adj : Matrix (Fin M_adj) (Fin (ternMonoms k).card) ℤ`
-  with entries bounded by `H_adj` whose `ℚ`-kernel has dimension `≥ 3`,
-- the geometric existence of a base point, rational conic implicitization, and rational degree-`m`
-  birational inverse for any 3 linearly independent integer forms in `ker A_adj`,
-unconditionally constructs:
-1. Three `ℚ`-linearly independent degree-`k` integer adjoint forms `(P₀, P₁, P₂)` in `ker A_adj`
-   with explicit height `≤ H_P = N_k! * (max 1 H_adj) ^ N_k` and polynomial bit-size bound;
-2. An explicit nonzero integer ternary conic `Q` (`maxCoeff ≤ H_Q`), an explicit degree-`m`
-   integer birational inverse `(ψ₀, ψ₁, ψ₂)` (`maxCoeff3 ≤ H_ψ`), and a Cassels small zero `p` on
-   `Q = 0`;
-3. Pulled-back homogeneous degree-`2 * m` binary forms `(A, B, C)` on `g = 0` with explicit
-   polynomial bit-size bounds purely in terms of `(d, k, m, HF.size, H_adj.size)`. -/
+/-- The adjoint system gives a conic and an inverse map. Cassels's bound on a small zero of the
+conic controls the coefficients of the three pullback forms of degree `2 * m`. -/
 theorem effective_step2_to_step4_pipeline
     (g : IntBivPoly) (F : IntTernPoly) (d k m M_adj HF H_adj : ℕ)
     (hF_ne : F ≠ 0) (hF_hom : F.IsHomogeneous d) (hHF : maxCoeff3 F ≤ HF)
@@ -429,7 +401,7 @@ theorem effective_step2_to_step4_pipeline
         (maxCoeff2 A).size ≤ H_ψ.size + m * (3 * H_Q.size + 20) + 3 * m + 5 ∧
         (maxCoeff2 B).size ≤ H_ψ.size + m * (3 * H_Q.size + 20) + 3 * m + 5 ∧
         (maxCoeff2 C).size ≤ H_ψ.size + m * (3 * H_Q.size + 20) + 3 * m + 5) := by
-  -- Step 2: Effective adjoint linear system basis (`r = 3`).
+  -- Effective adjoint linear system basis (`r = 3`).
   obtain ⟨P, hP_li, hP_hom, hP_ker, hP_H⟩ :=
     effective_adjoint_basis A_adj H_adj hA_adj hker_adj
   have hHP_sz := size_le_of_adjoint_basis_bound k H_adj

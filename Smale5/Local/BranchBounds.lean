@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Smale5.Series.RadiusComplete
 
-/-! # The branch prefix bound for Lemma 4, independent of Siegel -/
+/-! # Initial branch coefficients for Lemma 4 -/
 set_option autoImplicit false
 namespace Smale5
 

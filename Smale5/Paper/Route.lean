@@ -6,14 +6,13 @@ import Smale5.Paper.OneCoordinate
 import Smale5.Paper.QuadraticPair
 import Smale5.Paper.Conclusions
 
-/-! # The two substitutions in Section 2 -/
+/-! # Coordinate recovery by two substitutions -/
 set_option autoImplicit false
 namespace Smale5.Paper
 
 def recoveryBound (n : ℕ) := 8*(10*(n+1)^2+1)^2
 
-/-- Apply the two substitutions from the manuscript. No input height bound
-is imposed on x or y. Here I stands for I₁(X,Z), and g for F₀(X,Y). -/
+/-- Recover the two coordinates by substituting first into `I₁(X,Z)` and then into `F₀(X,Y)`. -/
 theorem two_substitutions {g I : IntBivPoly} {n : ℕ}
     {x y z : RatFunc AlgebraicNumbers}
     (hg : g ≠ 0) (hd : g.totalDegree ≤ n) (hh : (maxCoeff2 g).size ≤ n)

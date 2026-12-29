@@ -3,13 +3,12 @@ Copyright (c) 2026 Jiashuo Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Smale5.Parametrization.BirationalNonsingularSurj
-import Smale5.Complexity.Theorem12
+import Smale5.Complexity.Theorems1And2
 
-/-! # Rational points and the forms in Lemma 4
+/-! # Rational parametrizations in Lemma 4
 
-The starting point is rational and nonsingular. The three forms must have no common
-projective zero and give a birational map. The degree and height bounds depend only on
-the input curve.
+The three forms have no common projective zero and define a birational map. Their degree and
+height bounds depend only on the input curve.
 -/
 set_option autoImplicit false
 noncomputable section

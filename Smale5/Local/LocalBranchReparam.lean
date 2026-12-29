@@ -19,7 +19,7 @@ open scoped Polynomial
 private abbrev QbarE := AlgebraicClosure ℚ
 private abbrev QbarFunE := RatFunc QbarE
 
-/-! ### 1. Truncated Formal Power Series Arithmetic on `K[X] / (X^N)` -/
+/-! ## Power series modulo `X^N` -/
 
 /-- Truncation of a polynomial `p ∈ K[X]` to degree `< n`. -/
 noncomputable def polyTrunc {K : Type*} [Semiring K] (n : ℕ) (p : K[X]) : K[X] :=
@@ -540,7 +540,7 @@ theorem exists_comp_inv_seq_mod_X_pow {K : Type*} [Field K]
       exact haux (m + 2) (le_refl _)
   exact ⟨ψ, hψ0, hψ_compat, hcomp_right, hcomp_left⟩
 
-/-! ### 2. Local Branch Reparametrization at Finite and Infinite Parameters -/
+/-! ## Reparametrizing branches at finite points and at infinity -/
 
 /-- Exact multiplicity `e` of `α` as a root of a nonzero polynomial `p ∈ K[X]`:
 writes `p(α + u) = u^e * h(u)` with `h(0) ≠ 0` and `e ≤ p.natDegree`. -/
@@ -599,7 +599,7 @@ lemma X_sub_C_pow_dvd_iff_shift {K : Type*} [CommRing K] (p : K[X]) (α : K) (k 
     rw [hsub, Polynomial.comp_X] at hcomp
     exact hcomp
 
-/-- Helper: `MvPolynomial.aeval` commutes with `Polynomial.comp`. -/
+/-- `MvPolynomial.aeval` commutes with `Polynomial.comp`. -/
 lemma aeval_fin3_comp {K : Type*} [CommRing K]
     (P : MvPolynomial (Fin 3) K) (A B C ψ : K[X]) :
     (MvPolynomial.aeval ![A, B, C] P).comp ψ =
@@ -611,7 +611,7 @@ lemma aeval_fin3_comp {K : Type*} [CommRing K]
     · intro i; fin_cases i <;> simp [Polynomial.compRingHom, Polynomial.comp]
   exact RingHom.congr_fun hcomp P
 
-/-- Helper: `MvPolynomial.aeval` on `Fin 3` respects congruence modulo `X^k`. -/
+/-- `MvPolynomial.aeval` on `Fin 3` respects congruence modulo `X^k`. -/
 lemma X_pow_dvd_aeval_fin3_sub {K : Type*} [CommRing K] {k : ℕ}
     (P : MvPolynomial (Fin 3) K) {A₁ B₁ C₁ A₂ B₂ C₂ : K[X]}
     (hA : (Polynomial.X : K[X]) ^ k ∣ A₁ - A₂)
@@ -649,7 +649,7 @@ lemma X_pow_dvd_aeval_fin3_sub {K : Type*} [CommRing K] {k : ℕ}
       rw [this]
       exact dvd_add hp hq
 
-/-- Helper: homogeneous scaling `P(u * A, u * B, u * C) = u^r * P(A, B, C)`. -/
+/-- Homogeneous scaling `P(u * A, u * B, u * C) = u^r * P(A, B, C)`. -/
 lemma aeval_fin3_scale {K : Type*} [CommRing K] {r : ℕ}
     {P : MvPolynomial (Fin 3) K} (hP : P.IsHomogeneous r) (u A B C : K[X]) :
     MvPolynomial.aeval ![u * A, u * B, u * C] P = u ^ r * MvPolynomial.aeval ![A, B, C] P := by
@@ -668,7 +668,7 @@ lemma aeval_fin3_scale {K : Type*} [CommRing K] {r : ℕ}
   rw [← hdeg, pow_add, pow_add]
   ring
 
-/-- **Local Branch Reparametrization at a Finite Parameter `α` (`C(α) ≠ 0`)**:
+/-- Local Branch Reparametrization at a Finite Parameter `α` (`C(α) ≠ 0`):
 Produces `1 ≤ e ≤ d` and a formal power series `y : ℕ → QbarE` (as a compatible sequence of
 polynomials `y_trunc N = ∑_{j < N} y j * s^j`) such that:
 1. For every `N`, `s^N ∣ F(x_α + s^e, y_trunc N, 1)` (equivalently `s^N ∣ g(x_α + s^e, y_trunc N)`).
@@ -931,7 +931,7 @@ theorem exists_local_branch_finite
       exact dvd_add (dvd_mul_of_dvd_right h3 _) (dvd_mul_of_dvd_left hCu _)
     exact ⟨hAu, hBu, hCu⟩
   refine ⟨e, y, he_pos, he_le, ?_, ?_⟩
-  · -- Part 1: `X^N ∣ F(x_α + X^e, yN, 1)`.
+  · -- The branch equation gives `X^N ∣ F(x_α + X^e, yN, 1)`.
     intro N yN
     obtain ⟨hAu, hBu, hCu⟩ := hABC_cong N
     set uN := (C_inv N).comp (ψ N)
@@ -943,7 +943,7 @@ theorem exists_local_branch_finite
     have hdiff := X_pow_dvd_aeval_fin3_sub F hAu hBu hCu
     rw [hF_zero, zero_sub] at hdiff
     exact dvd_neg.mp hdiff
-  · -- Part 2: `(t - α)^k ∣ P(A, B, C) ↔ s^k ∣ P(x_α + s^e, yk, 1)`.
+  · -- Transfer divisibility via `(t - α)^k ∣ P(A, B, C) ↔ s^k ∣ P(x_α + s^e, yk, 1)`.
     intro r P hP k yk
     rw [X_sub_C_pow_dvd_iff_shift]
     rw [X_pow_dvd_comp_iff (hφ0 k) (hψ0 k) (dvd_trans (pow_dvd_pow _ (Nat.le_succ k)) (hψφ k))]
@@ -985,8 +985,7 @@ theorem exists_local_branch_finite
       rw [this]
       exact dvd_add hdiff h2
 
-/-- **Local Branch Reparametrization at an Infinite Parameter `α` (`C(α) = 0`)**:
-Given `g.coeff (0, d) ≠ 0` and a basepoint-free parametrization `(A, B, C)` with `C(α) = 0`
+/-- Given `g.coeff (0, d) ≠ 0` and a basepoint-free parametrization `(A, B, C)` with `C(α) = 0`
 (hence `A(α) ≠ 0`), produces `1 ≤ e ≤ d` and a formal power series `y : ℕ → QbarE` such that:
 1. For every `N`, `s^N ∣ F(1, y_trunc N, s^e)`.
 2. For every homogeneous `P ∈ V_{d-1}` and every `k : ℕ`:
@@ -1316,7 +1315,7 @@ theorem exists_local_branch_infinite
       rw [this]
       exact dvd_add hdiff h2
 
-/-! ### 3. At-Most-`d` Formal Power Series Roots and Galois Orbit Degree Bound -/
+/-! ## The number of formal roots and the degree of a Galois orbit -/
 
 /-- Truncation of a sequence `y : ℕ → K` to a polynomial of degree `< N`. -/
 noncomputable def seqTrunc {K : Type*} [Semiring K] (y : ℕ → K) (N : ℕ) : K[X] :=
@@ -1337,7 +1336,7 @@ lemma seqTrunc_coeff {K : Type*} [Semiring K] (y : ℕ → K) (N i : ℕ) :
     have hne : i ≠ j := by have := Finset.mem_range.mp hj; omega
     simp [hne]
 
-/-- **Factor-cancellation lemma modulo `X^N`**: if `X^N ∣ a * b` and `a` has some nonzero
+/-- If `X^N ∣ a * b` and `a` has some nonzero
 coefficient at index `< M` (with `M ≤ N`), then `X^(N - M) ∣ b`. -/
 lemma X_pow_dvd_of_mul_dvd_of_coeff_ne_zero {K : Type*} [Field K] {N M : ℕ} {a b : K[X]}
     (h : (Polynomial.X : K[X]) ^ N ∣ a * b) (ha : ∃ i < M, a.coeff i ≠ 0) :
@@ -1371,8 +1370,7 @@ lemma X_pow_dvd_of_mul_dvd_of_coeff_ne_zero {K : Type*} [Field K] {N M : ℕ} {a
   rw [hb_eq]
   exact dvd_mul_of_dvd_left (pow_dvd_pow _ (by omega : N - M ≤ eb)) _
 
-/-- **At-Most-`d` Formal Power Series Roots**:
-A nonzero polynomial `G ∈ K[s][Y]` of `Y`-degree `≤ d` has at most `d` distinct formal power
+/-- A nonzero polynomial `G ∈ K[s][Y]` of `Y`-degree `≤ d` has at most `d` distinct formal power
 series roots `y : ℕ → K` (satisfying `∀ N, s^N ∣ G.eval (seqTrunc y N)`). -/
 theorem card_formal_series_roots_le {K : Type*} [Field K] {d : ℕ}
     (G : Polynomial (Polynomial K)) (hG_ne : G ≠ 0) (hG_deg : G.natDegree ≤ d)
@@ -1504,8 +1502,7 @@ theorem card_formal_series_roots_le {K : Type*} [Field K] {d : ℕ}
   obtain ⟨Q, hQ_deg, _, _⟩ := hind (d + 1) (le_refl _)
   omega
 
-/-- **Galois Orbit Degree Bound for a Formal Power Series Branch**:
-If `G ∈ K₀[s][Y]` (embedded into `QbarE[s][Y]`) is nonzero of `Y`-degree `≤ d`, and `y : ℕ → QbarE`
+/-- If `G ∈ K₀[s][Y]` (embedded into `QbarE[s][Y]`) is nonzero of `Y`-degree `≤ d`, and `y : ℕ → QbarE`
 satisfies `∀ N, s^N ∣ G(s, seqTrunc y N)`, then for every `z` in the subfield
 `L = K₀(y_0, ..., y_N) ⊆ QbarE`, the `K₀`-algebra homomorphisms `L →ₐ[K₀] QbarE` have at most `d`
 distinct images on `z`, and in fact `[L : K₀] ≤ d`. -/

@@ -25,7 +25,7 @@ open Polynomial
 private abbrev QbarC := AlgebraicNumbers
 private abbrev QbarFunC := RatFunc AlgebraicNumbers
 
-/-! ### 1. Nonsingular Conic Point and Polar Nonvanishing -/
+/-! ## The polar form at a nonsingular point -/
 
 /-- A point `p = (x₀, y₀, z₀) : ℤ × ℤ × ℤ` is a nonsingular zero of the ternary quadratic form
 `Q(X, Y, Z) = a X² + b X Y + c Y² + d X Z + e Y Z + f Z²` if `Q(p) = 0` and its gradient
@@ -96,7 +96,7 @@ theorem conicPolar_ne_zero_of_nonsingular (a b c d e f : ℤ) (p : ℤ × ℤ ×
       · exact h hg1
       · exact h hg2'
 
-/-! ### 2. Exact Linear Fractional Recovery of `t = X ∈ RatFunc ℚ̄` from `conicProjectPoly` -/
+/-! ## Recovering the parameter as a ratio of linear forms -/
 
 private lemma dehomog_eq_of_evalInt_biv {P : IntBivPoly} {N : ℕ} {q : ℤ[X]}
     (hP : P.IsHomogeneous N) (hq : ∀ u : ℤ, evalInt P u 1 = q.eval u) :
@@ -186,15 +186,8 @@ private lemma dehomog_sub (P Q : IntBivPoly) :
   unfold dehomog
   exact map_sub (MvPolynomial.eval₂Hom Polynomial.C ![X, 1]) P Q
 
-/-- **Exact Linear Fractional Parameter Recovery for `conicProjectPoly`**:
-For any nonsingular point `p = (x₀, y₀, z₀) ≠ (0, 0, 0)` on `Q = 0`, using
-`(w₁, w₂) = conicDirectionBasis p` and `(U, V, W) = conicProjectPoly a b c d e f p w₁ w₂`,
-there exist integers `α₀ α₁ α₂ β₀ β₁ β₂` such that, letting
-`u₀ = toRatFuncQbar (dehomog U)`, `v₀ = toRatFuncQbar (dehomog V)`, `w₀ = toRatFuncQbar (dehomog W)`:
-1. `(β₀ : QbarFunC) * u₀ + (β₁ : QbarFunC) * v₀ + (β₂ : QbarFunC) * w₀ ≠ 0`, and
-2. `((α₀ : QbarFunC) * u₀ + (α₁ : QbarFunC) * v₀ + (α₂ : QbarFunC) * w₀) /
-    ((β₀ : QbarFunC) * u₀ + (β₁ : QbarFunC) * v₀ + (β₂ : QbarFunC) * w₀) =
-    algebraMap (Polynomial QbarC) QbarFunC Polynomial.X`. -/
+/-- Two linear forms in the coordinates of the conic projection recover the parameter as their
+ratio. -/
 theorem ratFunc_X_eq_of_conicProjectPoly (a b c d e f : ℤ)
     (p : ℤ × ℤ × ℤ) (hp_ne : p ≠ (0, 0, 0)) (hns : IsNonsingularConicPoint a b c d e f p) :
     let (w₁, w₂) := conicDirectionBasis p
@@ -457,7 +450,7 @@ theorem ratFunc_X_eq_of_conicProjectPoly (a b c d e f : ℤ)
         rw [hnum_eq, hden_eq]
         exact mul_div_cancel_left₀ _ (mul_ne_zero (Int.cast_ne_zero.mpr (neg_ne_zero.mpr hz)) hL_ne)
 
-/-! ### 3. Pullback Birationality via Adjoint Inverse Cross-Identities -/
+/-! ## Birationality from the inverse identities -/
 
 private lemma aeval_pullback3_ratFunc {P : IntTernPoly} {A B C : IntBivPoly} {k : ℕ}
     (hP : P.IsHomogeneous k) (hC_dehomog : dehomog C ≠ 0) :
@@ -523,8 +516,7 @@ private lemma aeval_mem_adjoin {x y : QbarFunC} (P : IntTernPoly) :
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, one_pow, mul_one]
     exact K.mul_mem (pow_mem hx (e 0)) (pow_mem hy (e 1))
 
-/-- **Birationality of Adjoint-Conic Pullback Parametrization**:
-If `(U, V, W) = conicProjectPoly a b c d e f p w₁ w₂` from a nonsingular point `p ≠ (0, 0, 0)`
+/-- If `(U, V, W) = conicProjectPoly a b c d e f p w₁ w₂` from a nonsingular point `p ≠ (0, 0, 0)`
 on `Q = 0`, `(A, B, C)` has `dehomog C ≠ 0`, and homogeneous degree-`k` ternary polynomials
 `P₀, P₁, P₂` satisfy the projective inverse cross-identities on `(U, V, W)` with at least one
 `dehomog (pullback3 Pᵢ A B C) ≠ 0`, then
@@ -674,16 +666,10 @@ theorem adjoin_eq_top_of_conic_inverse_cross
   · exact K.add_mem (K.add_mem (K.mul_mem (hcast_mem β₀) hr₀_mem)
       (K.mul_mem (hcast_mem β₁) hr₁_mem)) (K.mul_mem (hcast_mem β₂) hr₂_mem)
 
-/-! ### 4. Pointwise Surjectivity on Integer Points of `g = 0` -/
+/-! ## Lifting integer points from the conic -/
 
-/-- **Pointwise Surjectivity of Adjoint-Conic Pullback**:
-If `p ≠ (0, 0, 0)` lies on `Q = 0`, `(U, V, W) = conicProjectPoly a b c d e f p (conicDirectionBasis p)`,
-`(A, B, C) = (pullback3 ψ₀ U V W, pullback3 ψ₁ U V W, pullback3 ψ₂ U V W)` with `ψ₀, ψ₁, ψ₂`
-homogeneous of degree `m`, and `q = (q₀, q₁, q₂)` is an integer point on `Q = 0` with
-`ternaryQuadPolar a b c d e f p q ≠ 0`, `evalInt3 ψ₂ q₀ q₁ q₂ ≠ 0`, and
-`(evalInt3 ψ₀ q₀ q₁ q₂, evalInt3 ψ₁ q₀ q₁ q₂) = (evalInt3 ψ₂ q₀ q₁ q₂ * x, evalInt3 ψ₂ q₀ q₁ q₂ * y)`,
-then there exist integers `(u, v)` such that `evalInt C u v ≠ 0`, `evalInt C u v ∣ evalInt A u v`,
-`evalInt C u v ∣ evalInt B u v`, and `(evalInt A u v / evalInt C u v, evalInt B u v / evalInt C u v) = (x, y)`. -/
+/-- A conic point satisfying the polar and denominator conditions gives a coprime parameter pair
+above the prescribed integer point. -/
 theorem attained_of_adjoint_conic_pullback
     {a b c d e f : ℤ} {p q : ℤ × ℤ × ℤ} {x y : ℤ}
     (hp_ne : p ≠ (0, 0, 0)) (hp : ternaryQuad a b c d e f p = 0)
@@ -733,21 +719,10 @@ theorem attained_of_adjoint_conic_pullback
     by rw [hA_mul, Int.mul_ediv_cancel_left _ hC_ne],
     by rw [hB_mul, Int.mul_ediv_cancel_left _ hC_ne]⟩
 
-/-! ### 5. Adjoint-Conic Pullback → `CanonicalParam g` Bridge -/
+/-! ## Normalization of the adjoint conic pullback -/
 
-/-- **Adjoint-Conic Pullback → `CanonicalParam g` Bridge**:
-Given an absolutely irreducible nonhyperbolic curve `g ∈ ℤ[X, Y]` (`deg_X g ≥ 1`, `deg_Y g ≥ 1`,
-`totalDegree ≤ d`), a ternary conic `Q(X, Y, Z) = 0` with nonsingular base point `p ≠ (0, 0, 0)`,
-homogeneous degree-`m` inverse map `(ψ₀, ψ₁, ψ₂)` pulling back along
-`(U, V, W) = conicProjectPoly a b c d e f p (conicDirectionBasis p)` to `(A, B, C)` with
-`maxCoeff2 ≤ H`, `pullback3 (homogBiv g d) A B C = 0`, `dehomog C ≠ 0`, and degree-`k` adjoint
-map `(P₀, P₁, P₂)` satisfying the projective inverse cross-identities, produces `cp : CanonicalParam g`
-with:
-1. explicit polynomial bit-size bound `cp.bitSize ≤ canonicalParamBitSizeBoundArb N' H'` for some
-   `1 ≤ N' ≤ 2 * m` and `H' = (2 * m + 1)^2 * (4 * m + 2)^(4 * m) * H`, and
-2. coprime preimage lifting for every integer point `(x, y)` whose adjoint image `q` lies on
-   `Q = 0` with `ternaryQuadPolar a b c d e f p q ≠ 0` and `ψ(q) = (ψ₂(q) * x, ψ₂(q) * y, ψ₂(q))`
-   (`ψ₂(q) ≠ 0`). -/
+/-- Normalize the pullback from the adjoint conic while preserving the integer points satisfying
+the polar and denominator conditions. -/
 theorem canonicalParam_of_adjoint_conic_pullback
     {g : IntBivPoly} {d k m H : ℕ}
     {a b c d' e f : ℤ} {p : ℤ × ℤ × ℤ}
